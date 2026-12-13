@@ -68,8 +68,7 @@ test('drawing on the tileset sprite updates the map', async ({ page }) => {
   await pointer(page, 'pointerdown', a.x, a.y); await pointer(page, 'pointermove', b.x, b.y); await pointer(page, 'pointerup', b.x, b.y);
   await page.evaluate(m => window.PixelForge.openAsset(m), id);
   await expect(page.locator('#mapStudio')).toHaveClass(/show/);
-  await page.waitForTimeout(300);
-  const after = await mapPixel(page, p.x, p.y);
-  expect(after).not.toEqual(before);
-  expect(after.slice(0, 3)).toEqual([255, 90, 60]);
+  // Wait for the map to redraw with the new tile colour (WebKit can take a moment), measuring where the cell is now
+  await expect.poll(async () => { const q = await mapPoint(page, 1, 1); return (await mapPixel(page, q.x, q.y)).slice(0, 3); }, { timeout: 10000 }).toEqual([255, 90, 60]);
+  expect((await mapPixel(page, (await mapPoint(page, 1, 1)).x, (await mapPoint(page, 1, 1)).y))).not.toEqual(before);
 });
