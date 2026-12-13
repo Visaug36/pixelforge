@@ -101,6 +101,15 @@ PixelForge is one self-contained `index.html`. Download it, double-click it, and
 - Drop a finished building into a map as one **object**, or with **Place a building as tiles** as a multi-tile stamp (its tiles, collision and objects copy in, with undo).
 - **Props**: 18 original starter props (table, chair, bed, bookshelf, barrel, crate, chest, lamp post, signpost, well, two trees, rock, bush, flowers, mushroom, flower pot, fence) drawn by code from colour roles. **New prop** or click a prop to change its kind, size and colours, make a **colour variant** with one click, or **draw on it as a sprite**. Props can be placed on maps and in buildings.
 
+### Voxel Studio
+- **New voxel model** in the library opens a 3D studio drawn by PixelForge's own small WebGL renderer: soft shading, ambient occlusion at every corner, and a ground grid. It starts with a little posable figure.
+- **Tools**: add (`B`), remove (`E`, or hold `Alt`), paint (`P`), fill one colour (`G`), box between two clicks (`U`), line (`L`), pick a colour (`I`) and orbit (`O`). Right-drag orbits with any tool, `Shift`+drag pans, the wheel or a pinch zooms. **Mirror** left/right and front/back.
+- **Colours** come from a palette you can change (double-click a colour), or copy the drawing's palette in one click.
+- **Parts** (like head, body, arms and legs) each have a pivot. **Pose and animate** turns parts with tilt, turn and roll sliders across poses you can add, remove and play.
+- **Render to pixel art**: make sprites from 4 isometric angles, 8 angles, 4 side angles or from the top, at 16 to 64 pixels, with an outline, for one pose or every pose. They land in the library as one sprite with a tag per angle, ready for the 2D studios.
+- **Export** MagicaVoxel `.vox`, `.obj` with an `.mtl` (one material per colour), `.glb` (one node per part, vertex colours) and a PNG render. `.vox` files can be added back through the library.
+- 3D needs WebGL. Browsers without it show a message, and the rest of PixelForge works as usual.
+
 ### Touch and pen
 | Gesture | Does |
 |---|---|
