@@ -6,7 +6,7 @@
 
 PixelForge is one self-contained `index.html`. Download it, double-click it, and it opens in Chrome, Edge, Firefox or Safari on Windows, macOS, Linux, ChromeOS, Android, iPhone or iPad, fully offline. Everything (canvas engine, colour wheel, layers, undo, exports, art, icons and the pixel font) is hand-written vanilla HTML, CSS and JavaScript with **zero dependencies**, and it never makes a network request.
 
-> PixelForge 2.0 is being built in stages. Stage A (this version) brings the new look, three styles, eight workshop buddies, touch and pen support and cross-platform shortcuts. Later stages add selection, animation, palettes, game-dev export, and the Map, Character, Building, Voxel and Lore studios.
+> PixelForge 2.0 is being built in stages. Stage A brought the new look, three styles, eight workshop buddies, touch and pen support and cross-platform shortcuts. Stage A2 (this version) adds huge and infinite canvases, many more shapes and brushes, and rulers, guides and perspective. Later stages add selection, animation, palettes, game-dev export, and the Map, Character, Building, Voxel and Lore studios.
 
 ---
 
@@ -18,8 +18,14 @@ PixelForge is one self-contained `index.html`. Download it, double-click it, and
 - A hand-drawn **pixel icon set** for every tool, a **pixel font** for headings, a pixel cursor, a start screen with templates and a short, skippable first-run tour.
 
 ### Canvas and tools
-- Boards from **3×3 up to 900×900**, smooth pan and zoom, HiDPI-sharp.
-- Pencil, eraser, scanline fill, eyedropper, line, rectangle, ellipse, triangle, diamond, star and heart, plus flip and rotate.
+- Boards from **3×3 up to 8192×8192**, or an **infinite canvas** with no edges that grows wherever you draw. Smooth pan and zoom, HiDPI-sharp. Templates include a 4096×4096 world map.
+- Only the parts you draw on use memory, so a huge, mostly empty map stays light. Filling a whole 4096×4096 board takes well under a second on a laptop, and undo is instant.
+- Pencil, eraser, fill, eyedropper, line and **curve** (drag, then bend), plus flip and rotate.
+- **Shapes** (`U`, or their own keys): rectangle, rounded rectangle, ellipse, triangle, diamond, polygon (3 to 16 sides), star (3 to 16 points), heart, arrow, speech bubble and spiral. Each draws as an outline (1 to 8 pixels thick) or filled, with crisp pixel-perfect edges.
+- **Brushes**: square or round tips from 1 to 16 pixels, and styles: solid, **pattern** (checker, stripes, dots, cross-hatch and more), **dither** (Bayer, adjustable), **texture** (grass, bricks, stone, wood, water, clouds, drawn in shades of your colour) and **scatter**. **Jitter** adds a little natural variation.
+- **Fills**: solid, pattern, dither, texture, or a **gradient** from your colour to a second one (smooth or dithered); drag to set its direction.
+- **Rulers and guides**: drag from a ruler to add a guide, drag it back to remove it. With **Snap** on, brushes and shapes stick to guides.
+- **Perspective guides**: 1-point, 2-point (drag the vanishing points) and **isometric** (2:1 pixel lines). Lines lock to the perspective when they're close to it, which makes buildings and scenes easy.
 - Custom HSV colour wheel, RGB sliders, HEX / RGB / HSL / alpha inputs, palette and recent colours.
 - Layers (add, duplicate, reorder, hide, opacity) and 100-step undo / redo.
 
@@ -38,11 +44,12 @@ A quick one-finger stroke that turns into a pinch is taken back, so zooming neve
 ### Saving
 - **Autosave** on this device. If the browser's storage fills up, PixelForge tells you (and shows it in the status bar) instead of losing work quietly.
 - **Save / Open project files** (`.json`). In Chrome and Edge this uses the system file picker and saves back to the same file; everywhere else it downloads and uploads.
-- **Old projects still open.** PixelForge 1.x files and autosaves are checked and upgraded to the new format. A broken or oversized file is refused with a message, and your canvas stays as it was.
+- **Old projects still open.** PixelForge 1.x and Stage A files and autosaves are checked and upgraded to the new format. A broken or oversized file is refused with a message, and your canvas stays as it was.
+- Project files store only the 64×64 pieces of the canvas that hold pixels (format v3), so big maps stay small. When a board is too big for the browser's quick storage, autosave keeps it in the browser's larger on-device database (IndexedDB) instead.
 
 ### Export
-- **PNG** (transparent) and **JPEG** at 1× / 2× / 4× / 8× / 16×.
-- Code: **JSON**, **CSS** (`box-shadow`), **SVG**, **JS array** and standalone **HTML**.
+- **PNG** (transparent) and **JPEG** at 1× / 2× / 4× / 8× / 16×. Very big boards export at the largest scale browsers allow, and an infinite canvas exports just the area you drew on.
+- Code: **JSON**, **CSS** (`box-shadow`), **SVG**, **JS array** and standalone **HTML**, for drawings up to 256×256.
 
 ---
 
@@ -69,14 +76,15 @@ PixelForge shows the right labels for your computer (you can override this in Se
 | Settings | `Ctrl+,` | `⌘,` |
 | Eyedropper (hold) | `Alt` | `⌥` |
 | Constrain shape / straight line | `Shift` / `Shift`+click | `⇧` / `⇧`+click |
+| Rulers on / off | `Shift+R` | `⇧R` |
 
-Same on every computer: `B` pencil · `E` eraser · `G` fill · `I` eyedropper · `L` line · `R` rectangle · `O` ellipse · `T` triangle · `D` diamond · `S` star · `H` heart · hold `Space` to pan · `[` / `]` brush size · `0` fit zoom · `X` swap to transparent · right-click to erase · `?` shortcuts · `Esc` closes dialogs.
+Same on every computer: `B` pencil · `E` eraser · `G` fill · `I` eyedropper · `L` line · `C` curve · `U` shapes · `R` rectangle · `O` ellipse · `T` triangle · `D` diamond · `P` polygon · `S` star · `H` heart · `A` arrow · hold `Space` to pan · `[` / `]` brush size · `0` fit zoom · `X` swap to transparent · right-click to erase · `?` shortcuts · `Esc` cancels a curve or gradient and closes dialogs.
 
 ---
 
 ## 🧪 Tests (dev-only)
 
-The `tests/` folder holds Playwright tests that open `index.html` straight from disk in Chromium, Firefox and WebKit, plus phone-sized touch screens. They check that no network request is ever made, drawing and undo, the touch gestures, the shortcut labels, opening old projects, and a 900×900 fill. They also take the before / after screenshots in `docs/screenshots/`. GitHub runs them on every pull request (`.github/workflows/browser-tests.yml`). To run them yourself:
+The `tests/` folder holds Playwright tests that open `index.html` straight from disk in Chromium, Firefox and WebKit, plus phone-sized touch screens. They check that no network request is ever made, drawing and undo, the touch gestures, the shortcut labels, opening old projects, every shape and brush style, guides and snapping, an infinite canvas, and the speed of filling 900×900 and 4096×4096 boards. They also take the before / after screenshots in `docs/screenshots/`. GitHub runs them on every pull request (`.github/workflows/browser-tests.yml`). To run them yourself:
 
 ```
 cd tests
@@ -91,12 +99,13 @@ None of this is needed to use PixelForge.
 
 ## 🛠️ Built with
 
-Plain HTML, CSS and JavaScript: no frameworks, no libraries, no CDN, no web fonts. The art lives in a packed-RGBA `Uint32Array` per layer, composited into an offscreen buffer and drawn to the visible canvas with smoothing off for crisp pixels. Projects are RLE-compressed.
+Plain HTML, CSS and JavaScript: no frameworks, no libraries, no CDN, no web fonts. Each layer is a sparse map of 64×64 chunks of packed RGBA (`Uint32Array`), created only where you draw. The visible result is kept per chunk, each with its own small canvas, so a stroke only redraws what it touched, and a downscaled overview draws huge boards quickly when you zoom far out. Undo stores whole chunks and shares unchanged ones, so even a giant fill undoes instantly. Projects are RLE-compressed.
 
 ## 🙏 Credits
 
 - All art, icons, buddies and the pixel font are original to PixelForge and share its MIT license.
 - The first 16 default swatches are the **PICO-8** palette by Lexaloffle Games.
+- The textures, patterns and dither use PixelForge's own drawings; the dither follows the standard 4×4 Bayer ordered-dither matrix (a public mathematical method).
 
 ## 📄 License
 
