@@ -1,74 +1,103 @@
-# 🔥 PixelForge
+<p align="center"><img src="docs/brand/crew.svg" alt="The eight PixelForge workshop buddies" width="560"></p>
 
-**A polished, single-file pixel-art studio that runs entirely in your browser — no installs, no server, no build step.**
+# PixelForge
 
-PixelForge is one self-contained `index.html`. Double-click it and it opens in Safari or Chrome, fully offline. The whole thing — canvas engine, custom HSV colour wheel, RGB sliders, layers, undo/redo, and every export format — is hand-written vanilla JavaScript with **zero external dependencies**.
+**A cozy, single-file pixel-art studio that runs entirely in your browser: no install, no server, no account, no internet.**
 
-> Dark slate "forge" aesthetic with a molten-amber accent, glassmorphic floating panels, and crisp nearest-neighbour pixels.
+PixelForge is one self-contained `index.html`. Download it, double-click it, and it opens in Chrome, Edge, Firefox or Safari on Windows, macOS, Linux, ChromeOS, Android, iPhone or iPad, fully offline. Everything (canvas engine, colour wheel, layers, undo, exports, art, icons and the pixel font) is hand-written vanilla HTML, CSS and JavaScript with **zero dependencies**, and it never makes a network request.
+
+> PixelForge 2.0 is being built in stages. Stage A (this version) brings the new look, three styles, eight workshop buddies, touch and pen support and cross-platform shortcuts. Later stages add selection, animation, palettes, game-dev export, and the Map, Character, Building, Voxel and Lore studios.
 
 ---
 
 ## ✨ Features
 
-### Canvas & engine
-- Boards from **3×3 up to 900×900** (presets at 16 / 32 / 64 / 128 / 256, plus custom).
-- A single HTML5 `<canvas>` backed by a `Uint32Array` data model — the DOM never holds 810,000 cells.
-- **Smooth 60 fps** pan & zoom even at 900×900, with Retina/HiDPI handled via `devicePixelRatio`.
-- Checkerboard transparency, a faint grid that auto-hides when zoomed out, resize/crop without losing art.
+### Styles and buddies
+- **Three styles**, picked in Settings: **Ember Workshop** (cozy dark, the default), **Paper Atelier** (light) and **Arcade Grove** (neon). Settings can also follow your system's light or dark mode.
+- **Eight workshop buddies**: Emby, Clank, Kilnie, Hammy, Cinder, Goldie, Blip and Pyra. Your buddy is the logo and the favicon, and hops when you save or export (you can turn that off).
+- A hand-drawn **pixel icon set** for every tool, a **pixel font** for headings, a pixel cursor, a start screen with templates and a short, skippable first-run tour.
 
-### Tools
-| Tool | Key | |
-|---|---|---|
-| Pencil | `B` | gap-free interpolated strokes, brush size 1–8 |
-| Eraser | `E` | back to transparent |
-| Fill / bucket | `G` | iterative scanline flood fill (handles a full 900×900 board) |
-| Eyedropper | `I` | or hold `⌥` while drawing |
-| Line / Rectangle / Ellipse | `L` `R` `O` | drag to preview, `⇧` to constrain, optional fill |
-| Pan | hold `Space` | scroll to pan, `⌘`-scroll to zoom |
+### Canvas and tools
+- Boards from **3×3 up to 900×900**, smooth pan and zoom, HiDPI-sharp.
+- Pencil, eraser, scanline fill, eyedropper, line, rectangle, ellipse, triangle, diamond, star and heart, plus flip and rotate.
+- Custom HSV colour wheel, RGB sliders, HEX / RGB / HSL / alpha inputs, palette and recent colours.
+- Layers (add, duplicate, reorder, hide, opacity) and 100-step undo / redo.
 
-**Quality-of-life:** live brush-hover outline, **Shift-click** for straight lines, **right-click** to quick-erase, flip horizontal / vertical, rotate 90°, and a clear-layer button.
+### Touch and pen
+| Gesture | Does |
+|---|---|
+| One finger | Draw with the current tool |
+| Two fingers | Pan and pinch-zoom |
+| Two-finger tap | Undo |
+| Three-finger tap | Redo |
+| Long-press | Pick a colour |
+| Pen | Draws; its eraser end erases. Touches are ignored while the pen is in use (palm rejection). |
 
-### Colour system
-- A custom **HSV colour wheel** (hue ring + saturation/value square) drawn from scratch.
-- **RGB sliders** with live gradient tracks, plus **HEX (6 & 8-digit), RGB, HSL** fields and an **alpha** slider — every input is live-synced in real time.
-- Palette panel: default swatches, auto-tracked **recents**, and save/remove your own.
+A quick one-finger stroke that turns into a pinch is taken back, so zooming never leaves a stray dot.
 
-### Editing & persistence
-- **Undo / redo** up to 100 steps (`⌘Z` / `⌘⇧Z`) — fast pixel-diffs for strokes, snapshots for structural changes.
-- Optional **layers** (add / duplicate / reorder / visibility / opacity) that flatten correctly on export.
-- **Auto-saves** to `localStorage` (restored on reload) and **Save / Open** a portable `.json` project.
+### Saving
+- **Autosave** on this device. If the browser's storage fills up, PixelForge tells you (and shows it in the status bar) instead of losing work quietly.
+- **Save / Open project files** (`.json`). In Chrome and Edge this uses the system file picker and saves back to the same file; everywhere else it downloads and uploads.
+- **Old projects still open.** PixelForge 1.x files and autosaves are checked and upgraded to the new format. A broken or oversized file is refused with a message, and your canvas stays as it was.
 
 ### Export
-- **PNG** (transparent) and **JPEG**, each at **1× / 2× / 4× / 8× / 16×** nearest-neighbour upscale.
-- Copyable + downloadable code: **JSON**, **CSS** (classic `box-shadow` technique), **SVG** (run-length-merged `<rect>`s, `crispEdges`), **JS array**, and a standalone **HTML** snippet.
+- **PNG** (transparent) and **JPEG** at 1× / 2× / 4× / 8× / 16×.
+- Code: **JSON**, **CSS** (`box-shadow`), **SVG**, **JS array** and standalone **HTML**.
 
 ---
 
 ## 🚀 Usage
 
 1. Download [`index.html`](index.html).
-2. **Double-click it.** That's it — it runs offline in Safari or Chrome on macOS.
-
-No Node, no npm, no Python, no bundler. The entire app is inline HTML + CSS + JS in that one file.
+2. Double-click it. That's it.
 
 ---
 
-## ⌨️ Keyboard shortcuts (macOS)
+## ⌨️ Keyboard shortcuts
+
+PixelForge shows the right labels for your computer (you can override this in Settings). Tool keys use the key's position, so they work on any keyboard layout.
+
+| Action | Windows / Linux / ChromeOS | Mac |
+|---|---|---|
+| Undo | `Ctrl+Z` | `⌘Z` |
+| Redo | `Ctrl+Shift+Z` or `Ctrl+Y` | `⌘⇧Z` |
+| Save project / Save as | `Ctrl+S` / `Ctrl+Shift+S` | `⌘S` / `⌘⇧S` |
+| Open project | `Ctrl+O` | `⌘O` |
+| Export image | `Ctrl+E` | `⌘E` |
+| Zoom in / out | `Ctrl+=` / `Ctrl+-` | `⌘=` / `⌘−` |
+| Zoom with the wheel | `Ctrl`+scroll | `⌘`+scroll or pinch |
+| Settings | `Ctrl+,` | `⌘,` |
+| Eyedropper (hold) | `Alt` | `⌥` |
+| Constrain shape / straight line | `Shift` / `Shift`+click | `⇧` / `⇧`+click |
+
+Same on every computer: `B` pencil · `E` eraser · `G` fill · `I` eyedropper · `L` line · `R` rectangle · `O` ellipse · `T` triangle · `D` diamond · `S` star · `H` heart · hold `Space` to pan · `[` / `]` brush size · `0` fit zoom · `X` swap to transparent · right-click to erase · `?` shortcuts · `Esc` closes dialogs.
+
+---
+
+## 🧪 Tests (dev-only)
+
+The `tests/` folder holds Playwright tests that open `index.html` straight from disk in Chromium, Firefox and WebKit, plus phone-sized touch screens. They check that no network request is ever made, drawing and undo, the touch gestures, the shortcut labels, opening old projects, and a 900×900 fill. They also take the before / after screenshots in `docs/screenshots/`. GitHub runs them on every pull request (`.github/workflows/browser-tests.yml`). To run them yourself:
 
 ```
-B pencil   E eraser   G fill   I eyedropper   L line   R rect   O ellipse
-⌘Z undo    ⌘⇧Z redo   ⌘S save project   ⌘E export image
-⌘+ / ⌘− ‍zoom   0 fit zoom   [ / ] brush size   X swap transparent
-Space-hold pan   ⌥-hold eyedrop   ⇧ constrain shape   ⇧-click straight line
-Right-click quick-erase   ? shortcuts
+cd tests
+npm ci
+npx playwright install
+npx playwright test
 ```
+
+None of this is needed to use PixelForge.
 
 ---
 
 ## 🛠️ Built with
 
-Plain HTML, CSS, and JavaScript — no frameworks, no libraries, no CDN. The art lives in a packed-RGBA `Uint32Array` per layer, composited into an offscreen `ImageData` buffer and blitted to the visible canvas with `imageSmoothingEnabled = false` for crisp pixels. Projects are RLE-compressed so even a 900×900 board stays tiny in storage.
+Plain HTML, CSS and JavaScript: no frameworks, no libraries, no CDN, no web fonts. The art lives in a packed-RGBA `Uint32Array` per layer, composited into an offscreen buffer and drawn to the visible canvas with smoothing off for crisp pixels. Projects are RLE-compressed.
+
+## 🙏 Credits
+
+- All art, icons, buddies and the pixel font are original to PixelForge and share its MIT license.
+- The first 16 default swatches are the **PICO-8** palette by Lexaloffle Games.
 
 ## 📄 License
 
-[MIT](LICENSE) — do whatever you like.
+[MIT](LICENSE). Do whatever you like.
