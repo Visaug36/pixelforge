@@ -173,6 +173,7 @@ svg.pxi{shape-rendering:crispEdges}
 .tool-opts .inp.num{width:52px; height:30px; flex:none; text-align:center}
 .tool-opts label{display:flex; align-items:center; gap:6px}
 .mini-seg{gap:4px} .mini-seg button{height:30px; width:30px; padding:0; display:grid; place-items:center}
+.mini-seg.wide button{width:auto; padding:0 8px}
 .mini-seg svg{width:12px; height:12px}
 .color-in{width:34px; height:28px; padding:0; border:2px solid var(--stroke); border-radius:8px; background:var(--input); cursor:pointer}
 #shapeGrp{position:relative}
@@ -334,6 +335,11 @@ svg.pxi{shape-rendering:crispEdges}
 .modal.wide{width:min(660px,100%)}
 .presets{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px}
 .presets.off, .dims.off{opacity:.35; pointer-events:none}
+.anchor-wrap{display:none; align-items:center; gap:12px; margin:0 0 10px; font-size:12px; color:var(--muted); font-weight:650}
+.anchor-wrap.show{display:flex}
+.anchor{display:grid; grid-template-columns:repeat(3,22px); gap:3px}
+.anchor button{width:22px; height:22px; border-radius:5px; background:var(--raise); box-shadow:inset 0 0 0 1px var(--stroke)}
+.anchor button.on{background:var(--accent)}
 .preset{flex:1; min-width:60px; height:62px; border-radius:12px; background:var(--raise); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; box-shadow:inset 0 0 0 2px var(--stroke)}
 .preset:hover{box-shadow:inset 0 0 0 2px var(--stroke-2)}
 .preset.on{box-shadow:inset 0 0 0 2px var(--accent); background:rgba(var(--accent-rgb),.1)}
@@ -576,6 +582,21 @@ kbd{font:700 11px var(--mono); padding:4px 8px; border-radius:7px; color:var(--t
           <div class="shape-menu" id="shapeMenu" role="menu" aria-label="Shapes"></div>
           <label id="shapeParamWrap" style="display:none"><span id="shapeParamLbl">Sides</span><input class="inp num" id="shapeParam" type="number" inputmode="numeric" aria-label="Shape setting"></label>
         </div>
+        <div class="grp" id="selGrp" style="display:none">
+          <div class="seg mini-seg wide" id="selMode" role="group" aria-label="Selection mode">
+            <button data-mode="replace" class="on" title="Replace">New</button><button data-mode="add" title="Add (hold Shift)">Add</button><button data-mode="subtract" title="Subtract (hold Alt)">Cut</button>
+          </div>
+          <button class="opt-ic tip-down" id="selAll" data-tipname="Select all" data-combo="Mod+A" aria-label="Select all"><svg><use href="#i-select"/></svg></button>
+          <button class="opt-ic tip-down" id="selNone" data-tipname="Deselect" data-combo="Mod+D" aria-label="Deselect" data-needsel><svg><use href="#i-clear"/></svg></button>
+          <button class="opt-ic tip-down" id="selInvert" data-tipname="Invert selection" data-combo="Mod+Shift+I" aria-label="Invert selection"><svg><use href="#i-invert"/></svg></button>
+          <button class="opt-ic tip-down" id="selTransform" data-tipname="Scale and rotate" data-combo="Mod+T" aria-label="Scale and rotate" data-needsel><svg><use href="#i-rotate"/></svg></button>
+          <button class="opt-ic tip-down" id="selCrop" data-tipname="Crop to selection" aria-label="Crop to selection" data-needsel><svg><use href="#i-crop"/></svg></button>
+          <button class="opt-ic tip-down" id="selTrim" data-tipname="Trim empty edges" aria-label="Trim empty edges"><svg><use href="#i-trim"/></svg></button>
+        </div>
+        <div class="grp" id="wandGrp" style="display:none">
+          <span>Tolerance</span><input type="range" class="range" id="wandTol" min="0" max="255" value="0" aria-label="Tolerance" style="width:80px"><b id="wandTolVal">0</b>
+          <span>Touching</span><button class="switch on" id="wandContig" role="switch" aria-checked="true" aria-label="Only touching pixels"></button>
+        </div>
         <div class="grp" id="shapeFillGrp" style="display:none">
           <span>Fill shape</span>
           <button class="switch" id="shapeFillSw" role="switch" aria-checked="false" aria-label="Fill shape"></button>
@@ -695,11 +716,28 @@ kbd{font:700 11px var(--mono); padding:4px 8px; border-radius:7px; color:var(--t
     <div class="s"><svg><use href="#i-move"/></svg><span id="stCoord">—</span></div>
     <div class="s"><span id="stZoom">100%</span></div>
     <div class="s"><svg><use href="#i-crop"/></svg><span id="stSize">32 × 32</span></div>
+    <div class="s" aria-live="polite"><span id="stSel"></span></div>
     <div class="s warn-s" id="stSaveWarn">Autosave paused: storage full</div>
     <div class="spacer"></div>
     <div class="s"><span class="sw" id="stColorSw"></span><span id="stColor">#FF5A3C</span></div>
     <div class="s hint" id="stHint"></div>
   </footer>
+</div>
+
+<!-- ============ TRANSFORM MODAL ============ -->
+<div class="scrim" id="transformModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="tfTitle">
+    <h3><svg><use href="#i-rotate"/></svg><span id="tfTitle">Scale and rotate</span></h3>
+    <div class="desc">Pixels stay crisp: scaling copies whole pixels, and smooth rotation upscales, turns and shrinks the art the way pixel artists do.</div>
+    <div class="dims">
+      <div class="field2"><label for="tfW">Width</label><input id="tfW" type="number" min="1" max="8192"></div>
+      <div class="x">×</div>
+      <div class="field2"><label for="tfH">Height</label><input id="tfH" type="number" min="1" max="8192"></div>
+      <div class="field2"><label for="tfAngle">Angle °</label><input id="tfAngle" type="number" min="-360" max="360" step="1" value="0"></div>
+    </div>
+    <label class="check"><button class="switch on" id="tfSmooth" role="switch" aria-checked="true" aria-label="Smooth rotation"></button> Smooth pixel-art rotation (RotSprite style)</label>
+    <div class="modal-acts"><button class="tbtn ghost" id="tfCancel">Cancel</button><button class="tbtn primary" id="tfOk">Apply</button></div>
+  </div>
 </div>
 
 <!-- ============ GUIDES MENU ============ -->
@@ -727,6 +765,10 @@ kbd{font:700 11px var(--mono); padding:4px 8px; border-radius:7px; color:var(--t
     </div>
     <label class="check" id="nwInfWrap"><button class="switch" id="nwInf" role="switch" aria-checked="false" aria-label="Infinite canvas"></button> Infinite canvas: no edges, it grows wherever you draw (great for maps and sketches)</label>
     <div class="warn" id="nwWarn"><svg width="15" height="15" style="flex:none"><use href="#i-help"/></svg><span id="nwWarnTxt"></span></div>
+    <div class="anchor-wrap" id="nwAnchorWrap"><span>Anchor</span><div class="anchor" id="nwAnchor" role="group" aria-label="Where the artwork stays when resizing">
+      <button data-a="0,0" aria-label="Top left"></button><button data-a=".5,0" aria-label="Top"></button><button data-a="1,0" aria-label="Top right"></button>
+      <button data-a="0,.5" aria-label="Left"></button><button data-a=".5,.5" aria-label="Middle"></button><button data-a="1,.5" aria-label="Right"></button>
+      <button data-a="0,1" aria-label="Bottom left"></button><button data-a=".5,1" aria-label="Bottom"></button><button data-a="1,1" aria-label="Bottom right"></button></div></div>
     <label class="check" id="nwKeepWrap"><button class="switch" id="nwKeep" role="switch" aria-checked="false" aria-label="Keep current artwork"></button> Keep current artwork (resize the canvas instead)</label>
     <div class="modal-acts">
       <button class="tbtn ghost" id="nwCancel">Cancel</button>
@@ -836,7 +878,7 @@ function installPixelIcons(){
     triangle:'i-triangle',diamond:'i-diamond',star:'i-star',heart:'i-heart',hand:'i-hand',move:'i-move',undo:'i-undo',redo:'i-redo',
     new:'i-new',open:'i-open',save:'i-save',export:'i-export',gear:'i-gear',help:'i-help',grid:'i-grid',fliph:'i-fliph',flipv:'i-flipv',
     rotate:'i-rotate',clear:'i-clear',layers:'i-layers',mirror:'i-mirror',select:'i-select',frames:'i-frames',
-    curve:'i-curve',rrect:'i-rrect',polygon:'i-polygon',arrow:'i-arrow',bubble:'i-bubble',spiral:'i-spiral',shapes:'i-shapes',ruler:'i-ruler',perspective:'i-perspective',snap:'i-snap'};
+    curve:'i-curve',rrect:'i-rrect',polygon:'i-polygon',arrow:'i-arrow',bubble:'i-bubble',spiral:'i-spiral',shapes:'i-shapes',ruler:'i-ruler',perspective:'i-perspective',snap:'i-snap',lasso:'i-lasso',wand:'i-wand',invert:'i-invert',crop:'i-crop',trim:'i-trim'};
   const sprite=document.querySelector('svg[aria-hidden="true"]'); const NS='http://www.w3.org/2000/svg';
   Object.keys(map).forEach(k=>{
     const rows=ICON_GRIDS[k]; if(!rows) return;
@@ -864,6 +906,8 @@ function setPx(el, text){ if(!el) return; el.dataset.px=text; el.innerHTML=pxSVG
 function renderPxText(root){ (root||document).querySelectorAll('.px[data-px]').forEach(el=>setPx(el, el.dataset.px)); }
 
 Object.assign(ICON_GRIDS, {"curve":["............","..........aa","..........aX",".........X..","........X...",".......X....","......X.....",".....X......","...XX.......","aXX.........","aa..........","............"],"rrect":["............","............","..XXXXXXXX..",".X........X.",".X........X.",".X........X.",".X........X.",".X........X.",".X........X.","..XXXXXXXX..","............","............"],"polygon":["............","....XXXX....","...XaaaaX...","..XaaaaaaX..",".XaaaaaaaaX.",".XaaaaaaaaX.",".XaaaaaaaaX.",".XaaaaaaaaX.","..XaaaaaaX..","...XaaaaX...","....XXXX....","............"],"arrow":["............","............","......X.....","......XX....","XXXXXXXaX...","XaaaaaaaaX..","XaaaaaaaaX..","XXXXXXXaX...","......XX....","......X.....","............","............"],"bubble":["............","..XXXXXXXX..",".XaaaaaaaaX.","XaaaaaaaaaaX","XaaaaaaaaaaX","XaaaaaaaaaaX",".XaaaaaaaaX.","..XaXXXXXX..","..XX........","..X.........","............","............"],"spiral":["............","..XXXXXXX...",".X.......X..","X..XXXXX..X.","X.X.....X.X.","X.X.aa..X.X.","X.X..a..X.X.","X..X...X..X.",".X..XXX..X..","..X.....X...","...XXXXX....","............"],"shapes":["............",".XXXXX......",".XaaaX......",".XaaaX.XX...",".XaaaXXaaX..",".XXXXXaaaaX.","......XaaX..","..X....XX...",".XaX........",".XaaX.......","XXXXXX......","............"],"ruler":["............","XXXXXXXXXXXX","X.X.X.X.X.XX","X.X.X.X.X.XX","X...X...X..X","X..........X","XXXXXXXXXXXX","............","............","....aa......","....aa......","............"],"perspective":["a..........a",".a........a.","..a......a..","...XXXXXX...","...X.aa.X...","...X.aa.X...","...XXXXXX...","..a......a..",".a........a.","a..........a","............","............"],"snap":["............",".X.....X....",".X.....X....",".XXXXXXXXXX.",".X.....X....",".X..aa.X....",".X..aa.X....",".XXXXXXXXXX.",".X.....X....",".X.....X....","............","............"]});
+
+Object.assign(ICON_GRIDS, {"lasso":["............","...XXXXXX...","..X......X..",".X........X.",".X........X.",".X........X.","..X......X..","...XXXX.X...",".......X....","......aX....",".....aa.....","....aa......"],"wand":["......a.....","....a.a.a...",".....aaa....","....aacaa...",".....aaa....","....XXa.a...","...XXX......","..XXX.......",".XXX........","XXX.........","XX..........","............"],"invert":["XXXXXXXXXXXX","XaaaaaX....X","XaaaaaX....X","XaaaaaX....X","XaaaaaX....X","XaaaaaX....X","XXXXXXXXXXXX","X....XaaaaaX","X....XaaaaaX","X....XaaaaaX","X....XaaaaaX","XXXXXXXXXXXX"],"crop":["..X.........","..X.........","XXXXXXXXXX..","..X......X..","..X.aaaa.X..","..X.aaaa.X..","..X.aaaa.X..","..X.aaaa.X..","..X......X..","..XXXXXXXXXX",".........X..",".........X.."],"trim":["X.X.X.X.X.X.","............","X.XXXXXXX..X","..XaaaaaX...","X.XaaaaaX..X","..XaaaaaX...","X.XaaaaaX..X","..XXXXXXX...","X..........X","............","X.X.X.X.X.X.","............"]});
 
 /* ============================ PLATFORM ============================ */
 const DETECTED_MAC = (()=>{ const p=(navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform||'';
@@ -922,6 +966,8 @@ const DEFAULT_PALETTE = [
   '#FFFFFF','#9BADB7','#5A6988','#3A4252','#E43B44','#3978A8','#FECA57','#0A8A6E'
 ];
 
+/* extension points: later stages plug their tools, keys, overlays and start-up into these */
+const INIT_HOOKS=[], KEY_HOOKS=[], RENDER_HOOKS=[], TOOL_HANDLERS={}, TEST_HOOK={};
 /* rendering globals */
 let vCanvas, vctx, dpr=1;
 let checker=null, raf=0;
@@ -1073,7 +1119,7 @@ function flushComp(){
 // Write one cell to the active layer (records undo diff + recomposites that pixel).
 function inside(x,y){ return S.infinite ? (x>-INF_LIMIT && y>-INF_LIMIT && x<INF_LIMIT && y<INF_LIMIT) : (x>=0&&y>=0&&x<S.W&&y<S.H); }
 function putCell(x,y,val){
-  if(!inside(x,y)) return;
+  if(!inside(x,y) || (SEL && !FLOAT && !selHas(x,y))) return;      // tools only paint inside a selection
   const L=S.layers[S.active]; if(!L.visible) return;
   const old=getPx(L,x,y);
   if(old===val) return;
@@ -1145,6 +1191,7 @@ function render(){
   if(S.showGrid && cssScale>=GRID_MIN_PX && (vx1-vx0)*(vy1-vy0)<=GRID_MAX_CELLS) drawGrid(vx0,vy0,vx1,vy1,scale);
 
   drawGuides(vx0,vy0,vx1,vy1);
+  for(const h of RENDER_HOOKS) h(vx0,vy0,vx1,vy1);
 
   // shape / line preview
   if(preview) drawPreview();
@@ -1506,7 +1553,7 @@ function floodFill(sx,sy, paint){
   const visited = paint ? new Map() : null;           // a pattern can repeat the target colour, so remember filled cells
   let ck=-1, ca=null, cv=null;                         // one-chunk read cache
   const look=(x,y)=>{ const k=ckey(x>>CH_SHIFT,y>>CH_SHIFT); if(k!==ck){ ck=k; ca=L.chunks.get(k)||null; cv=visited?visited.get(k)||null:null; } };
-  const isT=(x,y)=>{ look(x,y); const i=((y&CH_MASK)<<CH_SHIFT)|(x&CH_MASK);
+  const isT=(x,y)=>{ if(SEL && !selHas(x,y)) return false; look(x,y); const i=((y&CH_MASK)<<CH_SHIFT)|(x&CH_MASK);
     if((ca?ca[i]:0)!==target) return false; return !(cv && cv[i]); };
   const fillRun=(xl,xr,y)=>{
     for(let x=xl; x<=xr; ){
@@ -1565,6 +1612,8 @@ function startTool(e, opts){
   const tool = opts&&opts.erase ? 'eraser' : (altPick ? 'eyedropper' : S.tool);
   try{ vCanvas.setPointerCapture(e.pointerId); }catch(_){ }   // synthetic or finished pointers can't be captured
   if(tool==='pan'){ activePointer=e.pointerId; startPan(e); return; }
+  if(TOOL_HANDLERS.before) TOOL_HANDLERS.before(tool);
+  if(TOOL_HANDLERS[tool]){ activePointer=e.pointerId; strokeTool=tool; drawing=true; TOOL_HANDLERS[tool].down(e,c); return; }
   if(tool==='eyedropper'){ activePointer=e.pointerId; strokeTool=tool; drawing=true; pickAt(c.x,c.y); return; }
   if(warnHidden()) return;
   if(tool==='fill'){
@@ -1585,6 +1634,7 @@ function startTool(e, opts){
 function moveTool(e){
   if(!drawing) return;
   const c=snapCell(eventCell(e));
+  if(TOOL_HANDLERS[strokeTool]){ TOOL_HANDLERS[strokeTool].move(e,c); return; }
   if(strokeTool==='eyedropper'){ pickAt(c.x,c.y); return; }
   if(strokeTool==='gradient'){ preview=shapeCells('line',gradStart,c); gradStart.end=c; scheduleRender(); return; }
   if(strokeTool==='curve' && curveState && curveState.c){ curveState.c=c; preview=curveCells(curveState.a, c, curveState.b, S.thick); scheduleRender(); return; }
@@ -1598,6 +1648,7 @@ function commitCells(cells){
   endStroke(); refreshLayerThumb(S.active);
 }
 function endTool(){
+  if(TOOL_HANDLERS[strokeTool]){ const h=TOOL_HANDLERS[strokeTool]; drawing=false; activePointer=null; strokeTool=null; h.up(); scheduleRender(); return; }
   if(strokeTool==='gradient' && gradStart){
     const end=gradStart.end||gradStart, a={x:gradStart.x,y:gradStart.y};
     preview=null; gradStart=null; drawing=false; activePointer=null; strokeTool=null;
@@ -1620,6 +1671,7 @@ function endTool(){
 }
 // Throw away the stroke in progress without touching history.
 function cancelTool(){
+  if(TOOL_HANDLERS[strokeTool] && TOOL_HANDLERS[strokeTool].cancel) TOOL_HANDLERS[strokeTool].cancel();
   revertPending();
   curveState=null; gradStart=null;
   shapeStart=null; preview=null; drawing=false; lastCell=null; activePointer=null; strokeTool=null; scheduleRender();
@@ -2217,11 +2269,13 @@ function remapLayer(L, fn){
       const r=fn(bx+(p&CH_MASK), by+(p>>CH_SHIFT)); if(r) writePx(dst, r[0], r[1], v); } });
   L.chunks=out;
 }
+let resizeAnchor=[0,0];
 function resizeBoard(w,h){
+  const ax=Math.round((w-S.W)*resizeAnchor[0]), ay=Math.round((h-S.H)*resizeAnchor[1]);
   structural(()=>{
     // leaving an infinite canvas: move the drawing so its top-left corner lands at 0,0
     const b=S.infinite ? (contentBounds(false)||{x:0,y:0}) : {x:0,y:0};
-    S.layers.forEach(L=>remapLayer(L,(x,y)=>{ x-=b.x; y-=b.y; return x>=0&&y>=0&&x<w&&y<h ? [x,y] : null; }));
+    S.layers.forEach(L=>remapLayer(L,(x,y)=>{ x+=(S.infinite?0:ax)-b.x; y+=(S.infinite?0:ay)-b.y; return x>=0&&y>=0&&x<w&&y<h ? [x,y] : null; }));
     S.W=w; S.H=h; S.infinite=false; recomposeAll(); fitView(); updateBoardLabels(); renderLayers();
   });
 }
@@ -2613,6 +2667,11 @@ const TOOLS=[
   {id:'fill',key:'G',name:'Fill',icon:'i-fill'},
   {id:'eyedropper',key:'I',name:'Eyedropper',icon:'i-dropper'},
   {id:'sep'},
+  {id:'select',key:'M',name:'Select',icon:'i-select'},
+  {id:'lasso',key:'Q',name:'Lasso',icon:'i-lasso'},
+  {id:'wand',key:'W',name:'Magic wand',icon:'i-wand'},
+  {id:'move',key:'V',name:'Move',icon:'i-move'},
+  {id:'sep'},
   {id:'line',key:'L',name:'Line',icon:'i-line'},
   {id:'curve',key:'C',name:'Curve',icon:'i-curve'},
   {id:'shape',key:'U',name:'Shapes',icon:'i-rect'},
@@ -2649,6 +2708,7 @@ function syncToolOpts(){
   show('#gradGrp', id==='fill' && S.fillMode==='gradient');
   show('#jitterGrp', id==='pencil' || (id==='fill' && S.fillMode!=='gradient'));
   show('#shapeGrp', id==='shape');
+  show('#selGrp', ['select','lasso','wand','move'].includes(id)); show('#wandGrp', id==='wand');
   show('#shapeFillGrp', id==='shape' && S.shape!=='spiral');
   const opt=SHAPE_OPTS[S.shape];
   $('#shapeParamWrap').style.display = id==='shape' && opt ? 'flex' : 'none';
@@ -2698,6 +2758,334 @@ function setThick(n){ S.thick=n; $('#thickVal').textContent=n;
   document.querySelectorAll('#thickDots i').forEach(i=>i.classList.toggle('on', +i.dataset.n===n)); scheduleRender(); }
 function setTip(t){ S.tip=t; document.querySelectorAll('#tipSeg button').forEach(b=>b.classList.toggle('on', b.dataset.tipshape===t)); }
 
+/* ============================ SELECTION & TRANSFORM (Stage B) ============================
+   A selection is a rectangle (fast path) or a sparse mask of 64×64 chunks, like the layers. While something is
+   selected, every tool only paints inside it. The Move tool lifts the selected pixels into a floating piece you can
+   drag, flip, rotate and scale; it lands back on the layer when you switch tools, press Enter or click outside. */
+Object.assign(S,{selMode:'replace', wandTol:0, wandContig:true});
+let SEL=null;          // {rect:{x,y,w,h}} or {mask:Map, b:{x,y,w,h}}; plus .path (outline) and .count
+let FLOAT=null;        // {w,h,data:Uint32Array, x,y, layerId, cv}  pixels being moved
+let CLIP=null;         // {w,h,data} internal clipboard
+
+function selHas(x,y){
+  if(!SEL) return true;
+  if(SEL.rect){ const r=SEL.rect; return x>=r.x && y>=r.y && x<r.x+r.w && y<r.y+r.h; }
+  const m=SEL.mask.get(ckey(x>>CH_SHIFT,y>>CH_SHIFT)); return !!m && m[((y&CH_MASK)<<CH_SHIFT)|(x&CH_MASK)]===1;
+}
+function selBounds(){ if(!SEL) return null; return SEL.rect ? Object.assign({},SEL.rect) : Object.assign({},SEL.b); }
+function maskFromRect(r){ const m=new Map(); for(let y=r.y;y<r.y+r.h;y++) for(let x=r.x;x<r.x+r.w;x++) maskSet(m,x,y,1); return m; }
+function maskSet(m,x,y,v){ const k=ckey(x>>CH_SHIFT,y>>CH_SHIFT); let a=m.get(k); if(!a){ if(!v) return; a=new Uint8Array(CH_N); m.set(k,a); } a[((y&CH_MASK)<<CH_SHIFT)|(x&CH_MASK)]=v; }
+function maskBounds(m){ let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity, n=0;
+  m.forEach((a,k)=>{ const bx=kcx(k)*CH, by=kcy(k)*CH; for(let p=0;p<CH_N;p++) if(a[p]){ n++; const x=bx+(p&CH_MASK), y=by+(p>>CH_SHIFT); if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; } });
+  return n ? {b:{x:x0,y:y0,w:x1-x0+1,h:y1-y0+1}, n} : null; }
+// Clip a selection to the board (an infinite canvas has no edges to clip to).
+function clipRect(r){ if(S.infinite) return r; const x=Math.max(0,r.x), y=Math.max(0,r.y), x1=Math.min(S.W,r.x+r.w), y1=Math.min(S.H,r.y+r.h); return x1>x&&y1>y ? {x,y,w:x1-x,h:y1-y} : null; }
+// Combine a new rect or mask with the current selection: replace, add (Shift) or subtract (Alt).
+function applySelection(next, mode){
+  if(FLOAT) commitFloat();
+  mode=mode||S.selMode;
+  if(next && next.rect){ next.rect=clipRect(next.rect); if(!next.rect) next=null; }
+  if(mode==='replace' || !SEL){ if(mode==='subtract') return; SEL=next; finishSel(); return; }
+  if(!next) return;
+  const cur = SEL.rect ? maskFromRect(SEL.rect) : SEL.mask;
+  const add = next.rect ? maskFromRect(next.rect) : next.mask;
+  add.forEach((a,k)=>{ let c=cur.get(k); if(!c){ if(mode==='subtract') return; c=new Uint8Array(CH_N); cur.set(k,c); }
+    for(let p=0;p<CH_N;p++) if(a[p]) c[p]= mode==='subtract'?0:1; });
+  SEL={mask:cur}; finishSel();
+}
+function finishSel(){
+  if(SEL && SEL.mask){ const mb=maskBounds(SEL.mask); if(!mb){ SEL=null; } else { SEL.b=mb.b; SEL.count=mb.n; } }
+  if(SEL && SEL.rect) SEL.count=SEL.rect.w*SEL.rect.h;
+  if(SEL) SEL.path=selOutline();
+  syncSelUI(); scheduleRender();
+}
+// Outline of the selection in cell units (the marching ants), built once per change.
+function selOutline(){
+  const p=new Path2D();
+  if(SEL.rect){ const r=SEL.rect; p.rect(r.x,r.y,r.w,r.h); return p; }
+  if(SEL.count>1500000){ const b=SEL.b; p.rect(b.x,b.y,b.w,b.h); return p; }       // huge: just its box
+  SEL.mask.forEach((a,k)=>{ const bx=kcx(k)*CH, by=kcy(k)*CH;
+    for(let p2=0;p2<CH_N;p2++){ if(!a[p2]) continue; const x=bx+(p2&CH_MASK), y=by+(p2>>CH_SHIFT);
+      if(!selHas(x,y-1)){ p.moveTo(x,y); p.lineTo(x+1,y); } if(!selHas(x,y+1)){ p.moveTo(x,y+1); p.lineTo(x+1,y+1); }
+      if(!selHas(x-1,y)){ p.moveTo(x,y); p.lineTo(x,y+1); } if(!selHas(x+1,y)){ p.moveTo(x+1,y); p.lineTo(x+1,y+1); } } });
+  return p;
+}
+let antsTimer=0, antsOff=0;
+function drawSelection(){
+  if(FLOAT) drawFloat();
+  const path = FLOAT ? (()=>{ const q=new Path2D(); q.rect(FLOAT.x,FLOAT.y,FLOAT.w,FLOAT.h); return q; })() : SEL && SEL.path;
+  if(selDrag && selDrag.preview) drawAnts(selDrag.preview);
+  if(!path) return;
+  drawAnts(path);
+}
+function drawAnts(path){
+  const {scale,ox,oy}=S.view;
+  vctx.save(); vctx.setTransform(scale,0,0,scale,ox,oy);
+  vctx.lineWidth=Math.max(1,dpr)/scale;
+  vctx.setLineDash([4*dpr/scale,4*dpr/scale]);
+  vctx.strokeStyle='#000'; vctx.lineDashOffset=-antsOff/scale; vctx.stroke(path);
+  vctx.strokeStyle='#fff'; vctx.lineDashOffset=(-antsOff+4*dpr)/scale; vctx.stroke(path);
+  vctx.restore();
+}
+function syncSelUI(){
+  const on=!!(SEL||FLOAT);
+  clearInterval(antsTimer);
+  if(on && !matchMedia('(prefers-reduced-motion: reduce)').matches) antsTimer=setInterval(()=>{ antsOff=(antsOff+1*dpr)%(8*dpr); scheduleRender(); }, 90);
+  document.querySelectorAll('[data-needsel]').forEach(b=>b.disabled=!on);
+  const st=$('#stSel'); if(st){ st.textContent = on ? (FLOAT?`Moving ${FLOAT.w} × ${FLOAT.h}`:`Selected ${SEL.rect?SEL.rect.w+' × '+SEL.rect.h:SEL.count.toLocaleString()+' px'}`) : ''; }
+}
+
+/* --- reading and writing a rectangle of the active layer as a flat array --- */
+function readRect(L,b){ const out=new Uint32Array(b.w*b.h); for(let y=0;y<b.h;y++) for(let x=0;x<b.w;x++){ const gx=b.x+x, gy=b.y+y; if(selHas(gx,gy)) out[y*b.w+x]=getPx(L,gx,gy); } return out; }
+function drawFloat(){
+  const {scale,ox,oy}=S.view, f=FLOAT;
+  if(!f.cv){ f.cv=document.createElement('canvas'); f.cv.width=f.w; f.cv.height=f.h; const cx=f.cv.getContext('2d'), id=cx.createImageData(f.w,f.h); new Uint32Array(id.data.buffer).set(f.data); cx.putImageData(id,0,0); }
+  vctx.save(); vctx.imageSmoothingEnabled=false;
+  vctx.drawImage(f.cv, ox+f.x*scale, oy+f.y*scale, f.w*scale, f.h*scale); vctx.restore();
+}
+// Lift the selected pixels off the active layer into a floating piece (one undo step with the drop).
+function liftSelection(){
+  if(FLOAT) return true;
+  const L=S.layers[S.active]; if(!L.visible){ warnHidden(); return false; }
+  if(!SEL){ const b=contentBounds(false) ? layerBounds(L) : null; if(!b) return false; SEL={rect:b}; finishSel(); }
+  const b=selBounds(), data=readRect(L,b);
+  beginStroke();
+  for(let y=0;y<b.h;y++) for(let x=0;x<b.w;x++) if(data[y*b.w+x]) writePx(L,b.x+x,b.y+y,0);
+  pending.before.forEach((_,k)=>recomposeChunk(k));
+  FLOAT={w:b.w,h:b.h,data,x:b.x,y:b.y,layerId:L.id, cv:null};
+  syncSelUI(); scheduleRender(); return true;
+}
+function layerBounds(L){ const keep=S.layers; S.layers=[L]; const b=contentBounds(false); S.layers=keep; return b; }
+// Put the floating piece down where it is now.
+function commitFloat(){
+  if(!FLOAT) return;
+  const f=FLOAT, L=layerById(f.layerId)||S.layers[S.active];
+  if(!pending) beginStroke();
+  const keepSel=SEL; SEL=null;                      // land every pixel, even outside the old selection
+  for(let y=0;y<f.h;y++) for(let x=0;x<f.w;x++){ const v=f.data[y*f.w+x]; if(v && inside(f.x+x,f.y+y)) writePx(L,f.x+x,f.y+y,v); }
+  pending.before.forEach((_,k)=>recomposeChunk(k));
+  endStroke(); refreshLayerThumb(S.layers.indexOf(L));
+  FLOAT=null; SEL = keepSel ? {rect:{x:f.x,y:f.y,w:f.w,h:f.h}} : null;
+  if(SEL){ SEL.rect=clipRect(SEL.rect); if(!SEL.rect) SEL=null; }
+  finishSel(); if(!S.touched){ S.touched=true; hideWelcome(); }
+}
+function cancelFloat(){ if(!FLOAT) return; FLOAT=null; revertPending(); syncSelUI(); scheduleRender(); }
+function deselect(){ if(FLOAT) commitFloat(); SEL=null; finishSel(); }
+function selectAll(){ applySelection({rect:S.infinite ? (contentBounds(false)||{x:0,y:0,w:64,h:64}) : {x:0,y:0,w:S.W,h:S.H}}, 'replace'); }
+function invertSelection(){
+  if(FLOAT) commitFloat();
+  const B=S.infinite ? (contentBounds(false)||{x:0,y:0,w:64,h:64}) : {x:0,y:0,w:S.W,h:S.H};
+  if(!SEL){ selectAll(); return; }
+  const m=new Map(); for(let y=B.y;y<B.y+B.h;y++) for(let x=B.x;x<B.x+B.w;x++) if(!selHas(x,y)) maskSet(m,x,y,1);
+  SEL={mask:m}; finishSel();
+}
+function deleteSelection(){
+  if(FLOAT){ const f=FLOAT; FLOAT=null; endStroke(); SEL={rect:{x:f.x,y:f.y,w:f.w,h:f.h}}; SEL.rect=clipRect(SEL.rect); if(!SEL.rect) SEL=null; finishSel(); return; }
+  if(!SEL) return; const L=S.layers[S.active]; if(warnHidden()) return;
+  const b=selBounds(); beginStroke();
+  for(let y=b.y;y<b.y+b.h;y++) for(let x=b.x;x<b.x+b.w;x++) if(selHas(x,y)) writePx(L,x,y,0);
+  pending.before.forEach((_,k)=>recomposeChunk(k)); endStroke(); refreshLayerThumb(S.active); scheduleRender();
+}
+
+/* --- clipboard: an internal copy, plus PNG to and from the system clipboard where the browser allows it --- */
+function copySelection(cut){
+  const L=S.layers[S.active];
+  if(FLOAT){ CLIP={w:FLOAT.w,h:FLOAT.h,data:FLOAT.data.slice()}; }
+  else { if(!SEL){ toast('Select something first'); return; } const b=selBounds(); CLIP={w:b.w,h:b.h,data:readRect(L,b), x:b.x, y:b.y}; }
+  writeSystemClipboard(CLIP);
+  if(cut) deleteSelection();
+  toast(cut?'Cut':'Copied');
+}
+function clipCanvas(c){ const cv=document.createElement('canvas'); cv.width=c.w; cv.height=c.h; const x=cv.getContext('2d'), id=x.createImageData(c.w,c.h); new Uint32Array(id.data.buffer).set(c.data); x.putImageData(id,0,0); return cv; }
+function writeSystemClipboard(c){
+  try{ if(!navigator.clipboard || !window.ClipboardItem) return;
+    clipCanvas(c).toBlob(b=>{ if(b) navigator.clipboard.write([new ClipboardItem({'image/png':b})]).catch(()=>{}); }); }catch(_){ }
+}
+// Paste as a floating piece in the middle of the view (or where it was copied from, if that is on screen).
+function pasteClip(c, asLayer){
+  if(!c) return;
+  if(FLOAT) commitFloat();
+  if(asLayer){ structural(()=>{ const L=makeLayer('Pasted'); S.layers.splice(S.active+1,0,L); S.active++; }); renderLayers(); }
+  const {scale,ox,oy}=S.view;
+  const cx=Math.round((vCanvas.width/2-ox)/scale - c.w/2), cy=Math.round((vCanvas.height/2-oy)/scale - c.h/2);
+  const x=c.x!=null && !asLayer ? c.x : cx, y=c.y!=null && !asLayer ? c.y : cy;
+  beginStroke();
+  FLOAT={w:c.w,h:c.h,data:c.data.slice(),x,y,layerId:S.layers[S.active].id,cv:null};
+  SEL={rect:{x,y,w:c.w,h:c.h}}; SEL.path=selOutline();
+  if(S.tool!=='move') setTool('move');
+  syncSelUI(); scheduleRender();
+}
+function imageToClip(img){
+  const w=img.naturalWidth||img.width, h=img.naturalHeight||img.height;
+  if(w*h>MAX_DIM*MAX_DIM/4){ toast('That picture is too big to paste.', true); return null; }
+  const cv=document.createElement('canvas'); cv.width=w; cv.height=h; const x=cv.getContext('2d'); x.drawImage(img,0,0);
+  return {w,h,data:new Uint32Array(x.getImageData(0,0,w,h).data.buffer.slice(0))};
+}
+function pasteImageBlob(blob, asLayer){
+  const url=URL.createObjectURL(blob), img=new Image();
+  img.onload=()=>{ URL.revokeObjectURL(url); const c=imageToClip(img); if(c){ pasteClip(c, asLayer); toast('Picture pasted. Drag it, then click outside to place it.'); } };
+  img.onerror=()=>{ URL.revokeObjectURL(url); toast('That picture could not be read.', true); };
+  img.src=url;
+}
+
+/* --- transforms of the floating piece (lifted first if needed) --- */
+function setFloatData(w,h,data){ const f=FLOAT, cx=f.x+f.w/2, cy=f.y+f.h/2; f.w=w; f.h=h; f.data=data; f.x=Math.round(cx-w/2); f.y=Math.round(cy-h/2); f.cv=null; syncSelUI(); scheduleRender(); }
+function flipFloat(h){ if(!liftSelection()) return; const f=FLOAT, o=new Uint32Array(f.w*f.h);
+  for(let y=0;y<f.h;y++) for(let x=0;x<f.w;x++) o[y*f.w+x]=f.data[h? y*f.w+(f.w-1-x) : (f.h-1-y)*f.w+x];
+  setFloatData(f.w,f.h,o); }
+function rotFloat90(){ if(!liftSelection()) return; const f=FLOAT, o=new Uint32Array(f.w*f.h);
+  for(let y=0;y<f.h;y++) for(let x=0;x<f.w;x++) o[x*f.h+(f.h-1-y)]=f.data[y*f.w+x];
+  setFloatData(f.h,f.w,o); }
+// Nearest-neighbour scale: every new cell takes its colour from exactly one old cell, so pixels stay crisp.
+function scaleNN(src,w,h,nw,nh){ const o=new Uint32Array(nw*nh); for(let y=0;y<nh;y++){ const sy=Math.min(h-1,Math.floor((y+.5)*h/nh)); for(let x=0;x<nw;x++) o[y*nw+x]=src[sy*w+Math.min(w-1,Math.floor((x+.5)*w/nw))]; } return o; }
+// Scale2x (EPX): doubles a sprite while keeping its edges clean. Used three times by the RotSprite-style rotation.
+function scale2x(src,w,h){ const W2=w*2, o=new Uint32Array(W2*h*2), at=(x,y)=>src[Math.min(h-1,Math.max(0,y))*w+Math.min(w-1,Math.max(0,x))];
+  for(let y=0;y<h;y++) for(let x=0;x<w;x++){ const P=at(x,y), A=at(x,y-1), B=at(x+1,y), C=at(x-1,y), D=at(x,y+1);
+    let e0=P,e1=P,e2=P,e3=P; if(C===A&&C!==D&&A!==B) e0=A; if(A===B&&A!==C&&B!==D) e1=B; if(D===C&&D!==B&&C!==A) e2=C; if(B===D&&B!==A&&D!==C) e3=D;
+    const i=(y*2)*W2+x*2; o[i]=e0; o[i+1]=e1; o[i+W2]=e2; o[i+W2+1]=e3; }
+  return o; }
+// Free rotation. smooth=true is RotSprite-style: upscale 8× with Scale2x, rotate by nearest neighbour, then sample back down.
+function rotateData(src,w,h,deg,smooth){
+  const a=deg*Math.PI/180, c=Math.cos(a), s=Math.sin(a);
+  const nw=Math.max(1,Math.round(Math.abs(w*c)+Math.abs(h*s))), nh=Math.max(1,Math.round(Math.abs(w*s)+Math.abs(h*c)));
+  let big=src, bw=w, bh=h, k=1;
+  if(smooth && w*h*64<=16e6){ for(let i=0;i<3;i++){ big=scale2x(big,bw,bh); bw*=2; bh*=2; } k=8; }
+  const o=new Uint32Array(nw*nh), cx=bw/2, cy=bh/2;
+  for(let y=0;y<nh;y++) for(let x=0;x<nw;x++){
+    const dx=(x+.5-nw/2)*k, dy=(y+.5-nh/2)*k, sx=Math.floor(dx*c+dy*s+cx), sy=Math.floor(-dx*s+dy*c+cy);
+    if(sx>=0&&sy>=0&&sx<bw&&sy<bh) o[y*nw+x]=big[sy*bw+sx]; }
+  return {w:nw,h:nh,data:o};
+}
+function openTransform(){
+  if(!liftSelection()){ toast('Select something first'); return; }
+  $('#tfW').value=FLOAT.w; $('#tfH').value=FLOAT.h; $('#tfAngle').value=0; setSwitch($('#tfSmooth'),true);
+  FLOAT.orig={w:FLOAT.w,h:FLOAT.h,data:FLOAT.data,x:FLOAT.x,y:FLOAT.y};
+  openModal('#transformModal');
+}
+function previewTransform(){
+  const f=FLOAT; if(!f||!f.orig) return; const o=f.orig;
+  let w=clamp(Math.round(+$('#tfW').value||o.w),1,MAX_DIM), h=clamp(Math.round(+$('#tfH').value||o.h),1,MAX_DIM);
+  if((w*h)>16e6){ toast('That is too big.', true); return; }
+  let d=scaleNN(o.data,o.w,o.h,w,h);
+  const ang=(+$('#tfAngle').value||0)%360;
+  if(ang){ const r=rotateData(d,w,h,ang,$('#tfSmooth').classList.contains('on')); w=r.w; h=r.h; d=r.data; }
+  setFloatData(w,h,d);
+  // scaling grows from the top-left corner; rotating turns around the middle
+  if(!ang){ f.x=o.x; f.y=o.y; } else { f.x=Math.round(o.x+o.w/2-w/2); f.y=Math.round(o.y+o.h/2-h/2); }
+}
+function closeTransform(ok){ if(FLOAT && FLOAT.orig){ const o=FLOAT.orig; if(!ok){ setFloatData(o.w,o.h,o.data); FLOAT.x=o.x; FLOAT.y=o.y; } delete FLOAT.orig; } closeModals(); }
+
+/* --- board operations that use the selection --- */
+function cropTo(b){
+  if(!b) return; if(FLOAT) commitFloat();
+  structural(()=>{ S.layers.forEach(L=>remapLayer(L,(x,y)=>{ x-=b.x; y-=b.y; return x>=0&&y>=0&&x<b.w&&y<b.h ? [x,y] : null; }));
+    S.W=clamp(b.w,MIN_DIM,MAX_DIM); S.H=clamp(b.h,MIN_DIM,MAX_DIM); S.infinite=false; });
+  SEL=null; finishSel(); recomposeAll(); fitView(); updateBoardLabels(); renderLayers();
+}
+function cropToSelection(){ if(!SEL&&!FLOAT){ toast('Select something first'); return; } if(FLOAT) commitFloat(); cropTo(selBounds()); toast('Cropped to the selection'); }
+function trimCanvas(){ const b=contentBounds(false); if(!b){ toast('Nothing to trim'); return; } cropTo(b); toast(`Trimmed to ${b.w} × ${b.h}`); }
+
+/* --- the three selection tools and Move --- */
+let selDrag=null;
+function selModeFor(e){ return e.shiftKey ? 'add' : e.altKey ? 'subtract' : S.selMode; }
+TOOL_HANDLERS.before = tool=>{ if(FLOAT && tool!=='move') commitFloat(); };
+TOOL_HANDLERS.select={
+  down(e,c){ selDrag={a:c, b:c, mode:selModeFor(e), shift:e.shiftKey}; selDrag.preview=rectPath(c,c); },
+  move(e,c){ selDrag.b=c; selDrag.preview=rectPath(selDrag.a,c); scheduleRender(); },
+  up(){ const d=selDrag; selDrag=null; const r=normRect(d.a,d.b);
+    if(r.w===1&&r.h===1&&d.mode==='replace' && SEL && !selHas(r.x,r.y)){ deselect(); return; }
+    applySelection({rect:r}, d.mode); },
+  cancel(){ selDrag=null; }
+};
+function normRect(a,b){ const x=Math.min(a.x,b.x), y=Math.min(a.y,b.y); return {x,y,w:Math.abs(b.x-a.x)+1,h:Math.abs(b.y-a.y)+1}; }
+function rectPath(a,b){ const r=normRect(a,b), p=new Path2D(); p.rect(r.x,r.y,r.w,r.h); return p; }
+TOOL_HANDLERS.lasso={
+  down(e,c){ selDrag={pts:[[c.x+.5,c.y+.5]], mode:selModeFor(e)}; },
+  move(e,c){ const p=selDrag.pts, l=p[p.length-1]; if(l[0]!==c.x+.5||l[1]!==c.y+.5) p.push([c.x+.5,c.y+.5]);
+    const q=new Path2D(); q.moveTo(p[0][0],p[0][1]); for(const v of p) q.lineTo(v[0],v[1]); q.closePath(); selDrag.preview=q; scheduleRender(); },
+  up(){ const d=selDrag; selDrag=null; if(d.pts.length<3){ if(d.mode==='replace') deselect(); return; }
+    let y0=Infinity,y1=-Infinity; d.pts.forEach(p=>{ y0=Math.min(y0,p[1]); y1=Math.max(y1,p[1]); });
+    const v=d.pts.map(p=>[p[0]-.5,p[1]-.5]), m=new Map();
+    for(const [x,y] of polyFillCells(v,y0-.5,y1-.5)) if(inside(x,y)) maskSet(m,x,y,1);
+    for(const [x,y] of polyOutlineCells(v)) if(inside(x,y)) maskSet(m,x,y,1);
+    applySelection({mask:m}, d.mode); },
+  cancel(){ selDrag=null; }
+};
+// Magic wand: cells close to the clicked colour (tolerance 0–255 per channel), touching it or anywhere on the board.
+TOOL_HANDLERS.wand={
+  down(e,c){ selDrag={mode:selModeFor(e), c}; },
+  move(){},
+  up(){ const {mode,c}=selDrag; selDrag=null; if(!inside(c.x,c.y)) return; applySelection({mask:wandMask(c.x,c.y)}, mode); },
+  cancel(){ selDrag=null; }
+};
+function wandMask(sx,sy){
+  const L=S.layers[S.active], t=getPx(L,sx,sy), tol=S.wandTol, m=new Map();
+  const near=v=> v===t || (tol>0 && Math.abs((v&255)-(t&255))<=tol && Math.abs(((v>>>8)&255)-((t>>>8)&255))<=tol && Math.abs(((v>>>16)&255)-((t>>>16)&255))<=tol && Math.abs((v>>>24)-(t>>>24))<=tol);
+  const B=fillBounds();
+  if(!S.wandContig){ for(let y=B.y0;y<=B.y1;y++) for(let x=B.x0;x<=B.x1;x++) if(near(getPx(L,x,y))) maskSet(m,x,y,1); return m; }
+  const seen=(x,y)=>{ const a=m.get(ckey(x>>CH_SHIFT,y>>CH_SHIFT)); return a && a[((y&CH_MASK)<<CH_SHIFT)|(x&CH_MASK)]; };
+  const stack=[sx,sy];
+  while(stack.length){ const y=stack.pop(), x=stack.pop(); if(seen(x,y)||!near(getPx(L,x,y))) continue;
+    let xl=x; while(xl>B.x0 && !seen(xl-1,y) && near(getPx(L,xl-1,y))) xl--;
+    let xr=x; while(xr<B.x1 && !seen(xr+1,y) && near(getPx(L,xr+1,y))) xr++;
+    for(let i=xl;i<=xr;i++) maskSet(m,i,y,1);
+    for(const ny of [y-1,y+1]) if(ny>=B.y0&&ny<=B.y1) for(let i=xl;i<=xr;i++) if(!seen(i,ny)&&near(getPx(L,i,ny))) stack.push(i,ny); }
+  return m;
+}
+TOOL_HANDLERS.move={
+  down(e,c){
+    if(!FLOAT && SEL && !selHas(c.x,c.y)){ deselect(); selDrag=null; return; }
+    if(FLOAT && !(c.x>=FLOAT.x&&c.y>=FLOAT.y&&c.x<FLOAT.x+FLOAT.w&&c.y<FLOAT.y+FLOAT.h)){ commitFloat(); selDrag=null; return; }
+    if(!liftSelection()){ selDrag=null; return; }
+    selDrag={start:c, x0:FLOAT.x, y0:FLOAT.y};
+  },
+  move(e,c){ if(!selDrag||!FLOAT) return; FLOAT.x=selDrag.x0+c.x-selDrag.start.x; FLOAT.y=selDrag.y0+c.y-selDrag.start.y; syncSelUI(); scheduleRender(); },
+  up(){ selDrag=null; },
+  cancel(){ selDrag=null; }
+};
+function nudge(dx,dy){ if(!FLOAT && !liftSelection()) return; FLOAT.x+=dx; FLOAT.y+=dy; scheduleRender(); }
+
+RENDER_HOOKS.push(drawSelection);
+KEY_HOOKS.push((e,mod,typing)=>{
+  if(typing) return false;
+  const k=e.code;
+  if(mod && k==='KeyA'){ e.preventDefault(); selectAll(); return true; }
+  if(mod && k==='KeyD'){ e.preventDefault(); deselect(); return true; }
+  if(mod && e.shiftKey && k==='KeyI'){ e.preventDefault(); invertSelection(); return true; }
+  if(mod && k==='KeyC'){ if(SEL||FLOAT){ e.preventDefault(); copySelection(false); } return true; }
+  if(mod && k==='KeyX'){ if(SEL||FLOAT){ e.preventDefault(); copySelection(true); } return true; }
+  if(mod && k==='KeyT'){ e.preventDefault(); openTransform(); return true; }
+  if(mod && k==='KeyV'){ pasteAsLayerNext=e.shiftKey; return false; }       // the paste event does the work
+  if(!mod && (k==='Delete'||k==='Backspace') && (SEL||FLOAT)){ e.preventDefault(); deleteSelection(); return true; }
+  if(!mod && k==='Enter' && FLOAT){ e.preventDefault(); commitFloat(); return true; }
+  if(!mod && k==='Escape' && (SEL||FLOAT) && !document.querySelector('.scrim.show')){ if(FLOAT) commitFloat(); else deselect(); return true; }
+  if(!mod && S.tool==='move' && /^Arrow/.test(k)){ e.preventDefault(); const n=e.shiftKey?8:1;
+    nudge(k==='ArrowLeft'?-n:k==='ArrowRight'?n:0, k==='ArrowUp'?-n:k==='ArrowDown'?n:0); return true; }
+  return false;
+});
+let pasteAsLayerNext=false;
+INIT_HOOKS.push(()=>{
+  document.addEventListener('paste',e=>{
+    if(isTyping()) return;
+    const items=[...(e.clipboardData?e.clipboardData.items:[])], img=items.find(i=>i.type&&i.type.startsWith('image/'));
+    const asLayer=pasteAsLayerNext; pasteAsLayerNext=false;
+    if(img){ e.preventDefault(); pasteImageBlob(img.getAsFile(), asLayer); return; }
+    if(CLIP){ e.preventDefault(); pasteClip(CLIP, asLayer); }
+  });
+  $('#selMode').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ S.selMode=b.dataset.mode; $('#selMode').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); }));
+  $('#wandTol').addEventListener('input',e=>{ S.wandTol=+e.target.value; $('#wandTolVal').textContent=S.wandTol; });
+  $('#wandContig').addEventListener('click',()=>{ S.wandContig=!S.wandContig; setSwitch($('#wandContig'),S.wandContig); });
+  $('#selAll').addEventListener('click',selectAll); $('#selNone').addEventListener('click',deselect); $('#selInvert').addEventListener('click',invertSelection);
+  $('#selCrop').addEventListener('click',cropToSelection); $('#selTrim').addEventListener('click',trimCanvas);
+  $('#selTransform').addEventListener('click',openTransform);
+  ['tfW','tfH','tfAngle'].forEach(id=>$('#'+id).addEventListener('input',previewTransform));
+  $('#tfSmooth').addEventListener('click',()=>{ setSwitch($('#tfSmooth'),!$('#tfSmooth').classList.contains('on')); previewTransform(); });
+  $('#tfOk').addEventListener('click',()=>closeTransform(true)); $('#tfCancel').addEventListener('click',()=>closeTransform(false));
+  syncSelUI();
+});
+Object.assign(TEST_HOOK,{ selection:()=> SEL ? {bounds:selBounds(), count:SEL.count, floating:!!FLOAT} : null,
+  floating:()=> FLOAT ? {x:FLOAT.x,y:FLOAT.y,w:FLOAT.w,h:FLOAT.h} : null });
+
 /* presets in new modal */
 function buildPresets(){
   const wrap=$('#presets'); const sizes=[16,32,64,256,1024,4096];
@@ -2721,7 +3109,7 @@ function checkNewWarn(){
 function syncNewInf(){ const on=$('#nwInf').classList.contains('on'); $('.dims').classList.toggle('off',on); $('#presets').classList.toggle('off',on); }
 function setSwitch(el,on){ el.classList.toggle('on',!!on); el.setAttribute('aria-checked', on?'true':'false'); }
 function openNewModal(){
-  $('#nwW').value=S.W; $('#nwH').value=S.H; setSwitch($('#nwKeep'),false); setSwitch($('#nwInf'),S.infinite); syncNewInf();
+  $('#nwW').value=S.W; $('#nwH').value=S.H; setSwitch($('#nwKeep'),false); $('#nwAnchorWrap').classList.remove('show'); setSwitch($('#nwInf'),S.infinite); syncNewInf();
   setPx($('#newTitle'),'NEW CANVAS'); markPreset(); checkNewWarn();
   openModal('#newModal');
 }
@@ -2754,6 +3142,10 @@ const SHORTCUTS=[
   ['Line','L'],['Curve (drag, then bend)','C'],['Shapes (last used)','U'],
   ['Rectangle','R'],['Ellipse','O'],['Triangle','T'],['Diamond','D'],['Polygon','P'],['Star','S'],['Heart','H'],['Arrow','A'],
   ['Pan (hold)','Space'],['Brush size','[ / ]'],['Rulers','Shift+R'],
+  ['Selection'],
+  ['Select','M'],['Lasso','Q'],['Magic wand','W'],['Move','V'],['Select all','Mod+A'],['Deselect','Mod+D'],['Invert selection','Mod+Shift+I'],
+  ['Copy / cut / paste','Mod+C / Mod+X / Mod+V'],['Paste as new layer','Mod+Shift+V'],['Scale and rotate','Mod+T'],['Delete selected','Delete'],['Nudge (8 with Shift)','Arrows'],['Place moved pixels','Enter'],
+  ['Add to / take from selection','Shift / Alt'],
   ['Project'],
   ['Undo','Mod+Z'],['Redo','Mod+Shift+Z'],['Save project','Mod+S'],['Save as','Mod+Shift+S'],['Open project','Mod+O'],['Export image','Mod+E'],
   ['Zoom in / out','Mod+= / Mod+-'],['Fit zoom','0'],['Settings','Mod+,'],['Shortcuts','?'],
@@ -2966,9 +3358,9 @@ function init(){
   $('#clearGuides').addEventListener('click',()=>{ S.guides={x:[],y:[]}; autosave(); scheduleRender(); });
 
   /* canvas transforms */
-  $('#flipH').addEventListener('click',()=>flipBoard(true));
-  $('#flipV').addEventListener('click',()=>flipBoard(false));
-  $('#rotate').addEventListener('click',rotateBoard);
+  $('#flipH').addEventListener('click',()=> SEL||FLOAT ? flipFloat(true) : flipBoard(true));
+  $('#flipV').addEventListener('click',()=> SEL||FLOAT ? flipFloat(false) : flipBoard(false));
+  $('#rotate').addEventListener('click',()=> SEL||FLOAT ? rotFloat90() : rotateBoard());
   $('#clearLayer').addEventListener('click',clearLayer);
 
   /* collapsible cards */
@@ -3040,7 +3432,9 @@ function init(){
   /* new modal */
   $('#nwW').addEventListener('input',()=>{ markPreset(); checkNewWarn(); });
   $('#nwH').addEventListener('input',()=>{ markPreset(); checkNewWarn(); });
-  $('#nwKeep').addEventListener('click',e=>{ e.preventDefault(); setSwitch($('#nwKeep'), !$('#nwKeep').classList.contains('on')); });
+  $('#nwKeep').addEventListener('click',e=>{ e.preventDefault(); setSwitch($('#nwKeep'), !$('#nwKeep').classList.contains('on')); $('#nwAnchorWrap').classList.toggle('show', $('#nwKeep').classList.contains('on')); });
+  document.querySelectorAll('#nwAnchor button').forEach(b=>b.addEventListener('click',()=>{ resizeAnchor=b.dataset.a.split(',').map(Number); document.querySelectorAll('#nwAnchor button').forEach(x=>x.classList.toggle('on',x===b)); }));
+  document.querySelector('#nwAnchor button').classList.add('on');
   $('#nwCancel').addEventListener('click',closeModals);
   $('#nwInf').addEventListener('click',e=>{ e.preventDefault(); setSwitch($('#nwInf'), !$('#nwInf').classList.contains('on')); syncNewInf(); markPreset(); checkNewWarn(); });
   $('#nwCreate').addEventListener('click',()=>{
@@ -3065,14 +3459,15 @@ function init(){
   new ResizeObserver(()=>resizeCanvas()).observe($('#stage'));
 
   // small read-only hook for the automated tests (dev-only, no effect on the app)
-  window.PixelForge = Object.freeze({
-    version:'2.0.0-stage-a2',
+  INIT_HOOKS.forEach(f=>f());
+  window.PixelForge = Object.freeze(Object.assign({
+    version:'2.0.0',
     pixel:(x,y,layer)=>{ const L=S.layers[layer==null?S.active:layer]; const v=getPx(L,x,y); return [uR(v),uG(v),uB(v),uA(v)]; },
     info:()=>({w:S.W, h:S.H, infinite:S.infinite, chunks:S.layers.reduce((n,L)=>n+L.chunks.size,0), layers:S.layers.length, tool:S.tool, undo:undoStack.length, redo:redoStack.length,
       theme:document.documentElement.dataset.theme, mascot:SETTINGS.mascot, isMac:IS_MAC, zoom:S.view.scale/dpr}),
     serialize:()=>serialize(),
     view:()=>({ox:S.view.ox, oy:S.view.oy, scale:S.view.scale, dpr}),
-  });
+  }, TEST_HOOK));
 }
 
 function moveLayer(dir){
@@ -3084,12 +3479,13 @@ function zoomCenter(f){ const r=vCanvas.getBoundingClientRect(); zoomAt(r.width*
 
 /* keyboard: shortcuts use the physical key (e.code), so they work on any layout, Arabic or AZERTY included */
 function isTyping(){ const a=document.activeElement; return !!a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable); }
-const TOOL_KEYS={KeyB:'pencil',KeyE:'eraser',KeyG:'fill',KeyI:'eyedropper',KeyL:'line',KeyC:'curve',KeyU:'shape'};
+const TOOL_KEYS={KeyB:'pencil',KeyE:'eraser',KeyG:'fill',KeyI:'eyedropper',KeyL:'line',KeyC:'curve',KeyU:'shape',KeyM:'select',KeyQ:'lasso',KeyW:'wand',KeyV:'move'};
 const SHAPE_KEYS={KeyR:'rect',KeyO:'ellipse',KeyT:'triangle',KeyD:'diamond',KeyP:'polygon',KeyS:'star',KeyH:'heart',KeyA:'arrow'};
 function onKey(e){
   const typing=isTyping();
   const mod = e.metaKey || e.ctrlKey;          // ⌘ on Mac, Ctrl on Windows / Linux / ChromeOS (both accepted everywhere)
   const code=e.code;
+  for(const h of KEY_HOOKS) if(h(e, mod, typing)) return;
 
   if(e.key==='Escape'){ if(curveState||gradStart){ cancelTool(); return; } if(tourStep>=0){ endTour(); return; } if(document.querySelector('.scrim.show')){ closeModals(); return; } if($('#sidepanel').classList.contains('open')){ setPanels(false); return; } }
   if(mod && code==='KeyZ'){ e.preventDefault(); e.shiftKey?redo():undo(); return; }

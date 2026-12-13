@@ -6,7 +6,7 @@
 
 PixelForge is one self-contained `index.html`. Download it, double-click it, and it opens in Chrome, Edge, Firefox or Safari on Windows, macOS, Linux, ChromeOS, Android, iPhone or iPad, fully offline. Everything (canvas engine, colour wheel, layers, undo, exports, art, icons and the pixel font) is hand-written vanilla HTML, CSS and JavaScript with **zero dependencies**, and it never makes a network request.
 
-> PixelForge 2.0 is being built in stages. Stage A brought the new look, three styles, eight workshop buddies, touch and pen support and cross-platform shortcuts. Stage A2 (this version) adds huge and infinite canvases, many more shapes and brushes, and rulers, guides and perspective. Later stages add selection, animation, palettes, game-dev export, and the Map, Character, Building, Voxel and Lore studios.
+> PixelForge 2.0 is being built in stages. Stage A brought the new look, three styles, eight workshop buddies, touch and pen support and cross-platform shortcuts. Stage A2 added huge and infinite canvases, many more shapes and brushes, and rulers, guides and perspective. Stage B (this version) adds selections and transforms. Later stages add selection, animation, palettes, game-dev export, and the Map, Character, Building, Voxel and Lore studios.
 
 ---
 
@@ -28,6 +28,14 @@ PixelForge is one self-contained `index.html`. Download it, double-click it, and
 - **Perspective guides**: 1-point, 2-point (drag the vanishing points) and **isometric** (2:1 pixel lines). Lines lock to the perspective when they're close to it, which makes buildings and scenes easy.
 - Custom HSV colour wheel, RGB sliders, HEX / RGB / HSL / alpha inputs, palette and recent colours.
 - Layers (add, duplicate, reorder, hide, opacity) and 100-step undo / redo.
+
+### Selection and transform
+- **Select** (`M`), **Lasso** (`Q`) and **Magic wand** (`W`, touching or anywhere, with a colour tolerance). Hold `Shift` to add and `Alt` to take away, or pick New / Add / Cut in the tool bar. Select all, deselect and invert.
+- While something is selected, every tool only paints inside it.
+- **Move** (`V`) lifts the selection so you can drag it or nudge it with the arrow keys; it lands when you press `Enter`, switch tools or click outside.
+- **Copy, cut and paste** inside PixelForge, **paste pictures** from the system clipboard, and paste as a new layer.
+- **Flip**, **rotate 90°**, **scale** (nearest-neighbour, so pixels stay crisp) and **free rotation** with a smooth pixel-art mode in the style of RotSprite (upscale with Scale2x, turn, then shrink back).
+- **Resize the canvas** around any of nine anchor points, **crop to the selection** and **trim** empty edges.
 
 ### Touch and pen
 | Gesture | Does |
@@ -77,8 +85,13 @@ PixelForge shows the right labels for your computer (you can override this in Se
 | Eyedropper (hold) | `Alt` | `⌥` |
 | Constrain shape / straight line | `Shift` / `Shift`+click | `⇧` / `⇧`+click |
 | Rulers on / off | `Shift+R` | `⇧R` |
+| Select all / Deselect | `Ctrl+A` / `Ctrl+D` | `⌘A` / `⌘D` |
+| Invert selection | `Ctrl+Shift+I` | `⌘⇧I` |
+| Copy / Cut / Paste | `Ctrl+C` / `Ctrl+X` / `Ctrl+V` | `⌘C` / `⌘X` / `⌘V` |
+| Paste as new layer | `Ctrl+Shift+V` | `⌘⇧V` |
+| Scale and rotate | `Ctrl+T` | `⌘T` |
 
-Same on every computer: `B` pencil · `E` eraser · `G` fill · `I` eyedropper · `L` line · `C` curve · `U` shapes · `R` rectangle · `O` ellipse · `T` triangle · `D` diamond · `P` polygon · `S` star · `H` heart · `A` arrow · hold `Space` to pan · `[` / `]` brush size · `0` fit zoom · `X` swap to transparent · right-click to erase · `?` shortcuts · `Esc` cancels a curve or gradient and closes dialogs.
+Same on every computer: `B` pencil · `E` eraser · `G` fill · `I` eyedropper · `L` line · `C` curve · `U` shapes · `M` select · `Q` lasso · `W` magic wand · `V` move · `R` rectangle · `O` ellipse · `T` triangle · `D` diamond · `P` polygon · `S` star · `H` heart · `A` arrow · hold `Space` to pan · `[` / `]` brush size · `0` fit zoom · `X` swap to transparent · right-click to erase · `?` shortcuts · `Delete` clears the selection · arrows nudge it · `Enter` places moved pixels · `Esc` cancels a curve or gradient, deselects and closes dialogs.
 
 ---
 
