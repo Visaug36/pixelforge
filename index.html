@@ -200,6 +200,19 @@ svg.pxi{shape-rendering:crispEdges}
 .pv-bar{display:flex; justify-content:space-between; align-items:center; padding:6px 10px; font:700 11px var(--mono); color:var(--muted); cursor:move; touch-action:none; background:var(--raise)}
 .pv-bar button{font-size:16px; color:var(--muted); width:24px}
 #previewCv{display:block; margin:10px; image-rendering:pixelated; background:var(--check-a)}
+.pal-head{display:flex; align-items:center; gap:6px}
+.pal-head .pal-name{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-transform:none; letter-spacing:0; font-weight:600; color:var(--faint)}
+.pal-head .opt-ic{width:26px; height:26px}
+.pal-lock{margin-top:8px; font-size:12px}
+.pal-presets{display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:8px; margin-top:6px}
+.pal-preset{display:flex; flex-direction:column; gap:3px; text-align:left; padding:8px 10px; border:2px solid var(--stroke); border-radius:10px; background:var(--input); color:var(--text); cursor:pointer}
+.pal-preset:hover,.pal-preset:focus-visible{border-color:var(--accent)}
+.pal-preset .pp-name{font-weight:700; font-size:13px}
+.pal-preset .pp-by{font-size:11px; color:var(--faint)}
+.pal-preset .pp-strip{display:flex; height:12px; border-radius:4px; overflow:hidden; margin-top:2px}
+.pal-preset .pp-strip i{flex:1}
+.row.wrap{flex-wrap:wrap}
+.faint{color:var(--faint); font-size:12px}
 .grp-tag{font:700 9px var(--mono); padding:2px 6px; border-radius:6px; background:rgba(var(--accent-rgb),.2); color:var(--text); white-space:nowrap; max-width:70px; overflow:hidden; text-overflow:ellipsis}
 .grp-tag.off{opacity:.45; text-decoration:line-through}
 .pop-menu{position:fixed; z-index:70; width:270px; display:none; flex-direction:column; gap:10px; padding:14px; border-radius:var(--r-lg); background:var(--panel); box-shadow:var(--card-shadow); color:var(--text)}
@@ -690,8 +703,10 @@ kbd{font:700 11px var(--mono); padding:4px 8px; border-radius:7px; color:var(--t
         <div class="body">
           <div class="pal-label">Recent</div>
           <div class="swatches" id="recentRow"></div>
-          <div class="pal-label">Swatches</div>
+          <div class="pal-label pal-head"><span>Swatches</span><span class="pal-name" id="palName"></span>
+            <button class="opt-ic tip-down" id="palBtn" data-tipname="Palettes: presets, import, export, ramps" aria-label="Palettes"><svg><use href="#i-pal"/></svg></button></div>
           <div class="swatches" id="paletteRow"></div>
+          <label class="check pal-lock"><button class="switch" id="palLockSw" role="switch" aria-checked="false" aria-label="Paint only with palette colours"></button> Paint only with palette colours</label>
         </div>
       </div>
 
@@ -821,6 +836,37 @@ kbd{font:700 11px var(--mono); padding:4px 8px; border-radius:7px; color:var(--t
 </div>
 
 <!-- ============ COLOUR & OUTLINE ============ -->
+<div class="scrim" id="palModal">
+  <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="palTitle">
+    <h3><svg><use href="#i-pal"/></svg><span id="palTitle">Palettes</span></h3>
+    <div class="desc">Pick a preset, load a palette file, or build your own. You can also drop a palette file on the palette card.</div>
+    <div class="pm-lbl">Presets</div>
+    <div class="pal-presets" id="palPresets"></div>
+    <div class="pm-lbl" style="margin-top:14px">Files</div>
+    <div class="row wrap" style="gap:8px; align-items:center"><button class="tbtn primary sm" id="palImport">Load a palette…</button>
+      <span class="faint">.gpl .hex .pal .txt .ase .aco or a picture</span></div>
+    <div class="row wrap" style="gap:6px; margin-top:8px; align-items:center"><span class="faint">Save as</span>
+      <button class="tbtn sm" data-palexport="gpl">.gpl</button><button class="tbtn sm" data-palexport="hex">.hex</button><button class="tbtn sm" data-palexport="pal">.pal</button>
+      <button class="tbtn sm" data-palexport="txt">.txt</button><button class="tbtn sm" data-palexport="ase">.ase</button><button class="tbtn sm" data-palexport="aco">.aco</button><button class="tbtn sm" data-palexport="png">PNG strip</button></div>
+    <div class="pm-lbl" style="margin-top:14px">Arrange</div>
+    <div class="row wrap" style="gap:8px; align-items:center"><select class="sel" id="palSort" style="flex:0 0 auto" aria-label="Sort the palette"><option value="">Sort by…</option><option value="hue">Hue</option><option value="light">Lightness</option><option value="sat">Saturation</option><option value="reverse">Reverse order</option></select>
+      <button class="tbtn sm" id="palUnused">Remove colours not in the art</button></div>
+    <div class="pm-lbl" style="margin-top:14px">Add a ramp</div>
+    <div class="row wrap" style="gap:10px; align-items:center"><input type="color" id="rampA" class="color-in" value="#2b2135" aria-label="Ramp start"> → <input type="color" id="rampB" class="color-in" value="#fff4dc" aria-label="Ramp end">
+      <label class="tl-f">Steps <input class="inp num" id="rampSteps" type="number" min="2" max="32" value="6"></label>
+      <label class="tl-f">Hue shift <button class="switch on" id="rampShift" role="switch" aria-checked="true" aria-label="Hue shift"></button></label>
+      <button class="tbtn primary sm" id="rampAdd">Add ramp</button></div>
+    <div class="pm-lbl" style="margin-top:14px">From and to your art</div>
+    <div class="row wrap" style="gap:10px; align-items:center"><label class="tl-f">Up to <input class="inp num" id="palMax" type="number" min="2" max="256" value="16"> colours</label>
+      <button class="tbtn sm" id="palExtract">Take the palette from my art</button></div>
+    <div class="row wrap" style="gap:10px; align-items:center; margin-top:8px"><select class="sel" id="palScope" style="flex:0 0 auto" aria-label="Which art"><option value="layer">This layer, every frame</option><option value="frame">This layer, this frame</option><option value="all">Every layer and frame</option></select>
+      <label class="tl-f">Dither <button class="switch" id="palDither" role="switch" aria-checked="false" aria-label="Dither"></button></label>
+      <button class="tbtn primary sm" id="palSnap">Put my art on this palette</button></div>
+    <div class="modal-acts"><button class="tbtn ghost" id="palClose">Close</button></div>
+  </div>
+</div>
+<input type="file" id="palInput" accept=".gpl,.hex,.pal,.txt,.ase,.aco,image/*" style="display:none">
+
 <div class="scrim" id="fxModal">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="fxTitle">
     <h3><span id="fxTitle">Colour &amp; outline</span></h3>
@@ -1394,7 +1440,7 @@ function updateZoomLabel(){
 let drawing=false, panning=false, lastCell=null, panStart=null, spaceDown=false;
 let shapeStart=null, preview=null, hoverCell=null, lastPaintCell=null, rightErase=false;
 
-function curPacked(){ const c=S.color; return pack(c.r,c.g,c.b,c.a); }
+function curPacked(){ const c=S.color, v=pack(c.r,c.g,c.b,c.a); return S.palLock&&S.palette.length ? nearestPacked(v) : v; }
 
 // Bresenham line between two cells, stamping at each step (gap-free fast strokes)
 function lineStamp(x0,y0,x1,y1,val){
@@ -2312,15 +2358,30 @@ function renderPalette(){
   S.palette.forEach((hex,i)=>{
     const el=document.createElement('div'); el.className='sw'; el.dataset.hex=hex;
     el.innerHTML=`<div class="f" style="background:${hex}"></div>`;
-    el.title=hex+'  (right-click to remove)';
+    el.title=hex+'  (double-click to change, right-click to remove)';
     el.addEventListener('click',()=>{ const c=hex2rgb(hex); setRGBA(c.r,c.g,c.b,255,'swatch'); });
     el.addEventListener('contextmenu',ev=>{ ev.preventDefault(); S.palette.splice(i,1); renderPalette(); autosave(); });
+    el.addEventListener('dblclick',()=>editSwatch(i));
     pr.appendChild(el);
   });
   const add=document.createElement('div'); add.className='sw add'; add.title='Save current color';
   add.innerHTML='<svg><use href="#i-plus"/></svg>';
   add.addEventListener('click',saveSwatch); pr.appendChild(add);
   highlightActiveSwatch();
+}
+// Double-click a swatch to change it. With "paint only with palette colours" on, the art that uses it changes too (a palette swap).
+function editSwatch(i){
+  const inp=document.createElement('input'); inp.type='color'; inp.value=S.palette[i].slice(0,7); inp.style.cssText='position:fixed;left:-99px;opacity:0';
+  document.body.appendChild(inp);
+  inp.addEventListener('change',()=>{ const old=S.palette[i].slice(0,7).toUpperCase(), nu=inp.value.toUpperCase(); inp.remove(); if(old===nu) return;
+    S.palette[i]=nu; S.palName='Custom';
+    if(S.palLock){ const F=parseColor(old), T=parseColor(nu), Fv=pack(F.r,F.g,F.b,0)&0xffffff;
+      structural(()=>{ const keepF=S.frame; for(const L of S.layers){ if(L.locked) continue; for(let f=0;f<S.frames.length;f++){ S.frame=f;
+        for(const [k,a] of [...L.chunks]){ const bx=kcx(k)*CH, by=kcy(k)*CH; for(let p=0;p<CH_N;p++){ const v=a[p]; if((v>>>24) && (v&0xffffff)===Fv) writePx(L,bx+(p&CH_MASK),by+(p>>CH_SHIFT),pack(T.r,T.g,T.b,v>>>24)); } } } } S.frame=keepF; });
+      recomposeAll(); refreshAllThumbs(); animChanged(); }
+    renderPalette(); renderPalMeta(); autosave(); });
+  inp.addEventListener('blur',()=>setTimeout(()=>inp.remove(),500));
+  inp.click();
 }
 function renderRecent(){
   const rr=$('#recentRow'); rr.innerHTML='';
@@ -2503,7 +2564,7 @@ function serialize(){
     guides:{x:S.guides.x.slice(), y:S.guides.y.slice()}, rulers:S.rulers, snap:S.snap, perspective:S.persp,
     grid:Object.assign({},S.grid), symmetry:{h:S.sym.h, v:S.sym.v, ax2:S.sym.ax2, ay2:S.sym.ay2},
     reference:S.ref?{url:S.ref.url, x:S.ref.x, y:S.ref.y, w:S.ref.w, h:S.ref.h, opacity:S.ref.opacity, visible:S.ref.visible, above:S.ref.above}:null,
-    palette:S.palette.slice(), recent:S.recent.slice(),
+    palette:S.palette.slice(), paletteName:S.palName, palLock:S.palLock, recent:S.recent.slice(),
     color:S.color, hsv:S.hsv,
     frames:S.frames.map(f=>({dur:f.dur})), frame:S.frame, tags:S.tags.map(t=>Object.assign({},t)),
     layers:S.layers.map(L=>{
@@ -2592,6 +2653,7 @@ function deserialize(o){
   S.guides=p.guides; S.persp=p.persp; S.ref=p.reference; S.grid=p.grid; S.sym=p.symmetry; syncRefUI();
   setSwitch($('#pixGridSw'),S.grid.pixel); $('#tileGrid').value=S.grid.tile||''; $('#symH').classList.toggle('on',S.sym.h); $('#symV').classList.toggle('on',S.sym.v); setRulers(p.rulers); setSnap(p.snap); setPersp(p.persp.mode);
   S.palette=p.palette&&p.palette.length?p.palette:DEFAULT_PALETTE.slice();
+  S.palName=typeof o.paletteName==='string'?o.paletteName.slice(0,80):(p.palette&&p.palette.length?'Custom':'PixelForge default'); S.palLock=!!o.palLock; renderPalMeta();
   S.recent=p.recent;
   recomposeAll();
   if(p.color){ setRGBA(p.color.r,p.color.g,p.color.b,p.color.a,'load'); }
@@ -3666,6 +3728,256 @@ INIT_HOOKS.push(()=>{
 });
 Object.assign(TEST_HOOK,{ composite:(x,y)=>{ const v=compAt(x,y); return [uR(v),uG(v),uB(v),uA(v)]; } });
 
+/* ============================ STAGE E: PALETTES ============================ */
+/* Presets (with credits), import and export of common palette files, sorting, ramps,
+   pulling a palette out of the art, putting the art onto a palette, and an indexed
+   (palette-only) painting mode. All of it is done here in the page, with no network. */
+const PAL_PRESETS=[
+  {id:'pixelforge', name:'PixelForge default', by:'PixelForge', colors:null},
+  {id:'pico8', name:'PICO-8', by:'Lexaloffle (PICO-8 fantasy console)', colors:'000000 1D2B53 7E2553 008751 AB5236 5F574F C2C3C7 FFF1E8 FF004D FFA300 FFEC27 00E436 29ADFF 83769C FF77A8 FFCCAA'},
+  {id:'sweetie16', name:'Sweetie 16', by:'GrafxKid', colors:'1a1c2c 5d275d b13e53 ef7d57 ffcd75 a7f070 38b764 257179 29366f 3b5dc9 41a6f6 73eff7 f4f4f4 94b0c2 566c86 333c57'},
+  {id:'endesga32', name:'Endesga 32', by:'ENDESGA', colors:'be4a2f d77643 ead4aa e4a672 b86f50 733e39 3e2731 a22633 e43b44 f77622 feae34 fee761 63c74d 3e8948 265c42 193c3e 124e89 0099db 2ce8f5 ffffff c0cbdc 8b9bb4 5a6988 3a4466 262b44 181425 ff0044 68386c b55088 f6757a e8b796 c28569'},
+  {id:'gameboy', name:'Game Boy (green)', by:'Default palette of the bgb emulator', colors:'081820 346856 88c070 e0f8d0'},
+  {id:'nes', name:'NES', by:'Nintendo Entertainment System colours as listed on Lospec', colors:'000000 fcfcfc f8f8f8 bcbcbc 7c7c7c a4e4fc 3cbcfc 0078f8 0000fc b8b8f8 6888fc 0058f8 0000bc d8b8f8 9878f8 6844fc 4428bc f8b8f8 f878f8 d800cc 940084 f8a4c0 f85898 e40058 a80020 f0d0b0 f87858 f83800 a81000 fce0a8 fca044 e45c10 881400 f8d878 f8b800 ac7c00 503000 d8f878 b8f818 00b800 007800 b8f8b8 58d854 00a800 006800 b8f8d8 58f898 00a844 005800 00fcfc 00e8d8 008888 004058 f8d8f8 787878'},
+  {id:'cozy', name:'PixelForge Cozy 12', by:'PixelForge (original)', colors:'2b2135 4a3550 7a4b5e b56a6a e39b7b f6d0a0 fff4dc a8c69f 5f9e7f 3e6b6b 6a8fb8 c9b3e0'},
+];
+function presetColors(p){ return p.colors ? p.colors.split(' ').map(h=>'#'+h.toUpperCase()) : DEFAULT_PALETTE.slice(); }
+Object.assign(S,{palName:'PixelForge default', palLock:false});
+
+function setPalette(list, name, why){
+  const seen=new Set(), out=[];
+  for(const h of list){ const c=parseColor(h); if(!c) continue; const hex=rgb2hex(c.r,c.g,c.b); if(!seen.has(hex)){ seen.add(hex); out.push(hex); } if(out.length>=1024) break; }
+  if(!out.length){ toast('No colours found there', true); return false; }
+  S.palette=out; if(name!=null) S.palName=name; renderPalette(); renderPalMeta(); autosave();
+  if(why) toast(why);
+  return true;
+}
+function renderPalMeta(){ const el=$('#palName'); if(el) el.textContent=`${S.palName||'Custom'} · ${S.palette.length} colours`; setSwitch($('#palLockSw'),S.palLock); }
+
+/* --- colour maths --- */
+const rgbOf=hex=>{ const c=hex2rgb(hex)||{r:0,g:0,b:0}; return [c.r,c.g,c.b]; };
+function hslArr(r,g,b){ r/=255; g/=255; b/=255; const mx=Math.max(r,g,b), mn=Math.min(r,g,b), l=(mx+mn)/2; let h=0, s=0;
+  if(mx!==mn){ const d=mx-mn; s=l>.5?d/(2-mx-mn):d/(mx+mn); h= mx===r?((g-b)/d+(g<b?6:0)) : mx===g?((b-r)/d+2) : ((r-g)/d+4); h*=60; }
+  return [h,s*100,l*100]; }
+const luma=(r,g,b)=>.299*r+.587*g+.114*b;
+// "redmean" distance: cheap and much closer to what eyes see than plain RGB
+function colDist(r1,g1,b1,r2,g2,b2){ const rm=(r1+r2)/2, dr=r1-r2, dg=g1-g2, db=b1-b2; return (2+rm/256)*dr*dr+4*dg*dg+(2+(255-rm)/256)*db*db; }
+let palCache=null, palCacheKey='';
+function palRGB(){ const k=S.palette.join(); if(k!==palCacheKey){ palCacheKey=k; palCache=S.palette.map(rgbOf); } return palCache; }
+function nearestIdx(r,g,b){ const P=palRGB(); let bi=0, bd=Infinity; for(let i=0;i<P.length;i++){ const d=colDist(r,g,b,P[i][0],P[i][1],P[i][2]); if(d<bd){ bd=d; bi=i; } } return bi; }
+function nearestPacked(v){ if(!(v>>>24)) return v; const i=nearestIdx(v&255,(v>>>8)&255,(v>>>16)&255), c=palRGB()[i]; return pack(c[0],c[1],c[2],v>>>24); }
+
+/* --- sort, tidy, ramps --- */
+function sortPalette(by){
+  const keyed=S.palette.map(h=>{ const [r,g,b]=rgbOf(h), [hh,ss,ll]=hslArr(r,g,b); return {h, hue:ss<8?-1:hh, sat:ss, light:luma(r,g,b), l:ll}; });
+  const f={hue:(a,b)=>a.hue-b.hue||a.l-b.l, light:(a,b)=>a.light-b.light, sat:(a,b)=>a.sat-b.sat||a.light-b.light}[by];
+  if(by==='reverse') keyed.reverse(); else keyed.sort(f);
+  setPalette(keyed.map(k=>k.h), null, 'Palette sorted');
+}
+function usedColours(){ const set=new Set();
+  for(const L of S.layers) for(const m of L.frames) for(const a of m.values()) for(let i=0;i<CH_N;i++){ const v=a[i]; if(v>>>24) set.add(rgb2hex(v&255,(v>>>8)&255,(v>>>16)&255)); }
+  return set; }
+function removeUnused(){ const used=usedColours(), keep=S.palette.filter(h=>used.has(h.slice(0,7).toUpperCase()));
+  if(!keep.length){ toast('None of these colours are in your art yet', true); return; }
+  const n=S.palette.length-keep.length; S.palette=keep; renderPalette(); renderPalMeta(); autosave(); toast(n?`Removed ${n} unused colours`:'Every colour is in use'); }
+// A ramp from A to B. Hue shift nudges the dark end toward blue-purple and the light end toward yellow, like painters do.
+function makeRamp(a,b,steps,shift){
+  const A=hslArr(...rgbOf(a)), B=hslArr(...rgbOf(b)), out=[];
+  let dh=B[0]-A[0]; if(dh>180) dh-=360; if(dh<-180) dh+=360;
+  for(let i=0;i<steps;i++){ const t=steps===1?0:i/(steps-1);
+    let h=A[0]+dh*t, s=A[1]+(B[1]-A[1])*t, l=A[2]+(B[2]-A[2])*t;
+    if(shift){ const toward=l<50?250:60, amt=Math.abs(l-50)/50*18; let d=toward-h; if(d>180)d-=360; if(d<-180)d+=360; h+=Math.sign(d)*Math.min(Math.abs(d),amt); }
+    const c=hsl2rgb(h,clamp(s,0,100),clamp(l,0,100)); out.push(rgb2hex(c.r,c.g,c.b)); }
+  return out;
+}
+
+/* --- extract a palette from the art (median cut when there are too many colours) --- */
+function artColours(){ const counts=new Map();
+  for(const L of S.layers){ if(!layerShown(L)) continue; for(const a of L.chunks.values()) for(let i=0;i<CH_N;i++){ const v=a[i]; if(v>>>24){ const k=v&0xffffff; counts.set(k,(counts.get(k)||0)+1); } } }
+  return counts; }
+function medianCut(counts, max){
+  const all=[...counts].map(([k,n])=>[k&255,(k>>>8)&255,(k>>>16)&255,n]);
+  if(all.length<=max) return all.sort((a,b)=>b[3]-a[3]).map(c=>rgb2hex(c[0],c[1],c[2]));
+  let boxes=[all];
+  while(boxes.length<max){
+    let bi=-1, br=-1, bc=0;
+    boxes.forEach((bx,i)=>{ if(bx.length<2) return; for(let c=0;c<3;c++){ let lo=255, hi=0; for(const p of bx){ if(p[c]<lo) lo=p[c]; if(p[c]>hi) hi=p[c]; } if(hi-lo>br){ br=hi-lo; bi=i; bc=c; } } });
+    if(bi<0) break;
+    const bx=boxes[bi].sort((p,q)=>p[bc]-q[bc]); let tot=0; for(const p of bx) tot+=p[3]; let acc=0, cut=1;
+    for(let i=0;i<bx.length-1;i++){ acc+=bx[i][3]; if(acc>=tot/2){ cut=i+1; break; } }
+    boxes.splice(bi,1,bx.slice(0,cut),bx.slice(cut));
+  }
+  return boxes.map(bx=>{ let r=0,g=0,b=0,n=0; for(const p of bx){ r+=p[0]*p[3]; g+=p[1]*p[3]; b+=p[2]*p[3]; n+=p[3]; } return {hex:rgb2hex(r/n,g/n,b/n), n}; })
+    .sort((a,b)=>b.n-a.n).map(o=>o.hex);
+}
+function extractPalette(max){
+  const counts=artColours(); if(!counts.size){ toast('Draw something first, then pull its colours out', true); return; }
+  setPalette(medianCut(counts, max), 'From your art', `Took ${Math.min(counts.size,max)} colours from your art`);
+}
+
+/* --- put the art onto the palette (optionally with ordered dithering), as one undo step --- */
+function snapArt(scope, dither){
+  if(!S.palette.length) return;
+  const B4=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5], amp=dither?40:0;
+  const layers = scope==='all' ? S.layers : [S.layers[S.active]];
+  let n=0;
+  structural(()=>{ const keepF=S.frame;
+    for(const L of layers){ if(L.locked) continue;
+      for(let f=0; f<S.frames.length; f++){ if(scope==='frame' && f!==keepF) continue; S.frame=f;
+        const done=new Set();
+        for(const [k,a] of [...L.chunks]){ if(done.has(a)) continue; done.add(a);
+          const bx=kcx(k)*CH, by=kcy(k)*CH;
+          for(let p=0;p<CH_N;p++){ const v=a[p]; if(!(v>>>24)) continue; const x=bx+(p&CH_MASK), y=by+(p>>CH_SHIFT);
+            if(SEL && !selHas(x,y)) continue;
+            const o=amp ? (B4[((y&3)<<2)|(x&3)]/15-.5)*amp : 0;
+            const nv=nearestPacked(pack(clamp((v&255)+o,0,255)|0, clamp(((v>>>8)&255)+o,0,255)|0, clamp(((v>>>16)&255)+o,0,255)|0, v>>>24));
+            if(nv!==v){ writePx(L,x,y,nv); n++; } } } } }
+    S.frame=keepF; });
+  recomposeAll(); refreshAllThumbs(); animChanged();
+  toast(n?`Moved ${n.toLocaleString()} pixels onto the palette`:'Your art already uses only palette colours');
+}
+
+/* --- reading palette files --- */
+function u8(buf){ return buf instanceof Uint8Array ? buf : new Uint8Array(buf); }
+function parsePaletteText(name, text){
+  const t=text.replace(/^﻿/,''), lines=t.split(/\r?\n/), ext=(name.split('.').pop()||'').toLowerCase(), out=[];
+  let title=name.replace(/\.[^.]+$/,'');
+  if(/^GIMP Palette/i.test(t)){
+    for(const ln of lines.slice(1)){ const s=ln.trim(); if(!s||s[0]==='#') continue; const mm=s.match(/^Name:\s*(.+)/i); if(mm){ title=mm[1]; continue; } if(/^Columns:/i.test(s)) continue;
+      const m=s.match(/^(\d+)\s+(\d+)\s+(\d+)/); if(m) out.push(rgb2hex(+m[1],+m[2],+m[3])); }
+    return {colors:out, title};
+  }
+  if(/^JASC-PAL/i.test(t)){
+    for(const ln of lines.slice(3)){ const m=ln.trim().match(/^(\d+)\s+(\d+)\s+(\d+)/); if(m) out.push(rgb2hex(+m[1],+m[2],+m[3])); }
+    return {colors:out, title};
+  }
+  for(const ln of lines){ const s=ln.trim(); if(!s||s[0]===';'||s[0]==='#'&&!/^#[0-9a-f]{6}/i.test(s)) continue;
+    if(ext==='txt' && /^[0-9a-f]{8}$/i.test(s)){ out.push('#'+s.slice(2)); continue; }          // Paint.NET: AARRGGBB
+    const m=s.match(/#?([0-9a-f]{6})\b/i); if(m){ out.push('#'+m[1]); continue; }
+    const r=s.match(/^(\d{1,3})[\s,]+(\d{1,3})[\s,]+(\d{1,3})/); if(r) out.push(rgb2hex(+r[1],+r[2],+r[3])); }
+  return {colors:out, title};
+}
+function parseAse(buf){
+  const b=u8(buf), dv=new DataView(b.buffer,b.byteOffset,b.byteLength), out=[];
+  if(String.fromCharCode(b[0],b[1],b[2],b[3])!=='ASEF') throw new Error('not ASE');
+  const n=dv.getUint32(8); let o=12;
+  for(let i=0;i<n && o+6<=b.length;i++){ const type=dv.getUint16(o), len=dv.getUint32(o+2), start=o+6; o=start+len;
+    if(type!==1) continue; const nl=dv.getUint16(start); let p=start+2+nl*2;
+    const model=String.fromCharCode(b[p],b[p+1],b[p+2],b[p+3]).trim(); p+=4; const f=k=>dv.getFloat32(p+k*4);
+    if(model==='RGB') out.push(rgb2hex(f(0)*255,f(1)*255,f(2)*255));
+    else if(model==='Gray') out.push(rgb2hex(f(0)*255,f(0)*255,f(0)*255));
+    else if(model==='CMYK'){ const k=f(3); out.push(rgb2hex(255*(1-f(0))*(1-k),255*(1-f(1))*(1-k),255*(1-f(2))*(1-k))); }
+    else if(model==='LAB'){ const c=lab2rgb(f(0)*100,f(1),f(2)); out.push(rgb2hex(c[0],c[1],c[2])); } }
+  return out;
+}
+function lab2rgb(L,a,bb){ let y=(L+16)/116, x=a/500+y, z=y-bb/200; const f=t=>t**3>.008856?t**3:(t-16/116)/7.787;
+  x=.95047*f(x); y=f(y); z=1.08883*f(z);
+  const g=c=>255*(c>.0031308?1.055*c**(1/2.4)-.055:12.92*c);
+  return [g(x*3.2406+y*-1.5372+z*-.4986), g(x*-.9689+y*1.8758+z*.0415), g(x*.0557+y*-.2040+z*1.0570)].map(v=>clamp(v,0,255)); }
+function parseAco(buf){
+  const b=u8(buf), dv=new DataView(b.buffer,b.byteOffset,b.byteLength), out=[];
+  const ver=dv.getUint16(0), n=dv.getUint16(2); if(ver!==1 && ver!==2) throw new Error('not ACO');
+  let o=4;
+  for(let i=0;i<n && o+10<=b.length;i++){ const sp=dv.getUint16(o), w=dv.getUint16(o+2), x=dv.getUint16(o+4), y=dv.getUint16(o+6), z=dv.getUint16(o+8); o+=10;
+    if(ver===2){ const nl=dv.getUint32(o+2); o+=4+nl*2; }
+    if(sp===0) out.push(rgb2hex(w/257,x/257,y/257));
+    else if(sp===1){ const c=hsl2rgbFromHsv(w/65535*360,x/65535,y/65535); out.push(rgb2hex(c[0],c[1],c[2])); }
+    else if(sp===2) out.push(rgb2hex((65535-w)/257*(65535-z)/65535,(65535-x)/257*(65535-z)/65535,(65535-y)/257*(65535-z)/65535));
+    else if(sp===8){ const g=255-w/10000*255; out.push(rgb2hex(g,g,g)); } }
+  return out;
+}
+function hsl2rgbFromHsv(h,s,v){ const f=n=>{ const k=(n+h/60)%6; return v-v*s*Math.max(0,Math.min(k,4-k,1)); }; return [f(5)*255,f(3)*255,f(1)*255]; }
+function parseRiffPal(buf){ const b=u8(buf), dv=new DataView(b.buffer,b.byteOffset,b.byteLength), out=[];
+  if(String.fromCharCode(b[0],b[1],b[2],b[3])!=='RIFF' || String.fromCharCode(b[8],b[9],b[10],b[11])!=='PAL ') throw new Error('not RIFF');
+  let o=12; while(o+8<=b.length){ const id=String.fromCharCode(b[o],b[o+1],b[o+2],b[o+3]), len=dv.getUint32(o+4,true);
+    if(id==='data'){ const n=dv.getUint16(o+10,true); for(let i=0;i<n;i++){ const p=o+12+i*4; out.push(rgb2hex(b[p],b[p+1],b[p+2])); } break; } o+=8+len+(len&1); }
+  return out; }
+function paletteFromImage(file){
+  return new Promise((res,rej)=>{ const url=URL.createObjectURL(file), im=new Image();
+    im.onload=()=>{ try{ const w=Math.min(im.naturalWidth,1024), h=Math.min(im.naturalHeight,1024), c=document.createElement('canvas'); c.width=w; c.height=h;
+      const cx=c.getContext('2d'); cx.drawImage(im,0,0); const d=cx.getImageData(0,0,w,h).data, counts=new Map();
+      for(let i=0;i<d.length;i+=4) if(d[i+3]>127){ const k=d[i]|(d[i+1]<<8)|(d[i+2]<<16); counts.set(k,(counts.get(k)||0)+1); }
+      URL.revokeObjectURL(url);
+      // a strip or swatch image keeps its colours in reading order; a picture is reduced to its main colours
+      if(counts.size<=256){ const order=[], seen=new Set(); for(let i=0;i<d.length;i+=4) if(d[i+3]>127){ const k=d[i]|(d[i+1]<<8)|(d[i+2]<<16); if(!seen.has(k)){ seen.add(k); order.push(rgb2hex(d[i],d[i+1],d[i+2])); } } res(order); }
+      else res(medianCut(counts,32)); }catch(e){ rej(e); } };
+    im.onerror=()=>{ URL.revokeObjectURL(url); rej(new Error('image')); }; im.src=url; });
+}
+async function importPaletteFile(file){
+  const name=file.name||'palette', ext=(name.split('.').pop()||'').toLowerCase();
+  try{
+    let colors, title=name.replace(/\.[^.]+$/,'');
+    if(/^(png|gif|bmp|webp|jpe?g)$/.test(ext) || /^image\//.test(file.type)) colors=await paletteFromImage(file);
+    else { const buf=await file.arrayBuffer(), b=u8(buf), head=String.fromCharCode(b[0],b[1],b[2],b[3]);
+      if(head==='ASEF') colors=parseAse(buf);
+      else if(head==='RIFF') colors=parseRiffPal(buf);
+      else if(ext==='aco') colors=parseAco(buf);
+      else { const r=parsePaletteText(name, new TextDecoder().decode(b)); colors=r.colors; title=r.title; } }
+    if(setPalette(colors, title, `Loaded ${title} (${Math.min(colors.length,1024)} colours)`)) closeModals();
+  }catch(e){ toast("That palette file couldn't be read", true); }
+}
+
+/* --- writing palette files --- */
+function paletteFile(fmt){
+  const cols=S.palette.map(h=>rgbOf(h)), nm=(S.palName||'PixelForge palette').replace(/[\r\n]/g,' ');
+  if(fmt==='gpl') return new Blob(['GIMP Palette\nName: '+nm+'\nColumns: 8\n#\n'+cols.map((c,i)=>`${String(c[0]).padStart(3)} ${String(c[1]).padStart(3)} ${String(c[2]).padStart(3)}\t${S.palette[i].slice(1)}`).join('\n')+'\n'],{type:'text/plain'});
+  if(fmt==='hex') return new Blob([S.palette.map(h=>h.slice(1,7).toLowerCase()).join('\n')+'\n'],{type:'text/plain'});
+  if(fmt==='txt') return new Blob(['; paint.net Palette File\n; '+nm+'\n'+S.palette.map(h=>'FF'+h.slice(1,7).toUpperCase()).join('\n')+'\n'],{type:'text/plain'});
+  if(fmt==='pal') return new Blob(['JASC-PAL\r\n0100\r\n'+cols.length+'\r\n'+cols.map(c=>c.join(' ')).join('\r\n')+'\r\n'],{type:'text/plain'});
+  if(fmt==='ase'){ const parts=[]; let size=12;
+    const blocks=cols.map((c,i)=>{ const name=S.palette[i]+'\0', len=2+name.length*2+4+12+2, bb=new DataView(new ArrayBuffer(6+len)); bb.setUint16(0,1); bb.setUint32(2,len); bb.setUint16(6,name.length);
+      for(let j=0;j<name.length;j++) bb.setUint16(8+j*2,name.charCodeAt(j)); let p=8+name.length*2; 'RGB '.split('').forEach((ch,j)=>bb.setUint8(p+j,ch.charCodeAt(0))); p+=4;
+      for(let j=0;j<3;j++) bb.setFloat32(p+j*4,c[j]/255); bb.setUint16(p+12,2); size+=bb.byteLength; return bb.buffer; });
+    const hd=new DataView(new ArrayBuffer(12)); 'ASEF'.split('').forEach((ch,j)=>hd.setUint8(j,ch.charCodeAt(0))); hd.setUint16(4,1); hd.setUint16(6,0); hd.setUint32(8,cols.length);
+    parts.push(hd.buffer,...blocks); return new Blob(parts,{type:'application/octet-stream'}); }
+  if(fmt==='aco'){ const dv=new DataView(new ArrayBuffer(4+cols.length*10)); dv.setUint16(0,1); dv.setUint16(2,cols.length);
+    cols.forEach((c,i)=>{ const o=4+i*10; dv.setUint16(o,0); dv.setUint16(o+2,c[0]*257); dv.setUint16(o+4,c[1]*257); dv.setUint16(o+6,c[2]*257); dv.setUint16(o+8,0); });
+    return new Blob([dv.buffer],{type:'application/octet-stream'}); }
+  if(fmt==='png'){ const c=document.createElement('canvas'); c.width=cols.length; c.height=1; const cx=c.getContext('2d');
+    cols.forEach((v,i)=>{ cx.fillStyle=rgb2hex(v[0],v[1],v[2]); cx.fillRect(i,0,1,1); });
+    return new Promise(res=>c.toBlob(res,'image/png')); }
+  return null;
+}
+async function exportPalette(fmt){
+  const blob=await paletteFile(fmt); if(!blob) return;
+  const base=(S.palName||'palette').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-').toLowerCase()||'palette';
+  download(blob, `${base}.${fmt}`); toast(`Palette saved as .${fmt}`);
+}
+
+/* --- the dialog --- */
+function renderPresetList(){
+  const box=$('#palPresets'); box.innerHTML='';
+  for(const p of PAL_PRESETS){ const cols=presetColors(p), b=document.createElement('button'); b.className='pal-preset'; b.dataset.preset=p.id;
+    b.innerHTML=`<span class="pp-name"></span><span class="pp-by"></span><span class="pp-strip"></span>`;
+    b.querySelector('.pp-name').textContent=`${p.name} · ${cols.length}`; b.querySelector('.pp-by').textContent=p.by;
+    const st=b.querySelector('.pp-strip'); cols.slice(0,32).forEach(h=>{ const i=document.createElement('i'); i.style.background=h; st.appendChild(i); });
+    b.addEventListener('click',()=>{ setPalette(cols,p.name,`Using ${p.name}`); renderPalMeta(); });
+    box.appendChild(b); }
+}
+INIT_HOOKS.push(()=>{
+  renderPresetList(); renderPalMeta();
+  $('#palBtn').addEventListener('click',()=>{ $('#rampA').value=rgb2hex(S.color.r,S.color.g,S.color.b); renderPalMeta(); openModal('#palModal'); });
+  $('#palClose').addEventListener('click',closeModals);
+  $('#palImport').addEventListener('click',()=>$('#palInput').click());
+  $('#palInput').addEventListener('change',e=>{ const f=e.target.files[0]; if(f) importPaletteFile(f); e.target.value=''; });
+  document.querySelectorAll('[data-palexport]').forEach(b=>b.addEventListener('click',()=>exportPalette(b.dataset.palexport)));
+  $('#palSort').addEventListener('change',e=>{ if(e.target.value) sortPalette(e.target.value); e.target.value=''; });
+  $('#palUnused').addEventListener('click',removeUnused);
+  $('#rampAdd').addEventListener('click',()=>{ const steps=clamp(+$('#rampSteps').value||5,2,32), r=makeRamp($('#rampA').value,$('#rampB').value,steps,$('#rampShift').classList.contains('on'));
+    setPalette(S.palette.concat(r), null, `Added a ramp of ${steps} colours`); });
+  $('#palExtract').addEventListener('click',()=>extractPalette(clamp(+$('#palMax').value||16,2,256)));
+  $('#palSnap').addEventListener('click',()=>{ snapArt($('#palScope').value, $('#palDither').classList.contains('on')); closeModals(); });
+  ['rampShift','palDither'].forEach(id=>$('#'+id).addEventListener('click',()=>setSwitch($('#'+id),!$('#'+id).classList.contains('on'))));
+  $('#palLockSw').addEventListener('click',()=>{ S.palLock=!S.palLock; renderPalMeta(); autosave(); toast(S.palLock?'Painting uses only palette colours':'Painting uses any colour'); });
+  // drop a palette file onto the palette card
+  const card=$('#cardPalette');
+  card.addEventListener('dragover',e=>{ if([...e.dataTransfer.items||[]].some(i=>i.kind==='file')){ e.preventDefault(); e.stopPropagation(); } });
+  card.addEventListener('drop',e=>{ const f=e.dataTransfer.files[0]; if(f){ e.preventDefault(); e.stopPropagation(); importPaletteFile(f); } });
+});
+Object.assign(TEST_HOOK,{ palette:()=>({name:S.palName, colors:S.palette.slice(), lock:S.palLock}),
+  paletteFile:async fmt=>{ const b=await paletteFile(fmt); return Array.from(new Uint8Array(await b.arrayBuffer())); },
+  importPalette:(name,bytes)=>importPaletteFile(new File([new Uint8Array(bytes)],name)) });
+
 /* presets in new modal */
 function buildPresets(){
   const wrap=$('#presets'); const sizes=[16,32,64,256,1024,4096];
@@ -3861,7 +4173,7 @@ function init(){
   resizeCanvas();
 
   // load autosave or start a fresh project (newBoard seeds the first layer)
-  S.palette=DEFAULT_PALETTE.slice();
+  S.palette=DEFAULT_PALETTE.slice(); S.palName='PixelForge default'; S.palLock=false; renderPalMeta();
   if(loadAutosave()){
     renderPalette(); renderRecent();
     setRGBA(S.color.r,S.color.g,S.color.b,S.color.a,'init');

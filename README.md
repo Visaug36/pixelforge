@@ -55,6 +55,16 @@ PixelForge is one self-contained `index.html`. Download it, double-click it, and
 - **Reference picture** to trace over, under or over the art, with its own opacity. It's saved with the project and never exported.
 - **Grid options**: the pixel grid on or off, plus a tile grid (like 8×8 or 16×16) in a colour you pick.
 
+### Palettes
+- The **Palettes** button on the palette card opens presets, files and palette tools. The card shows the palette's name and how many colours it has.
+- **Presets**: PICO-8, Sweetie 16, Endesga 32, Game Boy (green), NES, PixelForge Cozy 12 and the PixelForge default.
+- **Load** `.gpl` (GIMP, Aseprite), `.hex` (Lospec), `.pal` (JASC and Microsoft RIFF), `.txt` (Paint.NET), `.ase` (Adobe Swatch Exchange), `.aco` (Photoshop) or a picture. A small strip keeps its colours in order; a photo is reduced to its 32 main colours. You can also drop a palette file on the palette card.
+- **Save** the palette as `.gpl`, `.hex`, `.pal`, `.txt`, `.ase`, `.aco` or a PNG strip.
+- **Sort** by hue, lightness or saturation, or reverse it. **Remove colours** that aren't in the art.
+- **Ramps** between two colours, with optional hue shifting (shadows lean cool, lights lean warm).
+- **Take the palette from your art** (up to the number of colours you choose, using median cut) or **put your art on the palette**, with optional ordered dithering, as one undo step.
+- **Paint only with palette colours** (indexed mode): every stroke snaps to the nearest palette colour. Double-click a swatch to change it; in this mode the art that uses it changes too.
+
 ### Touch and pen
 | Gesture | Does |
 |---|---|
@@ -138,7 +148,9 @@ Plain HTML, CSS and JavaScript: no frameworks, no libraries, no CDN, no web font
 ## 🙏 Credits
 
 - All art, icons, buddies and the pixel font are original to PixelForge and share its MIT license.
-- The first 16 default swatches are the **PICO-8** palette by Lexaloffle Games.
+- The first 16 default swatches and the **PICO-8** preset are the PICO-8 palette by Lexaloffle Games.
+- **Sweetie 16** by GrafxKid, **Endesga 32** by ENDESGA, the **Game Boy (green)** preset is the default palette of the bgb emulator, and the **NES** preset uses the Nintendo Entertainment System colours as listed on [Lospec](https://lospec.com/palette-list/nintendo-entertainment-system). Colour values were checked against their Lospec pages.
+- **PixelForge Cozy 12** is original to PixelForge.
 - The textures, patterns and dither use PixelForge's own drawings; the dither follows the standard 4×4 Bayer ordered-dither matrix (a public mathematical method).
 
 ## 📄 License
