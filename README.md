@@ -140,6 +140,15 @@ PixelForge is one self-contained `index.html`. Download it, double-click it, and
   - an **offline wiki**: one HTML file with a sidebar, search, clickable @mentions, map pins and a timeline. It needs no internet and no other files.
 - **Everything comes back in**: every PDF, Markdown, HTML and ZIP that PixelForge writes carries its data inside, so adding it from the library's **Add files** (or **Open**) brings back the entry, story or whole world. The PDF writer is PixelForge's own (Helvetica text and lossless pixel-art pictures).
 
+### Command palette, shortcuts and history
+- **Ctrl+K** (Windows, Linux, ChromeOS) or **⌘K** (Mac), or the search button, opens the **command palette**: every tool, shape, studio, "new" action, export, setting and style, plus anything in your library or any world by name. Arrow keys and Enter, or click. Your recent commands come first.
+- **Change shortcuts…** (in the palette or Settings): press Set, then any keys. Your shortcuts win over the built-in ones and are remembered on this device. **Reset all** goes back to the defaults.
+- **History** (the clock button): every step with how long ago it was. Click a step to jump back to it, or forward again; arrow keys work too.
+- **Recent projects** (start screen, palette or Settings): PixelForge keeps the last 10 projects on this device (in IndexedDB), with a picture and the time. If the autosave is ever damaged, it offers the newest copy.
+- **Comfort** (Settings): less motion (or follow your system), extra-strong focus rings for keyboard use, and little sounds (off by default). A **skip link** is the first thing Tab reaches.
+- Your buddy cheers and says something when you save, export or make a world (switch it off in Settings).
+- **Installable app**: when PixelForge is on an https website, Settings > **Download the hosting files** gives four small files (manifest, offline cache script and two icons) to put next to `index.html`; then switch on **Installable app**. Browsers offer to install it and it opens offline. Double-clicking `index.html` on your computer needs none of this.
+
 ### Touch and pen
 | Gesture | Does |
 |---|---|
@@ -198,6 +207,7 @@ PixelForge shows the right labels for your computer (you can override this in Se
 | Constrain shape / straight line | `Shift` / `Shift`+click | `⇧` / `⇧`+click |
 | Rulers on / off | `Shift+R` | `⇧R` |
 | Asset library | `Ctrl+Shift+L` | `⌘⇧L` |
+| Command palette | `Ctrl+K` | `⌘K` |
 | Previous / next frame | `,` / `.` | `,` / `.` |
 | Play / pause animation | `Shift+Enter` | `⇧↩` |
 | New frame / onion skin | `Shift+N` / `J` | `⇧N` / `J` |
