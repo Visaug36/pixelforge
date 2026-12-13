@@ -604,6 +604,35 @@ button.lo-chip:hover{box-shadow:inset 0 0 0 2px var(--accent)}
 .pick-it small{color:var(--faint)}
 @media (max-width:760px){ #loreStudio .st-body{grid-template-columns:1fr; grid-template-rows:auto 1fr auto} #loreStudio .lo-list{max-height:30vh; border-right:0; border-bottom:2px solid var(--stroke)} #loreStudio .st-side{grid-column:auto; max-height:40vh} .lo-views{overflow-x:auto; max-width:100%} .tl-row{grid-template-columns:70px 14px 1fr} .tl-list::before{left:82px} }
 @media (prefers-reduced-motion:reduce){ .lo-pin, .lw-n{transition:none} }
+/* ---- Stage M: Worlds dashboard ---- */
+.wd-body{flex:1; min-height:0; overflow:auto; padding:16px 20px 40px; display:flex; flex-direction:column; gap:18px}
+.wd-h{font:800 12px var(--mono); letter-spacing:.08em; text-transform:uppercase; color:var(--faint); margin:0; display:flex; align-items:center; gap:8px}
+.wd-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:14px}
+.wd-card{position:relative; display:flex; flex-direction:column; border-radius:16px; overflow:hidden; background:var(--panel); box-shadow:inset 0 0 0 2px var(--stroke); text-align:left; color:var(--text); cursor:pointer}
+.wd-card:hover,.wd-card:focus-visible,.wd-card.drop{box-shadow:inset 0 0 0 3px var(--accent)}.wd-card.cur::after{content:'Current'; position:absolute; left:10px; top:10px; font:700 10.5px var(--mono); padding:2px 8px; border-radius:99px; background:var(--accent); color:var(--bg)}
+.wd-cover{height:130px; display:flex; align-items:center; justify-content:center; overflow:hidden}.wd-cover canvas,.wd-cover img{image-rendering:pixelated; width:100%; height:100%; object-fit:cover}
+.wd-cover .wd-ph{font:800 40px var(--mono); color:rgba(255,255,255,.85)}
+.wd-meta{padding:10px 12px; display:flex; flex-direction:column; gap:3px}.wd-meta b{font-size:15px}.wd-meta small{color:var(--faint)}
+.wd-star{position:absolute; right:8px; top:8px; width:32px; height:32px; border-radius:50%; background:rgba(20,16,28,.55); color:#fff; font-size:16px}.wd-star.on{color:#ffd54a}
+.wd-row{display:flex; gap:10px; overflow-x:auto; padding-bottom:4px}
+.wd-it{flex:0 0 auto; width:116px; display:flex; flex-direction:column; align-items:center; gap:4px; padding:8px; border-radius:12px; background:var(--panel); box-shadow:inset 0 0 0 2px var(--stroke); color:var(--text); font-size:12px; text-align:center; position:relative}
+.wd-it:hover,.wd-it:focus-visible{box-shadow:inset 0 0 0 2px var(--accent)}.wd-it .pk-th{width:72px; height:72px; display:flex; align-items:center; justify-content:center}
+.wd-it canvas,.wd-it img{image-rendering:pixelated; max-width:72px; max-height:72px}.wd-it small{color:var(--faint)}.wd-it span.nm{max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.wd-it input[type=checkbox]{position:absolute; left:6px; top:6px; width:18px; height:18px}
+.wd-tags{display:flex; flex-wrap:wrap; gap:6px}
+.wd-ov{display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:18px}
+.wd-box{border-radius:14px; background:var(--panel); box-shadow:inset 0 0 0 2px var(--stroke); padding:12px; display:flex; flex-direction:column; gap:8px; min-width:0}
+.wd-map img{width:100%; height:auto; image-rendering:pixelated; border-radius:8px; display:block}
+.wd-head{display:grid; grid-template-columns:200px 1fr; gap:16px; align-items:start}.wd-head .wd-cover{height:150px; border-radius:14px; box-shadow:inset 0 0 0 2px var(--stroke)}
+.wd-head textarea{resize:vertical; width:100%}.wd-acts{display:flex; flex-wrap:wrap; gap:6px}
+.wd-move{position:sticky; bottom:0; display:flex; gap:8px; align-items:center; flex-wrap:wrap; padding:10px; border-radius:12px; background:var(--panel); box-shadow:0 -4px 16px rgba(0,0,0,.25), inset 0 0 0 2px var(--accent)}
+.wd-tpls{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px; margin:10px 0}
+.wd-tpl{padding:12px; border-radius:12px; background:var(--raise); box-shadow:inset 0 0 0 2px var(--stroke); text-align:left; color:var(--text); display:flex; flex-direction:column; gap:4px}
+.wd-tpl.on{box-shadow:inset 0 0 0 3px var(--accent)}.wd-tpl small{color:var(--faint)}
+.wd-res{display:flex; flex-direction:column; gap:4px}.wd-res button{display:flex; gap:10px; align-items:center; text-align:left; padding:8px 10px; border-radius:10px; background:var(--panel); color:var(--text); box-shadow:inset 0 0 0 1px var(--stroke)}
+.wd-res button:hover{box-shadow:inset 0 0 0 2px var(--accent)}.wd-res small{color:var(--faint); margin-left:auto}.wd-res .wd-snip{color:var(--muted); font-size:12px}
+.lib-world{display:flex; gap:6px; align-items:center}
+@media (max-width:760px){ .wd-ov,.wd-head{grid-template-columns:1fr} .wd-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))} .wd-body{padding:12px} }
 </style>
 </head>
 <body>
@@ -626,6 +655,7 @@ button.lo-chip:hover{box-shadow:inset 0 0 0 2px var(--accent)}
   <symbol id="i-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M12 8.5v7M8.5 12h7"/></symbol>
   <symbol id="i-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7a2 2 0 012-2h4l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H6a2 2 0 01-2-2z"/></symbol>
   <symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7"/><rect x="8" y="13" width="8" height="5"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.8 3.8 5.8 3.8 9s-1.2 6.2-3.8 9c-2.6-2.8-3.8-5.8-3.8-9s1.2-6.2 3.8-9z"/></symbol>
   <symbol id="i-lib" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="16" rx="1"/><path d="M17.5 5.5l3 .8-3.6 13.6-3-.8"/></symbol>
   <symbol id="i-export" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="M8.5 7.5L12 4l3.5 3.5"/><path d="M5 14v4a2 2 0 002 2h10a2 2 0 002-2v-4"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M8.5 11.5L12 15l3.5-3.5"/><path d="M5 19h14"/></symbol>
@@ -1140,6 +1170,21 @@ button.lo-chip:hover{box-shadow:inset 0 0 0 2px var(--accent)}
   <h3><span id="pickTitle">Choose</span></h3><input class="inp" id="pickSearch" type="search" placeholder="Search" aria-label="Search" style="width:100%">
   <div class="pick-grid" id="pickGrid"></div>
   <div class="modal-acts"><button class="tbtn ghost" id="pickCancel">Cancel</button></div></div></div>
+
+<!-- ============ WORLDS DASHBOARD ============ -->
+<section class="studio" id="worldStudio" aria-label="Worlds">
+  <header class="st-head"><button class="tbtn ghost" id="wdBack" aria-label="Back to drawing"><svg><use href="#i-pencil"/></svg><span class="lbl">Draw</span></button>
+    <button class="tbtn ghost sm" id="wdHome" hidden>All worlds</button>
+    <span class="st-title">Worlds</span><span class="st-name" id="wdTitle"></span><span class="spacer"></span>
+    <input class="inp" id="wdSearch" type="search" placeholder="Search everything" aria-label="Search everything" style="flex:0 1 240px; min-width:120px">
+    <button class="tbtn sm primary" id="wdNew">New world</button><button class="tbtn sm" id="wdRestore">Restore a backup…</button><input type="file" id="wdFile" accept=".json,application/json" hidden></header>
+  <div class="wd-body" id="wdBody"></div>
+</section>
+<div class="scrim" id="wdTplModal"><div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="wdTplTitle">
+  <h3 id="wdTplTitle">New world</h3><div class="desc">Start empty or from a template. Every template is made of normal maps, characters, lore and stories you can change.</div>
+  <input class="inp" id="wdTplName" style="width:100%" aria-label="World name" maxlength="60">
+  <div class="wd-tpls" id="wdTpls" role="radiogroup" aria-label="Template"></div>
+  <div class="modal-acts"><button class="tbtn ghost" id="wdTplCancel">Cancel</button><button class="tbtn primary" id="wdTplOk">Make it</button></div></div></div>
 
 <aside class="lib-panel" id="libPanel" aria-label="Asset library">
   <div class="lib-head"><svg class="ic"><use href="#i-lib"/></svg><span class="lib-title">Library</span><span class="faint" id="libCount"></span><span class="spacer"></span>
@@ -3091,6 +3136,7 @@ async function openProject(){
 function openProjectText(text){
   let o;
   try{ o=JSON.parse(text); }catch(_){ toast('That file is not a PixelForge project.', true); return false; }
+  if(o && o.format==='pixelforge-world'){ try{ const w=restoreWorld(o); openWorlds(w.id); return true; }catch(err){ toast(err.message, true, 5000); return false; } }
   try{ const p=deserialize(o); autosave();
     toast(p.fromVersion<FORMAT_VERSION ? 'Project opened and upgraded to the new format' : 'Project opened'); return true; }
   catch(err){ toast(err.message||'Could not open file', true, 5000); return false; }
@@ -4776,14 +4822,14 @@ Object.assign(TEST_HOOK,{
 /* One project holds many assets (sprites, tilesets, palettes, and later maps, characters, buildings,
    voxel models and lore). The pixel editor edits the active sprite; every studio reads assets from here,
    so changing a sprite updates everything that uses it. */
-const LIB={assets:[], folders:[], activeId:null};
+const LIB={assets:[], folders:[], activeId:null, worlds:[], world:null};   // Stage M: worlds group assets
 const ASSET_TYPES={};          // type -> {label, icon, open(asset), thumb(asset) -> canvas|null}
 const LIB_LISTENERS=[];         // fn(id) called when an asset changes
 function libChanged(id){ LIB_LISTENERS.forEach(f=>{ try{ f(id); }catch(e){} }); if(libOpen) scheduleLibRender(); }
 const newId=p=>(p||'a')+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 function assetById(id){ return LIB.assets.find(a=>a.id===id); }
 function activeAsset(){ return assetById(LIB.activeId); }
-function addAsset(a){ const now=Date.now(); a=Object.assign({id:newId(), type:'sprite', name:'Untitled', folder:'', tags:[], fav:false, created:now, updated:now, ver:1, meta:{}, thumb:null, data:null}, a);
+function addAsset(a){ const now=Date.now(); a=Object.assign({id:newId(), world:LIB.world||null, type:'sprite', name:'Untitled', folder:'', tags:[], fav:false, created:now, updated:now, ver:1, meta:{}, thumb:null, data:null}, a);
   LIB.assets.push(a); if(a.folder && !LIB.folders.includes(a.folder)) LIB.folders.push(a.folder); libChanged(a.id); autosave(); return a; }
 function touchAsset(a){ a.updated=Date.now(); a.ver=(a.ver||0)+1; libChanged(a.id); }
 
@@ -4815,22 +4861,23 @@ function nextName(base){ const names=new Set(LIB.assets.map(a=>a.name)); let i=1
 
 /* --- project format: the active sprite at the top level (as before), the rest under "library" --- */
 function libExport(){
-  return {folders:LIB.folders.slice(), activeId:LIB.activeId,
+  return {folders:LIB.folders.slice(), activeId:LIB.activeId, worlds:LIB.worlds.map(w=>Object.assign({},w,{tags:w.tags.slice()})), world:LIB.world,
     assets:LIB.assets.map(a=>Object.assign({},a, a.id===LIB.activeId && a.type==='sprite' ? {data:null, active:true} : {}))}; }
 function loadLibrary(lib, doc){
-  LIB.assets=[]; LIB.folders=[]; LIB.activeId=null;
+  LIB.assets=[]; LIB.folders=[]; LIB.activeId=null; LIB.worlds=[]; LIB.world=null;
   if(lib && Array.isArray(lib.assets)){
     for(const a of lib.assets.slice(0,5000)){ if(!a || typeof a!=='object' || typeof a.id!=='string') continue;
       LIB.assets.push({id:a.id.slice(0,40), type:String(a.type||'sprite').slice(0,20), name:String(a.name||'Untitled').slice(0,80), folder:String(a.folder||'').slice(0,200),
         tags:Array.isArray(a.tags)?a.tags.map(t=>String(t).slice(0,30)).slice(0,30):[], fav:!!a.fav, created:+a.created||Date.now(), updated:+a.updated||Date.now(), ver:+a.ver||1,
-        meta:a.meta&&typeof a.meta==='object'?a.meta:{}, thumb:typeof a.thumb==='string'&&a.thumb.startsWith('data:image/')?a.thumb:null, data:a.data||null}); }
+        meta:a.meta&&typeof a.meta==='object'?a.meta:{}, thumb:typeof a.thumb==='string'&&a.thumb.startsWith('data:image/')?a.thumb:null, data:a.data||null, world:typeof a.world==='string'?a.world.slice(0,40):null}); }
+    LIB.worlds=cleanWorlds(lib.worlds); LIB.world=typeof lib.world==='string'?lib.world:null;
     LIB.folders=Array.isArray(lib.folders)?lib.folders.map(f=>String(f).slice(0,200)):[];
     LIB.activeId=LIB.assets.some(a=>a.id===lib.activeId)?lib.activeId:null;
   }
   if(!LIB.activeId){ const a={id:newId(), type:'sprite', name:(doc&&doc.name)||'Sprite 1', folder:'', tags:[], fav:false, created:Date.now(), updated:Date.now(), ver:1, meta:{}, thumb:null, data:null}; LIB.assets.unshift(a); LIB.activeId=a.id; }
   activeAsset().data=null;
   LIB.assets.forEach(a=>{ if(a.folder && !LIB.folders.includes(a.folder)) LIB.folders.push(a.folder); });
-  libChanged(null); updateBoardLabels();
+  ensureWorlds(); libChanged(null); updateBoardLabels();
 }
 
 /* --- reading a stored sprite without opening it (for thumbnails, maps, characters) --- */
@@ -4871,14 +4918,14 @@ function askText(title, value, hint){
 function packOf(ids){ syncActive(); const out=[];
   for(const id of ids){ const a=assetById(id); if(!a) continue; const c=JSON.parse(JSON.stringify(a)); if(a.id===LIB.activeId && a.type==='sprite') c.data=serializeDoc(); delete c.active; out.push(c); }
   return {app:'PixelForge', format:'pixelforge-pack', version:1, assets:out}; }
-function importPack(o){
+function importPack(o, out){
   if(!o || o.format!=='pixelforge-pack' || !Array.isArray(o.assets)) throw new Error('That file is not a PixelForge asset pack.');
   const remap=new Map(); o.assets.forEach(a=>{ if(a&&a.id) remap.set(a.id,newId()); });
   let n=0; const json=s=>JSON.parse(JSON.stringify(s).replace(/(\\?")(a[0-9a-z]{8,20})(\\?")/g,(m,p,id,q)=>remap.has(id)?p+remap.get(id)+q:m));
   for(const raw of o.assets.slice(0,5000)){ if(!raw||!raw.id) continue; const a=json(raw);
     if(a.type==='sprite' && a.data){ try{ migrateProject(a.data); }catch(e){ continue; } }
     addAsset({id:remap.get(raw.id), type:String(a.type||'sprite'), name:String(a.name||'Imported').slice(0,80), folder:String(a.folder||'').slice(0,200), tags:Array.isArray(a.tags)?a.tags.slice(0,30):[], meta:a.meta||{}, thumb:typeof a.thumb==='string'&&a.thumb.startsWith('data:image/')?a.thumb:null, data:a.data||null}); n++; }
-  return n;
+  if(out) out.remap=remap; return n;
 }
 async function exportPack(ids, name){
   const blob=new Blob([JSON.stringify(packOf(ids))],{type:'application/json'});
@@ -4889,6 +4936,7 @@ async function importIntoLibrary(file){
   const name=file.name||''; const bytes=new Uint8Array(await file.arrayBuffer());
   if(/\.vox$/i.test(name) || String.fromCharCode(bytes[0],bytes[1],bytes[2],bytes[3])==='VOX '){ addAsset({type:'voxel', name:name.replace(/\.vox$/i,'').slice(0,80)||'Voxel model', folder:'Voxels', data:parseVox(bytes)}); toast('Added the voxel model'); return; }
   if(/\.json$/i.test(name) || bytes[0]===0x7B){ const o=JSON.parse(new TextDecoder().decode(bytes));
+    if(o.format==='pixelforge-world'){ restoreWorld(o); return; }
     if(o.format==='pixelforge-pack'){ const n=importPack(o); toast(`Added ${n} asset${n===1?'':'s'}`); return; }
     if(o.format==='pixelforge-project' || o.layers){ migrateProject(o); addAsset({type:'sprite', name:name.replace(/\.json$/i,'')||'Imported', data:o}); if(o.library){ const n=importPack({format:'pixelforge-pack', assets:(o.library.assets||[]).filter(a=>!a.active)}); toast(`Added the project and ${n} more assets`); } else toast('Added to the library'); return; } }
   // pictures, GIFs, Aseprite: turn them into a sprite asset without leaving what you're drawing
@@ -4905,7 +4953,7 @@ async function fileToImported(file, bytes){
 let libOpen=false, libFolder=null, libQuery='', libTag='', libType='', libRenderT=0;
 function scheduleLibRender(){ clearTimeout(libRenderT); libRenderT=setTimeout(renderLib,60); }
 function typeLabel(a){ if(a.type==='sprite') return a.meta&&a.meta.tile?'Tileset':(a.data&&a.data.frames&&a.data.frames.length>1?'Animation':'Sprite'); return (ASSET_TYPES[a.type]&&ASSET_TYPES[a.type].label)||a.type; }
-function libMatches(a){ if(libFolder!=null && libFolder!=='★' && a.folder!==libFolder && !a.folder.startsWith(libFolder+'/')) return false; if(libFolder==='★' && !a.fav) return false;
+function libMatches(a){ if(!libAllWorlds && LIB.world && a.world!==LIB.world) return false; if(libFolder!=null && libFolder!=='★' && a.folder!==libFolder && !a.folder.startsWith(libFolder+'/')) return false; if(libFolder==='★' && !a.fav) return false;
   if(libType && typeLabel(a)!==libType && a.type!==libType) return false; if(libTag && !a.tags.includes(libTag)) return false;
   if(libQuery){ const q=libQuery.toLowerCase(); if(!(a.name.toLowerCase().includes(q) || a.tags.some(t=>t.toLowerCase().includes(q)) || a.folder.toLowerCase().includes(q))) return false; }
   return true; }
@@ -4920,6 +4968,7 @@ function renderLib(){
   LIB.folders.slice().sort().forEach(f=>addF(f.split('/').pop(),f,f.split('/').length-1));
   // tags and types
   const tags=[...new Set(LIB.assets.flatMap(a=>a.tags))].sort(), ts=$('#libTag'); ts.innerHTML='<option value="">All tags</option>'+tags.map(()=>'<option></option>').join(''); tags.forEach((t,i)=>{ ts.options[i+1].value=t; ts.options[i+1].textContent='#'+t; }); ts.value=tags.includes(libTag)?libTag:'';
+  const lw=$('#libWorld'); if(lw){ lw.innerHTML=LIB.worlds.map(w=>`<option value="${w.id}">${escH(w.name)}</option>`).join('')+'<option value="*">All worlds</option>'; lw.value=libAllWorlds?'*':LIB.world; }
   const types=[...new Set(LIB.assets.map(typeLabel))].sort(), ty=$('#libType'); ty.innerHTML='<option value="">All kinds</option>'+types.map(t=>`<option>${t}</option>`).join(''); ty.value=types.includes(libType)?libType:'';
   // cards
   const grid=$('#libGrid'); grid.innerHTML='';
@@ -5111,7 +5160,7 @@ function makeStarterTileset(){
   return {W,H,frames,T, anims:{13:[{tile:13,dur:400},{tile:30,dur:400}], 29:[{tile:29,dur:250},{tile:31,dur:250}]}};
 }
 function ensureStarterTileset(){
-  let a=LIB.assets.find(x=>x.type==='sprite' && x.meta && x.meta.starter==='tiles-v1'); if(a) return a;
+  let a=LIB.assets.find(x=>x.type==='sprite' && x.meta && x.meta.starter==='tiles-v1' && (typeof inWorld!=='function'||inWorld(x))); if(a) return a;
   const t=makeStarterTileset();
   const doc=importedProject({w:t.W, h:t.H, frames:[100], layers:[{name:'Tiles', cels:t.frames}]});
   a=addAsset({type:'sprite', name:'Starter tiles', folder:'Starter', tags:['tileset','starter'], meta:{tile:t.T, starter:'tiles-v1', anims:t.anims}, data:doc});
@@ -5799,7 +5848,7 @@ function makeBuildingKit(){
   return {W,H,px,T};
 }
 function ensureBuildingKit(){
-  let a=LIB.assets.find(x=>x.type==='sprite'&&x.meta&&x.meta.starter==='kit-v1'); if(a) return a;
+  let a=LIB.assets.find(x=>x.type==='sprite'&&x.meta&&x.meta.starter==='kit-v1'&&(typeof inWorld!=='function'||inWorld(x))); if(a) return a;
   const k=makeBuildingKit(); const doc=importedProject({w:k.W,h:k.H,frames:[100],layers:[{name:'Kit',cels:[k.px]}]});
   return addAsset({type:'sprite', name:'Building kit', folder:'Starter', tags:['tileset','kit','starter'], meta:{tile:k.T, starter:'kit-v1'}, data:doc});
 }
@@ -5845,7 +5894,7 @@ function drawProp(p){
 const propCache=new Map();
 function propCanvas(a){ const c=propCache.get(a.id); if(c&&c.ver===a.ver) return c.cv; const cv=pxToCanvas(drawProp(a.data),a.data.size||32); propCache.set(a.id,{ver:a.ver,cv}); return cv; }
 function propThumb(d){ try{ return pxToCanvas(drawProp(d),d.size||32).toDataURL('image/png'); }catch(e){ return null; } }
-function ensureStarterProps(){ if(LIB.assets.some(a=>a.type==='prop'&&a.meta&&a.meta.starter)) return;
+function ensureStarterProps(){ if(LIB.assets.some(a=>a.type==='prop'&&a.meta&&a.meta.starter&&(typeof inWorld!=='function'||inWorld(a)))) return;
   for(const [k,n] of Object.entries(PROP_KINDS)){ const d={kind:k,size:32,colors:{}}; addAsset({type:'prop', name:n, folder:'Starter/Props', tags:['prop'], meta:{starter:true}, data:d, thumb:propThumb(d)}); } }
 
 /* --- the prop editor: a small dialog with colour roles and variants --- */
@@ -6261,8 +6310,8 @@ const relBack=r=>{ const x=LORE_RELS.find(p=>p[0]===r); return x?x[1]:r; };
 const escH=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function hashColor(s){ let h=0; for(const c of String(s)) h=(h*31+c.charCodeAt(0))>>>0; return `hsl(${h%360} 55% 58%)`; }
 function loreKind(k){ return LORE_KINDS[k]||{label:String(k||'Other').charAt(0).toUpperCase()+String(k||'other').slice(1), color:hashColor(k), fields:[]}; }
-const loreEntries=()=>LIB.assets.filter(a=>a.type==='lore');
-const storyAssets=()=>LIB.assets.filter(a=>a.type==='story');
+const loreEntries=()=>LIB.assets.filter(a=>a.type==='lore'&&inWorld(a));
+const storyAssets=()=>LIB.assets.filter(a=>a.type==='story'&&inWorld(a));
 function loreKindsInUse(){ const s=new Set(Object.keys(LORE_KINDS)); for(const a of loreEntries()) if(a.data&&a.data.kind) s.add(a.data.kind); return [...s]; }
 function newLoreData(t){ t=t||LORE_TEMPLATES[0]; return {kind:t.kind, summary:'', html:t.html||'<p></p>', fields:(t.fields||[]).map(f=>[f[0],f[1]]), image:null, links:[], date:{year:null, end:null, label:''}, char:null}; }
 function fixLore(d){ d=d||{}; d.kind=d.kind||'character'; d.summary=d.summary||''; d.html=d.html||''; d.fields=Array.isArray(d.fields)?d.fields:[]; d.links=Array.isArray(d.links)?d.links:[]; d.date=d.date||{year:null,end:null,label:''}; if(d.image===undefined) d.image=null; if(d.char===undefined) d.char=null; return d; }
@@ -6552,7 +6601,7 @@ function renderTimeline(){ const box=$('#ltList'), items=timelineItems(); box.in
     box.appendChild(row); } }
 
 /* --- map pins: a map object that points at an entry. Click a pin to open its entry --- */
-const loreMaps=()=>LIB.assets.filter(a=>a.type==='map');
+const loreMaps=()=>LIB.assets.filter(a=>a.type==='map'&&inWorld(a));
 function pinsOf(id){ const out=[]; for(const m of loreMaps()) for(const o of (m.data&&m.data.objects)||[]) if(o.lore===id) out.push({map:m, o}); return out; }
 function editMapObjects(a, fn){ if(typeof MS!=='undefined' && MS.asset===a && MS.dirty){ clearTimeout(mapSaveT); saveMap(); }
   const m=unpackMap(a.data); fn(m.objects, m); a.data=packMap(m); if(typeof MS!=='undefined' && MS.asset===a){ MS.m=unpackMap(a.data); MS.obj=null; MS.undo=[]; MS.redo=[]; } touchAsset(a); autosave(); }
@@ -6689,6 +6738,250 @@ Object.assign(TEST_HOOK,{ newLore:(name,tpl,extra)=>createLore(name,tpl,extra).i
   storyData:id=>{ loreFlush(); const a=assetById(id); return a?JSON.parse(JSON.stringify(a.data)):null; }, storyPart:(kind,i)=>{ const s=curStory(); const d=fixStory(s.data), arr=kind==='board'?d.boards:d.chapters; loreFlush(); LS.part={story:s.id, kind:kind==='board'?'board':'ch', id:arr[i].id}; renderStoryNav(); renderLoreMain(); },
   boardImage:(id,i)=>{ const a=assetById(id); const c=renderBoardImage(a.data.boards[i||0]); return {w:c.width, h:c.height}; }, pinsOf:id=>pinsOf(id).map(p=>({map:p.map.name, x:p.o.x, y:p.o.y})),
   loreFlush:()=>loreFlush() });
+
+/* ============================ STAGE M: WORLDS DASHBOARD ============================ */
+/* A project holds one or more worlds. Every asset belongs to one world (a.world); folders work inside it.
+   The library, the lore studio and the stories show the current world. The dashboard shows all worlds as cards,
+   a world's overview (map, main characters, timeline, stories, everything in it), search across everything,
+   recent items and favourites, moving things between worlds, duplicating, templates, and backup/restore as one file.
+   Big projects already move to IndexedDB on this device when they outgrow localStorage (see autosave). */
+const WORLD_COLORS=['#5a7bd8','#3f9a5a','#c04848','#8a5cc4','#e0a13a','#3fb8a8','#d86a9a','#6a7a8a'];
+function inWorld(a){ return !LIB.world || a.world===LIB.world; }
+function worldById(id){ return LIB.worlds.find(w=>w.id===id); }
+function curWorld(){ return worldById(LIB.world); }
+function newWorldRec(name){ const now=Date.now(); return {id:newId('w'), name:String(name||'New world').slice(0,60), desc:'', tags:[], fav:false, cover:null, color:WORLD_COLORS[LIB.worlds.length%WORLD_COLORS.length], created:now, updated:now}; }
+function ensureWorlds(){ if(!LIB.worlds.length) LIB.worlds.push(newWorldRec('My world'));
+  const ids=new Set(LIB.worlds.map(w=>w.id)); for(const a of LIB.assets) if(!ids.has(a.world)) a.world=LIB.worlds[0].id;
+  if(!ids.has(LIB.world)) LIB.world=LIB.worlds[0].id; }
+function cleanWorlds(list){ return (Array.isArray(list)?list:[]).filter(w=>w&&typeof w.id==='string').slice(0,500).map((w,i)=>({id:w.id.slice(0,40), name:String(w.name||'World').slice(0,60), desc:String(w.desc||'').slice(0,2000),
+  tags:Array.isArray(w.tags)?w.tags.map(t=>String(t).slice(0,30)).slice(0,20):[], fav:!!w.fav, cover:typeof w.cover==='string'?w.cover.slice(0,40):null, color:/^#[0-9a-f]{6}$/i.test(w.color||'')?w.color:WORLD_COLORS[i%WORLD_COLORS.length], created:+w.created||Date.now(), updated:+w.updated||Date.now()})); }
+function worldAssets(id){ return LIB.assets.filter(a=>a.world===id); }
+function setWorld(id){ if(!worldById(id) || LIB.world===id) return; loreFlush(); LIB.world=id; LS.cur=null; LS.story=null; LS.part=null; LS.mapId=null; LS.pos.clear();
+  if(libOpen) renderLib(); if(loreShown()) setLoreView(LS.view); autosave(); }
+function moveToWorld(ids, wid){ const w=worldById(wid); if(!w) return 0; let n=0; for(const id of ids){ const a=assetById(id); if(a&&a.world!==wid){ a.world=wid; touchAsset(a); n++; } } w.updated=Date.now(); autosave(); return n; }
+
+/* --- covers: the world's chosen cover, else its first map, else a character or sprite --- */
+function worldCoverCanvas(w, max){ let a=assetById(w.cover); const own=worldAssets(w.id);
+  if(!a) a=own.find(x=>x.type==='map')||own.find(x=>x.type==='character')||own.find(x=>x.type==='building')||own.find(x=>x.type==='sprite'&&x.id!==LIB.activeId)||own.find(x=>x.type==='sprite');
+  return a?fitCanvas(artCanvas(a),max||240):null; }
+function coverEl(w, max){ const d=document.createElement('div'); d.className='wd-cover'; d.style.background=`linear-gradient(135deg, ${w.color}, ${w.color}88)`;
+  const cv=worldCoverCanvas(w,max); if(cv) d.appendChild(cv); else { const s=document.createElement('span'); s.className='wd-ph'; s.textContent=(w.name||'?').charAt(0).toUpperCase(); d.appendChild(s); } return d; }
+function itemEl(a, opts){ opts=opts||{}; const b=document.createElement('button'); b.type='button'; b.className='wd-it'; b.dataset.id=a.id; b.draggable=true;
+  b.innerHTML=`<span class="pk-th"></span><span class="nm"></span><small></small>`; b.querySelector('.nm').textContent=a.name; b.querySelector('small').textContent=opts.sub||typeLabel(a);
+  let cv=null; try{ cv=a.type==='lore'?fitCanvas(artCanvas(a),72):a.type==='story'?null:fitCanvas(artCanvas(a),72); }catch(e){ cv=null; }
+  if(cv) b.firstChild.appendChild(cv); else if(a.thumb){ const im=document.createElement('img'); im.src=a.thumb; im.alt=''; b.firstChild.appendChild(im); } else b.firstChild.textContent=a.type==='story'?'📖':typeLabel(a)[0];
+  b.addEventListener('dragstart',e=>{ e.dataTransfer.setData('text/x-pf-asset',[...(WD.sel.has(a.id)?WD.sel:[a.id])].join(',')); e.dataTransfer.effectAllowed='move'; });
+  b.addEventListener('click',e=>{ if(e.target.matches('input')) return; openFromWorld(a); });
+  if(opts.check){ const c=document.createElement('input'); c.type='checkbox'; c.checked=WD.sel.has(a.id); c.setAttribute('aria-label','Select '+a.name); c.addEventListener('change',()=>{ if(c.checked) WD.sel.add(a.id); else WD.sel.delete(a.id); renderMoveBar(); }); b.appendChild(c); }
+  return b; }
+function openFromWorld(a){ if(a.world && a.world!==LIB.world) setWorld(a.world); $('#worldStudio').classList.remove('show'); openAsset(a.id); }
+function dropTarget(el, wid){ el.addEventListener('dragover',e=>{ if([...e.dataTransfer.types].includes('text/x-pf-asset')){ e.preventDefault(); el.classList.add('drop'); } });
+  el.addEventListener('dragleave',()=>el.classList.remove('drop'));
+  el.addEventListener('drop',e=>{ el.classList.remove('drop'); const ids=(e.dataTransfer.getData('text/x-pf-asset')||'').split(',').filter(Boolean); if(!ids.length) return; e.preventDefault();
+    const n=moveToWorld(ids,wid); WD.sel.clear(); toast(`Moved ${n} to ${worldById(wid).name}`); renderWorlds(); }); }
+
+/* --- templates --- */
+const WORLD_TEMPLATES=[
+  {id:'empty', name:'Empty world', desc:'Nothing in it yet.'},
+  {id:'fantasy', name:'Fantasy kingdom', desc:'A lake-town map, a knight, a mage and a villager, a kingdom, its people, its history and a first chapter.'},
+  {id:'scifi', name:'Sci-fi station', desc:'A station deck, a captain and a robot, the crew, their tech and a ship’s log.'},
+  {id:'platformer', name:'Platformer game', desc:'A side-view level with collision and a start and goal, a hero, a slime, and level notes.'}];
+function tplMap(name, w, h, view, paint){ const st=ensureStarterTileset(), m=newMapData(w,h,16,view); m.tilesets=[st.id]; m.terrains=STARTER_TERRAINS.map(t=>({name:t.name,tileset:st.id,src:t.src.slice()}));
+  const L=i=>m.layers[i], ok=(x,y)=>x>=0&&y>=0&&x<w&&y<h;
+  const put=(li,x,y,t)=>{ if(ok(x,y)) L(li).cells[y*w+x]=tref(0,t); }, terr=(li,x,y,k)=>{ if(!ok(x,y)) return; L(li).cells[y*w+x]=(TERRAIN_BIT|(k+1))>>>0; retileAround(m,L(li),x,y); }, solid=(x,y)=>{ if(ok(x,y)) L(4).cells[y*w+x]=1; };
+  const tree=(x,y,pine)=>{ put(2,x,y,pine?25:24); put(2,x,y+1,pine?33:32); };
+  paint({put,terr,solid,tree,m,objs:m.objects,T:16}); return addAsset({type:'map', name, folder:'Maps', data:packMap(m)}); }
+const mention=a=>`<span class="mention" data-id="${a.id}" contenteditable="false">@${escH(a.name)}</span>`;
+function tplChar(name, tpl, view, sheet){ const d=newCharData(tpl,32,view||'side'); Object.assign(d.sheet,sheet||{}, {name}); const a=addAsset({type:'character', name, folder:'Characters', data:d}); a.thumb=charThumb(d); return a; }
+function buildWorldTemplate(tid){
+  if(tid==='fantasy'){
+    const knight=tplChar('Sir Bram','knight','top4',{bio:'A young knight who guards the north bridge.', personality:'Brave, stubborn, kind to animals.', stats:'HP 14, STR 4, SPD 2'});
+    const mage=tplChar('Ilse','mage','top4',{bio:'Court mage of Brightwater.', personality:'Curious and a little too honest.', stats:'HP 8, MAG 6'});
+    const vill=tplChar('Tobin','villager','top4',{bio:'Runs the bakery by the lake.'});
+    const kingdom=createLore('Kingdom of Ardent','kingdom',{summary:'A small lake kingdom of bells and bridges.'}), town=createLore('Brightwater','town',{summary:'The capital, built on the edge of the lake.'});
+    const hero=createLore('Sir Bram','hero',{char:knight.id, summary:'Guards the north bridge.'}), ilse=createLore('Ilse','npc',{char:mage.id, summary:'Court mage.'}), tobin=createLore('Tobin','npc',{char:vill.id, summary:'The baker.'});
+    const villain=createLore('The Hollow King','villain',{summary:'An old king who wants his crown back.'}), magic=createLore('Tidecraft','magic',{summary:'Water magic paid for with memories.'});
+    const found=createLore('Founding of Brightwater','event',{summary:'Fishers build the first bridge.', date:{year:1,end:null,label:'Year 1'}}), war=createLore('The Bell War','event',{summary:'The Hollow King is driven out.', date:{year:288,end:291,label:''}});
+    const L=(a,r,b)=>a.data.links.push({to:b.id,rel:r}); L(hero,'lives in',town); L(ilse,'lives in',town); L(tobin,'lives in',town); L(town,'part of',kingdom); L(hero,'member of',kingdom); L(villain,'enemy of',kingdom); L(ilse,'creator of',magic); L(found,'related to',town); L(war,'related to',villain);
+    hero.data.html=`<h3>Looks</h3><p>Dented armour, a blue cloak that used to be his father's.</p><h3>Story so far</h3><p>Grew up in ${mention(town)} and was knighted after ${mention(war)}.</p>`;
+    const bld=addAsset({type:'building', name:'Lakeside cottage', folder:'Buildings', data:starterBuilding('cottage')});
+    const map=tplMap('Brightwater Vale',30,20,'top',({put,terr,tree,objs,T})=>{
+      for(let y=0;y<20;y++) for(let x=0;x<30;x++) put(0,x,y,(x*7+y*3)%5===0?1:(x*5+y)%11===0?3:0);
+      for(let y=3;y<11;y++) for(let x=18;x<27;x++) if(!((y===3||y===10)&&(x===18||x===26))) terr(1,x,y,0);
+      for(let x=0;x<19;x++) terr(1,x,12,1); for(let y=12;y<20;y++) terr(1,9,y,1); for(let y=7;y<12;y++) terr(1,14,y,1);
+      for(const [x,y,p] of [[2,2,0],[4,3,1],[11,2,0],[27,14,1],[22,15,0],[1,7,1],[3,15,0],[15,16,1],[28,3,0]]) tree(x,y,p);
+      for(const [x,y,t] of [[8,8,36],[12,14,34],[16,13,35],[5,10,36],[24,13,15],[17,2,14]]) put(1,x,y,t);
+      put(2,10,11,26); put(2,13,17,27);
+      objs.push({id:newId('o'), x:5*T, y:5*T, name:'Lakeside cottage', type:'building', asset:bld.id, props:{}},{id:newId('o'), x:15*T, y:6*T, name:'Brightwater', type:'pin', asset:null, props:{}, lore:town.id},
+        {id:newId('o'), x:10*T, y:13*T, name:'Sir Bram', type:'npc', asset:knight.id, props:{dialogue:'Halt! Who goes there?'}, lore:hero.id}); });
+    town.data.html=`<h3>What it looks like</h3><p>Rope bridges, bells on every roof, and ${mention(tobin)}'s bakery by the water.</p><h3>Places to visit</h3><ul><li>The north bridge</li><li>The bell tower</li></ul>`;
+    const story=addAsset({type:'story', name:'The Bell Thief', folder:'Stories', data:{chapters:[{id:newId('c'), title:'Chapter 1: Silent bells', html:`<p>On the morning the bells stopped ringing, ${mention(hero)} found ${mention(ilse)} standing on the north bridge, staring at the lake.</p><p>"Someone took the clappers," she said. "All of them."</p>`}], boards:[]}});
+    return {cover:map.id, desc:'A small lake kingdom. Start with the map, the people of Brightwater and the first chapter of The Bell Thief.', tags:['fantasy'], story};
+  }
+  if(tid==='scifi'){
+    const cap=tplChar('Captain Vale','human','top4',{bio:'Captain of the station Kestrel.'}), bot=tplChar('Unit K-7','robot','top4',{bio:'Maintenance robot with opinions.'});
+    const st=createLore('Station Kestrel','town',{summary:'A repair station at the edge of the Drift.', fields:[['Region','The Drift'],['Population','212'],['Run by','The Crew'],['Known for','Fixing anything']]}), crew=createLore('The Crew','guild',{summary:'Everyone who keeps Kestrel running.'});
+    const capL=createLore('Captain Vale','hero',{char:cap.id, summary:'Runs the station.'}), botL=createLore('Unit K-7','npc',{char:bot.id, summary:'Fixes things. Complains.'}), drive=createLore('Fold drive','tech',{summary:'Jumps ships between stations.'});
+    const dock=createLore('The silent ship docks','event',{summary:'A ship arrives with no crew.', date:{year:2291,end:null,label:'2291'}});
+    const L=(a,r,b)=>a.data.links.push({to:b.id,rel:r}); L(capL,'leader of',crew); L(botL,'member of',crew); L(crew,'located in',st); L(dock,'related to',st);
+    const map=tplMap('Deck 1',26,16,'top',({put,objs,T})=>{ for(let y=0;y<16;y++) for(let x=0;x<26;x++){ put(0,x,y,x>13?22:7); if(x===0||y===0||x===25||y===15||(x===13&&(y<6||y>9))) put(2,x,y,21); }
+      for(const [x,y] of [[3,3],[4,3],[20,11],[21,11],[22,11]]) put(1,x,y,14); put(1,18,3,29);
+      objs.push({id:newId('o'), x:6*T, y:7*T, name:'Unit K-7', type:'npc', asset:bot.id, props:{}, lore:botL.id},{id:newId('o'), x:18*T, y:7*T, name:'Captain Vale', type:'npc', asset:cap.id, props:{}, lore:capL.id}); });
+    addAsset({type:'story', name:'Station log', folder:'Stories', data:{chapters:[{id:newId('c'), title:'Log 1', html:`<p>${mention(dock)}. ${mention(botL)} says the ship is "very quiet, in a bad way".</p>`}], boards:[]}});
+    return {cover:map.id, desc:'A repair station at the edge of space. Explore Deck 1, meet the crew and read the station log.', tags:['sci-fi']};
+  }
+  if(tid==='platformer'){
+    const hero=tplChar('Pip','chibi','side',{bio:'Small, fast, jumps very high.', stats:'Lives 3'}), slime=tplChar('Slime','slime','side',{bio:'Bounces back and forth.'});
+    const lvl=createLore('Level 1-1','wild',{summary:'The first level: learn to jump.', fields:[['Goal','Reach the chest'],['Secrets','Coin room under the second gap'],['Enemies','Slimes']]});
+    createLore('Pip','hero',{char:hero.id, summary:'The player.'}); createLore('Slime','creature',{char:slime.id, summary:'Walks until it hits a wall.'});
+    const map=tplMap('Level 1-1',44,13,'side',({put,solid,tree,objs,T})=>{ for(let x=0;x<44;x++){ if((x>=14&&x<=15)||(x>=29&&x<=30)) continue; put(2,x,11,0); put(2,x,12,5); solid(x,11); solid(x,12); }
+      for(const [y,x0,x1] of [[8,6,9],[6,19,22],[8,33,36]]) for(let x=x0;x<=x1;x++){ put(2,x,y,21); solid(x,y); }
+      tree(25,9,0); tree(40,9,1); put(1,3,10,34); put(1,11,10,36); put(1,27,10,35); put(2,21,5,27);
+      objs.push({id:newId('o'), x:T, y:10*T, name:'Start', type:'spawn', asset:null, props:{}},{id:newId('o'), x:21*T, y:5*T, name:'Goal', type:'goal', asset:null, props:{}},
+        {id:newId('o'), x:2*T, y:9*T, name:'Pip', type:'player', asset:hero.id, props:{speed:'2'}},{id:newId('o'), x:10*T, y:9*T, name:'Slime', type:'enemy', asset:slime.id, props:{patrol:'4'}}); });
+    lvl.data.html='<h3>Getting there</h3><p>Start on the left. Jump the two gaps.</p><h3>Inside</h3><ul><li>First platform teaches the jump</li><li>The high platform has the goal</li></ul>';
+    return {cover:map.id, desc:'A side-view level with collision, a start, a goal, a hero and a slime. Export it to Tiled from the Map Studio.', tags:['game']};
+  }
+  return {desc:'', tags:[]};
+}
+function makeWorld(name, tid){ syncActive(); const w=newWorldRec(name); LIB.worlds.push(w); const keep=LIB.world; LIB.world=w.id; let res={};
+  try{ res=buildWorldTemplate(tid)||{}; }catch(e){ console.error(e); toast('Part of the template could not be made',true); } finally{ LIB.world=keep; }
+  if(res.cover) w.cover=res.cover; if(res.desc) w.desc=res.desc; if(res.tags) w.tags=res.tags; w.updated=Date.now(); setWorld(w.id); libChanged(null); autosave(); return w; }
+
+/* --- backup, restore, duplicate --- */
+function worldBackup(id){ const w=worldById(id); const ids=worldAssets(id).map(a=>a.id); return {app:'PixelForge', format:'pixelforge-world', version:1, savedWith:'PixelForge 2.0',
+  world:{name:w.name, desc:w.desc, tags:w.tags.slice(), color:w.color, cover:w.cover, fav:w.fav}, assets:packOf(ids).assets}; }
+function restoreWorld(o, name){ if(!o || o.format!=='pixelforge-world' || !Array.isArray(o.assets) || !o.world) throw new Error('That file is not a PixelForge world backup.');
+  if((+o.version||1)>1) throw new Error('This world was saved by a newer PixelForge. Please update.');
+  const [cw]=cleanWorlds([Object.assign({id:'tmp'},o.world)]); const w=newWorldRec(name||cw.name); Object.assign(w,{desc:cw.desc, tags:cw.tags, color:cw.color, fav:false});
+  if(LIB.worlds.some(x=>x.name===w.name)) w.name=(w.name+' (restored)').slice(0,60); LIB.worlds.push(w);
+  const keep=LIB.world; LIB.world=w.id; const out={}; let n=0; try{ n=importPack({format:'pixelforge-pack', assets:o.assets}, out); } finally{ LIB.world=keep; }
+  if(cw.cover && out.remap && out.remap.has(cw.cover)) w.cover=out.remap.get(cw.cover); w.updated=Date.now(); setWorld(w.id); autosave(); toast(`${w.name}: ${n} thing${n===1?'':'s'} restored`); return w; }
+function duplicateWorld(id){ const w=worldById(id); return restoreWorld(worldBackup(id), ('Copy of '+w.name).slice(0,60)); }
+async function backupWorld(id){ const w=worldById(id); const blob=new Blob([JSON.stringify(worldBackup(id))],{type:'application/json'});
+  const res=await saveBlobAs(blob,(w.name.replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')||'world')+'.pfworld.json',[{description:'PixelForge world',accept:{'application/json':['.json']}}]); if(res) toast('World backed up'); }
+function deleteWorld(id){ const w=worldById(id); if(!w) return; const rest=LIB.worlds.find(x=>x.id!==id), usedElsewhere=JSON.stringify(LIB.assets.filter(a=>a.world!==id).map(a=>a.data)); let kept=0;
+  // anything another world still uses (a tileset under its maps, a sprite in its story) moves there instead of being deleted
+  for(const a of worldAssets(id)){ if(rest && usedElsewhere.includes('"'+a.id+'"')){ a.world=rest.id; kept++; } else deleteAsset(a.id); }
+  if(kept) toast(`${kept} thing${kept===1?' was':'s were'} still used by other worlds, so ${kept===1?'it moved':'they moved'} to ${rest.name}`, false, 5000);
+  LIB.worlds=LIB.worlds.filter(x=>x.id!==id);
+  if(!LIB.worlds.length) LIB.worlds.push(newWorldRec('My world')); const fallback=LIB.worlds[0].id; for(const a of LIB.assets) if(!worldById(a.world)) a.world=fallback;
+  if(LIB.world===id){ LIB.world=null; setWorld(fallback); } autosave(); }
+
+/* --- search everything --- */
+function searchAll(q){ q=q.toLowerCase().trim(); if(!q) return []; const out=[];
+  for(const a of LIB.assets){ let hit='', score=0; if(a.name.toLowerCase().includes(q)){ score=3; } else if(a.tags.some(t=>t.toLowerCase().includes(q))){ score=2; hit='#'+a.tags.find(t=>t.toLowerCase().includes(q)); } else if(a.folder.toLowerCase().includes(q)){ score=1; hit=a.folder; }
+    if(!score){ let text=''; if(a.type==='lore'){ const d=a.data||{}; text=[d.summary, richText(d.html), (d.fields||[]).map(f=>f.join(': ')).join(' ')].join(' '); } else if(a.type==='story'){ text=((a.data&&a.data.chapters)||[]).map(c=>c.title+' '+richText(c.html)).join(' '); }
+      else if(a.type==='character'){ text=Object.values((a.data&&a.data.sheet)||{}).join(' '); } else if(a.type==='map'||a.type==='building'){ text=((a.data&&a.data.objects)||[]).map(o=>o.name).join(' '); }
+      const i=text.toLowerCase().indexOf(q); if(i>=0){ score=1; hit='…'+text.slice(Math.max(0,i-30),i+q.length+40).replace(/\s+/g,' ').trim()+'…'; } }
+    if(score) out.push({a, score, hit}); }
+  for(const w of LIB.worlds) if(w.name.toLowerCase().includes(q)||w.desc.toLowerCase().includes(q)||w.tags.some(t=>t.toLowerCase().includes(q))) out.push({world:w, score:4, hit:w.desc.slice(0,80)});
+  return out.sort((x,y)=>y.score-x.score||((x.a&&x.a.name)||x.world.name).localeCompare((y.a&&y.a.name)||y.world.name)).slice(0,150); }
+
+/* --- the dashboard --- */
+const WD={cur:null, q:'', tag:'', sel:new Set()};
+function worldsShown(){ return $('#worldStudio').classList.contains('show'); }
+function openWorlds(id){ if(!worldsShown()){ closeStudios(); syncActive(); $('#worldStudio').classList.add('show'); } WD.cur=id&&worldById(id)?id:null; WD.sel.clear(); renderWorlds(); }
+function renderWorlds(){ const body=$('#wdBody'); body.innerHTML=''; $('#wdHome').hidden=!WD.cur&&!WD.q; const w=worldById(WD.cur); $('#wdTitle').textContent=w&&!WD.q?w.name:'';
+  if(WD.q) renderSearch(body); else if(w) renderOverview(body,w); else renderHome(body); }
+function section(body, title){ const h=document.createElement('h3'); h.className='wd-h'; h.textContent=title; body.appendChild(h); return h; }
+function renderHome(body){
+  const tags=[...new Set(LIB.worlds.flatMap(w=>w.tags))].sort(); const h=section(body,`Your worlds (${LIB.worlds.length})`);
+  if(tags.length){ const t=document.createElement('div'); t.className='wd-tags'; for(const tg of ['',...tags]){ const b=document.createElement('button'); b.type='button'; b.className='lo-chip'; b.textContent=tg?'#'+tg:'All'; if(WD.tag===tg) b.style.boxShadow='inset 0 0 0 2px var(--accent)'; b.addEventListener('click',()=>{ WD.tag=tg; renderWorlds(); }); t.appendChild(b); } body.appendChild(t); }
+  const g=document.createElement('div'); g.className='wd-grid'; body.appendChild(g);
+  for(const w of LIB.worlds.filter(w=>!WD.tag||w.tags.includes(WD.tag)).sort((a,b)=>(b.fav-a.fav)||(b.updated-a.updated))){ const n=worldAssets(w.id).length;
+    const c=document.createElement('div'); c.className='wd-card'+(w.id===LIB.world?' cur':''); c.tabIndex=0; c.setAttribute('role','button'); c.dataset.wid=w.id; c.setAttribute('aria-label',`${w.name}, ${n} things`);
+    c.appendChild(coverEl(w,240)); const m=document.createElement('div'); m.className='wd-meta'; m.innerHTML='<b></b><small></small>'; m.firstChild.textContent=w.name; m.lastChild.textContent=`${n} thing${n===1?'':'s'}`+(w.tags.length?' · #'+w.tags.join(' #'):''); c.appendChild(m);
+    const st=document.createElement('button'); st.type='button'; st.className='wd-star'+(w.fav?' on':''); st.textContent=w.fav?'★':'☆'; st.setAttribute('aria-label',w.fav?'Unfavourite':'Favourite'); st.addEventListener('click',e=>{ e.stopPropagation(); w.fav=!w.fav; autosave(); renderWorlds(); }); c.appendChild(st);
+    c.addEventListener('click',()=>openWorlds(w.id)); c.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); openWorlds(w.id); } }); dropTarget(c,w.id); g.appendChild(c); }
+  const recent=LIB.assets.slice().sort((a,b)=>b.updated-a.updated).slice(0,12);
+  if(recent.length){ section(body,'Recent'); const r=document.createElement('div'); r.className='wd-row'; recent.forEach(a=>r.appendChild(itemEl(a,{sub:(worldById(a.world)||{}).name||typeLabel(a)}))); body.appendChild(r); }
+  const favs=LIB.assets.filter(a=>a.fav); if(favs.length){ section(body,'Favourites'); const r=document.createElement('div'); r.className='wd-row'; favs.slice(0,30).forEach(a=>r.appendChild(itemEl(a,{sub:(worldById(a.world)||{}).name||typeLabel(a)}))); body.appendChild(r); }
+  const tip=document.createElement('div'); tip.className='faint'; tip.textContent='Drag anything onto a world to move it there. Big worlds are kept in this browser’s on-device database; back a world up to a file to keep it safe.'; body.appendChild(tip);
+  if(h) h.title=''; }
+function renderSearch(body){ const res=searchAll(WD.q); section(body,`${res.length} result${res.length===1?'':'s'} for “${WD.q}”`);
+  const box=document.createElement('div'); box.className='wd-res'; body.appendChild(box);
+  if(!res.length){ box.innerHTML='<div class="faint">Nothing found. Search looks at names, tags, folders, lore text, stories, character sheets and map objects.</div>'; return; }
+  for(const r of res){ const b=document.createElement('button'); b.type='button'; b.innerHTML='<span class="lo-dot"></span><span><b></b><div class="wd-snip"></div></span><small></small>';
+    if(r.world){ b.querySelector('.lo-dot').style.background=r.world.color; b.querySelector('b').textContent=r.world.name; b.querySelector('small').textContent='World'; b.querySelector('.wd-snip').textContent=r.hit; b.addEventListener('click',()=>{ WD.q=''; $('#wdSearch').value=''; openWorlds(r.world.id); }); }
+    else { const w=worldById(r.a.world); b.querySelector('.lo-dot').style.background=r.a.type==='lore'?loreKind(r.a.data.kind).color:(w?w.color:'#888'); b.querySelector('b').textContent=r.a.name; b.querySelector('small').textContent=typeLabel(r.a)+(w?' · '+w.name:''); b.querySelector('.wd-snip').textContent=r.hit; b.addEventListener('click',()=>openFromWorld(r.a)); }
+    box.appendChild(b); } }
+function renderOverview(body, w){ const own=worldAssets(w.id);
+  const head=document.createElement('div'); head.className='wd-head'; head.appendChild(coverEl(w,300));
+  const f=document.createElement('div'); f.style.cssText='display:flex;flex-direction:column;gap:8px;min-width:0';
+  f.innerHTML=`<input class="inp lo-name" id="wdName" aria-label="World name" maxlength="60"><textarea class="inp" id="wdDesc" rows="2" placeholder="What is this world about?" aria-label="Description" maxlength="2000"></textarea><input class="inp" id="wdTags" placeholder="Tags, like fantasy, game jam" aria-label="Tags">
+    <div class="wd-acts">${w.id===LIB.world?'<span class="lo-chip">This is your current world</span>':'<button class="tbtn sm primary" id="wdUse">Work in this world</button>'}<button class="tbtn sm" id="wdLib">Open its library</button><button class="tbtn sm" id="wdLore">Lore and stories</button><button class="tbtn sm" id="wdCover">Choose cover…</button><button class="tbtn sm" id="wdDup">Duplicate</button><button class="tbtn sm" id="wdBackup">Back up to a file</button><button class="tbtn sm" id="wdDel">Delete world</button></div>`;
+  head.appendChild(f); body.appendChild(head); $('#wdName').value=w.name; $('#wdDesc').value=w.desc; $('#wdTags').value=w.tags.join(', ');
+  $('#wdName').addEventListener('change',e=>{ w.name=e.target.value.trim().slice(0,60)||w.name; w.updated=Date.now(); autosave(); $('#wdTitle').textContent=w.name; if(libOpen) renderLib(); });
+  $('#wdDesc').addEventListener('change',e=>{ w.desc=e.target.value.slice(0,2000); w.updated=Date.now(); autosave(); });
+  $('#wdTags').addEventListener('change',e=>{ w.tags=[...new Set(e.target.value.split(',').map(t=>t.trim().replace(/^#/,'')).filter(Boolean).map(t=>t.slice(0,30)))].slice(0,20); autosave(); });
+  const use=$('#wdUse'); if(use) use.addEventListener('click',()=>{ setWorld(w.id); renderWorlds(); toast(`Now working in ${w.name}`); });
+  $('#wdLib').addEventListener('click',()=>{ setWorld(w.id); $('#worldStudio').classList.remove('show'); openLibrary(true); });
+  $('#wdLore').addEventListener('click',()=>{ setWorld(w.id); openLoreStudio('entry'); });
+  $('#wdCover').addEventListener('click',async()=>{ const id=await pickAsset('Cover for '+w.name, a=>a.world===w.id&&['sprite','map','character','building','voxel'].includes(a.type)); if(id){ w.cover=id; autosave(); renderWorlds(); } });
+  $('#wdDup').addEventListener('click',()=>{ const c=duplicateWorld(w.id); openWorlds(c.id); });
+  $('#wdBackup').addEventListener('click',()=>backupWorld(w.id));
+  $('#wdDel').addEventListener('click',async()=>{ const v=await askText('Delete this world?',w.name,`Its ${own.length} things go away for good. Back it up first if you might want it. Press OK to delete.`); if(v==null) return; deleteWorld(w.id); openWorlds(null); toast('World deleted'); });
+  // at a glance
+  const ov=document.createElement('div'); ov.className='wd-ov'; body.appendChild(ov); const L=document.createElement('div'), R=document.createElement('div'); [L,R].forEach(x=>{ x.style.cssText='display:flex;flex-direction:column;gap:18px;min-width:0'; ov.appendChild(x); });
+  const box=(parent,title)=>{ const b=document.createElement('div'); b.className='wd-box'; const h=document.createElement('h3'); h.className='wd-h'; h.textContent=title; b.appendChild(h); parent.appendChild(b); return b; };
+  const maps=own.filter(a=>a.type==='map').sort((a,b)=>(b.fav-a.fav)||(a.created-b.created)); const mb=box(L,maps.length>1?`Map · ${maps.length} maps`:'Map');
+  if(maps.length){ const mp=maps.find(a=>a.id===w.cover)||maps[0], cv=mapAssetImage(mp,2); const d=document.createElement('button'); d.type='button'; d.className='wd-map'; d.style.cssText='padding:0;background:none;text-align:left;color:var(--text)';
+    if(cv){ const im=document.createElement('img'); try{ im.src=cv.toDataURL('image/png'); }catch(e){} im.alt=mp.name; d.appendChild(im); } const cap=document.createElement('div'); cap.className='faint'; cap.textContent=mp.name+' · open in the Map Studio'; d.appendChild(cap); d.addEventListener('click',()=>openFromWorld(mp)); mb.appendChild(d); }
+  else mb.insertAdjacentHTML('beforeend','<div class="faint">No map yet. Make one from the library.</div>');
+  const stories=own.filter(a=>a.type==='story'); const sb=box(L,'Stories');
+  if(stories.length) for(const s of stories){ const d=fixStory(s.data), words=d.chapters.reduce((n,c)=>n+((richText(c.html).match(/\S+/g)||[]).length),0); const b=document.createElement('button'); b.type='button'; b.className='lo-item'; b.innerHTML='<span>📖</span><b class="lo-n"></b><span class="lo-k"></span>'; b.querySelector('.lo-n').textContent=s.name; b.querySelector('.lo-k').textContent=`${d.chapters.length} ch · ${words} words`; b.addEventListener('click',()=>openFromWorld(s)); sb.appendChild(b); }
+  else sb.insertAdjacentHTML('beforeend','<div class="faint">No stories yet.</div>');
+  const people=own.filter(a=>a.type==='lore'&&a.data&&a.data.kind==='character').sort((a,b)=>(b.fav-a.fav)||(b.data.links.length-a.data.links.length)); const cb=box(R,'Main characters'); const row=document.createElement('div'); row.className='wd-row'; cb.appendChild(row);
+  const shown=people.length?people:own.filter(a=>a.type==='character'); shown.slice(0,8).forEach(a=>row.appendChild(itemEl(a,{sub:a.type==='lore'?(a.data.summary||'Character').slice(0,30):'Character'}))); if(!shown.length) row.outerHTML='<div class="faint">No characters yet.</div>';
+  const tb=box(R,'Timeline'); const ev=own.filter(a=>a.type==='lore'&&a.data&&a.data.date&&Number.isFinite(a.data.date.year)).sort((a,b)=>a.data.date.year-b.data.date.year);
+  if(ev.length){ for(const a of ev.slice(0,8)){ const b=document.createElement('button'); b.type='button'; b.className='lo-item'; b.innerHTML=`<span class="faint" style="font:700 11px var(--mono);min-width:56px"></span><span class="lo-dot" style="background:${loreKind(a.data.kind).color}"></span><span class="lo-n"></span>`; b.firstChild.textContent=a.data.date.label||a.data.date.year; b.querySelector('.lo-n').textContent=a.name; b.addEventListener('click',()=>openFromWorld(a)); tb.appendChild(b); }
+    if(ev.length>8){ const m=document.createElement('button'); m.type='button'; m.className='tbtn sm'; m.textContent=`See all ${ev.length}`; m.addEventListener('click',()=>{ setWorld(w.id); openLoreStudio('time'); }); tb.appendChild(m); } }
+  else tb.insertAdjacentHTML('beforeend','<div class="faint">Give lore entries a year and they line up here.</div>');
+  // everything, grouped by kind, with selection and drag to other worlds
+  section(body,`Everything in ${w.name} (${own.length})`);
+  const others=LIB.worlds.filter(x=>x.id!==w.id); if(others.length){ const strip=document.createElement('div'); strip.className='wd-tags'; strip.insertAdjacentHTML('beforeend','<span class="faint">Drag onto a world to move:</span>');
+    for(const o of others){ const c=document.createElement('button'); c.type='button'; c.className='lo-chip wd-card'; c.style.cssText='display:inline-flex;flex-direction:row;border-radius:999px'; c.innerHTML=`<span class="lo-dot" style="background:${o.color}"></span><span></span>`; c.lastChild.textContent=o.name; c.addEventListener('click',()=>openWorlds(o.id)); dropTarget(c,o.id); strip.appendChild(c); } body.appendChild(strip); }
+  const groups=new Map(); for(const a of own){ const k=typeLabel(a); if(!groups.has(k)) groups.set(k,[]); groups.get(k).push(a); }
+  for(const [k,items] of [...groups].sort((x,y)=>x[0].localeCompare(y[0]))){ const h=document.createElement('div'); h.className='lo-grp'; h.textContent=`${k} (${items.length})`; body.appendChild(h);
+    const g=document.createElement('div'); g.className='wd-row'; g.style.flexWrap='wrap'; items.sort((a,b)=>a.name.localeCompare(b.name)).forEach(a=>g.appendChild(itemEl(a,{check:true, sub:a.folder||typeLabel(a)}))); body.appendChild(g); }
+  if(!own.length) body.insertAdjacentHTML('beforeend','<div class="faint">Empty. Work in this world and make something, or move things here from another world.</div>');
+  const bar=document.createElement('div'); bar.className='wd-move'; bar.id='wdMove'; bar.hidden=true; body.appendChild(bar); renderMoveBar(); }
+function renderMoveBar(){ const bar=$('#wdMove'); if(!bar) return; const others=LIB.worlds.filter(x=>x.id!==WD.cur); bar.hidden=!WD.sel.size;
+  bar.innerHTML=`<b>${WD.sel.size} selected</b><span>Move to</span><select class="sel" id="wdMoveTo" aria-label="Move to world" style="flex:0 1 200px">${others.map(o=>`<option value="${o.id}">${escH(o.name)}</option>`).join('')}<option value="__new">A new world…</option></select><button class="tbtn sm primary" id="wdMoveGo">Move</button><button class="tbtn sm" id="wdMoveClr">Clear</button>`;
+  $('#wdMoveGo').addEventListener('click',async()=>{ let to=$('#wdMoveTo').value; if(to==='__new'){ const v=await askText('New world','World '+(LIB.worlds.length+1),'The selected things move into it.'); if(!v) return; const nw=newWorldRec(v); LIB.worlds.push(nw); to=nw.id; }
+    const n=moveToWorld([...WD.sel],to); WD.sel.clear(); toast(`Moved ${n} to ${worldById(to).name}`); renderWorlds(); });
+  $('#wdMoveClr').addEventListener('click',()=>{ WD.sel.clear(); renderWorlds(); }); }
+function newWorldDialog(){ return new Promise(res=>{ let pick='fantasy'; $('#wdTplName').value='World '+(LIB.worlds.length+1);
+    const draw=()=>{ $('#wdTpls').innerHTML=WORLD_TEMPLATES.map(t=>`<button type="button" class="wd-tpl${t.id===pick?' on':''}" role="radio" aria-checked="${t.id===pick}" data-wtpl="${t.id}"><b>${escH(t.name)}</b><small>${escH(t.desc)}</small></button>`).join('');
+      $('#wdTpls').querySelectorAll('[data-wtpl]').forEach(b=>b.addEventListener('click',()=>{ pick=b.dataset.wtpl; const nm=$('#wdTplName'); if(/^World \d+$/.test(nm.value)||WORLD_TEMPLATES.some(t=>t.name===nm.value)) nm.value=pick==='empty'?'World '+(LIB.worlds.length+1):WORLD_TEMPLATES.find(t=>t.id===pick).name; draw(); })); };
+    const done=v=>{ $('#wdTplOk').onclick=$('#wdTplCancel').onclick=null; closeModals(); res(v); };
+    $('#wdTplOk').onclick=()=>done({name:$('#wdTplName').value.trim()||'New world', tpl:pick}); $('#wdTplCancel').onclick=()=>done(null);
+    $('#wdTplName').onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); $('#wdTplOk').click(); } };
+    draw(); openModal('#wdTplModal'); setTimeout(()=>$('#wdTplName').select(),40); }); }
+
+INIT_HOOKS.push(()=>{
+  ensureWorlds();
+  // header button and start-screen button
+  const lb=$('#libBtn'); if(lb){ const b=document.createElement('button'); b.className='tbtn ghost icon tip-down'; b.id='worldsBtn'; b.dataset.tipname='Worlds'; b.setAttribute('aria-label','Worlds'); b.innerHTML='<svg><use href="#i-globe"/></svg>'; lb.parentNode.insertBefore(b,lb); b.addEventListener('click',()=>openWorlds(null)); }
+  const so=$('#startOpen'); if(so){ const b=document.createElement('button'); b.className='tbtn'; b.id='startWorlds'; b.innerHTML='<svg><use href="#i-globe"/></svg>Your worlds'; so.parentNode.insertBefore(b,so.nextSibling); b.addEventListener('click',()=>{ dismissStart(); openWorlds(null); }); }
+  // library: pick the world it shows
+  const tools=$('#libPanel .lib-tools'); if(tools){ const d=document.createElement('div'); d.className='lib-world'; d.innerHTML='<select class="sel" id="libWorld" aria-label="World"></select><button class="tbtn sm" id="libWorldsBtn">Worlds…</button>'; tools.parentNode.insertBefore(d,tools);
+    $('#libWorld').addEventListener('change',e=>{ const v=e.target.value; if(v==='*'){ libAllWorlds=true; renderLib(); return; } libAllWorlds=false; setWorld(v); renderLib(); });
+    $('#libWorldsBtn').addEventListener('click',()=>openWorlds(LIB.world)); }
+  $('#wdBack').addEventListener('click',()=>{ $('#worldStudio').classList.remove('show'); });
+  $('#wdHome').addEventListener('click',()=>{ WD.q=''; $('#wdSearch').value=''; openWorlds(null); });
+  $('#wdSearch').addEventListener('input',e=>{ WD.q=e.target.value.trim(); clearTimeout(WD.t); WD.t=setTimeout(renderWorlds,150); });
+  $('#wdNew').addEventListener('click',async()=>{ const r=await newWorldDialog(); if(!r) return; const w=makeWorld(r.name,r.tpl); WD.q=''; $('#wdSearch').value=''; openWorlds(w.id); toast(`Made ${w.name}`); });
+  $('#wdRestore').addEventListener('click',()=>$('#wdFile').click());
+  $('#wdFile').addEventListener('change',async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return; try{ const w=restoreWorld(JSON.parse(await f.text())); openWorlds(w.id); }catch(err){ toast(err.message||'That file could not be read',true,5000); } });
+});
+let libAllWorlds=false;
+LIB_LISTENERS.push(()=>{ if(worldsShown()){ clearTimeout(WD.rt); WD.rt=setTimeout(()=>{ if(worldsShown() && !document.activeElement.closest('#wdBody .wd-head')) renderWorlds(); },300); } });
+KEY_HOOKS.unshift((e,mod,typing)=>{ if(!worldsShown()) return false; if(e.code==='Escape'&&!document.querySelector('.scrim.show')){ if(WD.q){ WD.q=''; $('#wdSearch').value=''; renderWorlds(); } else if(WD.cur&&!typing) openWorlds(null); else if(!typing) $('#wdBack').click(); return true; } return !mod; });
+Object.assign(TEST_HOOK,{ worlds:()=>LIB.worlds.map(w=>({id:w.id, name:w.name, count:worldAssets(w.id).length, current:w.id===LIB.world, cover:w.cover, tags:w.tags.slice()})), world:()=>LIB.world,
+  newWorld:(name,tpl)=>makeWorld(name,tpl||'empty').id, setWorld:id=>setWorld(id), moveToWorld:(ids,wid)=>moveToWorld(ids,wid), worldBackup:id=>worldBackup(id), restoreWorld:o=>restoreWorld(o).id,
+  duplicateWorld:id=>duplicateWorld(id).id, deleteWorld:id=>deleteWorld(id), searchAll:q=>searchAll(q).map(r=>r.a?r.a.name:'world:'+r.world.name), openWorlds:id=>openWorlds(id), assetWorld:id=>(assetById(id)||{}).world });
 
 /* presets in new modal */
 function buildPresets(){

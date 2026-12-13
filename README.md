@@ -120,6 +120,17 @@ PixelForge is one self-contained `index.html`. Download it, double-click it, and
 - **Stories** are written in chapters, with @mentions, art from the library and **map snapshots** dropped right into the text. **Storyboard pages** lay out comic panels from your art with speech bubbles and captions, and save as a PNG.
 - Lore and stories are library assets, so they go in folders, packs and project files like everything else. Text is stored as plain, cleaned HTML; anything pasted comes in as plain text.
 
+### Worlds
+- The **globe** button (and **Your worlds** on the start screen) opens the worlds dashboard. A project holds as many worlds as you like; everything you make belongs to one, and folders work inside it.
+- **World cards** with a cover (a map, character or sprite you choose), favourites, tags, and a count of what's inside. **Recent** and **Favourites** rows show what you touched last across all worlds.
+- **Search everything**: names, tags, folders, lore text, stories, character sheets and map objects in every world. Opening a result switches to its world.
+- **World overview**: its map, main characters, timeline and stories at a glance, then everything in it grouped by kind. Rename it, describe it, choose a cover, open its library or its lore.
+- **Move** things between worlds by dragging them onto another world, or tick them and use **Move to** (works with touch too).
+- **New world** starts empty or from a template: **Fantasy kingdom**, **Sci-fi station** or **Platformer game**, each made of normal maps, characters, lore and stories you can change.
+- **Duplicate** a world, **Back up to a file** (`.pfworld.json`, one file with everything in it), and **Restore a backup** (also from the library's **Add files** or the Open button).
+- The library and the lore studio show the current world; the library's world menu can show all worlds.
+- Storage: autosave keeps small projects in the browser's quick storage and moves big ones to its on-device database (IndexedDB) automatically. Backing worlds up to files is still the safest way to keep them.
+
 ### Touch and pen
 | Gesture | Does |
 |---|---|
