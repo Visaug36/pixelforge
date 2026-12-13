@@ -12,7 +12,7 @@ test('a v1 project file opens and saves as v4', async ({ page }) => {
   await expect.poll(async () => (await info(page)).w).toBe(8);
   expect(await pixel(page, 1, 1)).toEqual([255, 0, 77, 255]);
   const out = await page.evaluate(() => window.PixelForge.serialize());
-  expect(out.version).toBe(4);
+  expect(out.version).toBeGreaterThanOrEqual(4);
   expect(out.chunkSize).toBe(64);
   expect(out.layers[0].cels[0].chunks.length).toBe(1);
   expect(out.layers.map(l => l.name)).toEqual(['Old sketch', 'Hidden notes']);

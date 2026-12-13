@@ -65,6 +65,14 @@ PixelForge is one self-contained `index.html`. Download it, double-click it, and
 - **Take the palette from your art** (up to the number of colours you choose, using median cut) or **put your art on the palette**, with optional ordered dithering, as one undo step.
 - **Paint only with palette colours** (indexed mode): every stroke snaps to the nearest palette colour. Double-click a swatch to change it; in this mode the art that uses it changes too.
 
+### Library
+- One project holds many assets. The **Library** button (left of the size chip, or `Ctrl+Shift+L` / `⌘⇧L`) opens a panel with folders (folders inside folders too), favourites, tags, a search box, a filter by kind, and thumbnails.
+- Click an asset to edit it. **New canvas** adds a new sprite to the library instead of replacing your drawing, unless the current one is still blank.
+- Each asset's **⋯** menu: open, rename, duplicate, move to a folder, tags, favourite, use a sprite as a **tileset** (with its tile size), save it as a file, or delete it (it tells you if something else uses it).
+- **Add files** brings in PixelForge projects, asset packs, pictures, GIFs and Aseprite files as new assets, without leaving what you're drawing. Dropping files on the panel works too. **Save these as a pack** writes the assets you're looking at to one `.pfpack.json` file.
+- The studios in later stages (maps, characters, buildings, voxels, lore) all read from this library, so changing a sprite updates everything that uses it.
+- Projects are saved in format 5. Older projects open as one sprite in a new library.
+
 ### Touch and pen
 | Gesture | Does |
 |---|---|
@@ -122,6 +130,7 @@ PixelForge shows the right labels for your computer (you can override this in Se
 | Eyedropper (hold) | `Alt` | `⌥` |
 | Constrain shape / straight line | `Shift` / `Shift`+click | `⇧` / `⇧`+click |
 | Rulers on / off | `Shift+R` | `⇧R` |
+| Asset library | `Ctrl+Shift+L` | `⌘⇧L` |
 | Previous / next frame | `,` / `.` | `,` / `.` |
 | Play / pause animation | `Shift+Enter` | `⇧↩` |
 | New frame / onion skin | `Shift+N` / `J` | `⇧N` / `J` |

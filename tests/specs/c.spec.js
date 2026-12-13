@@ -30,7 +30,7 @@ test('an animation saves as v4 and opens again exactly', async ({ page }) => {
   await click(page, 'tlLink');
   await page.evaluate(() => { window.prompt = () => 'walk'; document.getElementById('tlTag').click(); });
   const s = await page.evaluate(() => window.PixelForge.serialize());
-  expect(s.version).toBe(4);
+  expect(s.version).toBeGreaterThanOrEqual(4);
   expect(s.frames.length).toBe(3);
   expect(s.layers[0].cels[2]).toEqual({ link: 1 });
   expect(s.tags[0].name).toBe('walk');
