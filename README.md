@@ -131,6 +131,15 @@ PixelForge is one self-contained `index.html`. Download it, double-click it, and
 - The library and the lore studio show the current world; the library's world menu can show all worlds.
 - Storage: autosave keeps small projects in the browser's quick storage and moves big ones to its on-device database (IndexedDB) automatically. Backing worlds up to files is still the safest way to keep them.
 
+### Export everything
+- **Any lore entry or story** exports from its side panel as **PDF**, **Markdown**, **HTML** or **JSON**. Character entries also print as a **card**.
+- **Character cards**: printable PDF cards, four to an A4 page, with the portrait, summary and sheet. From a character (Character Studio, Sheet tab) or for a whole world.
+- **A whole world** exports from its overview as:
+  - a **ZIP** with folders: `maps/` (PNG and JSON), `sprites/` (PNG, and GIF for animations), `characters/`, `buildings/`, `props/`, `voxels/` (`.vox` and PNG), `lore/<kind>/` and `stories/` as Markdown with their pictures in `images/`, plus a README, the offline wiki and a world backup;
+  - a **world book** PDF: cover, contents, every map, character cards, all lore by kind, the timeline and every story with its storyboards;
+  - an **offline wiki**: one HTML file with a sidebar, search, clickable @mentions, map pins and a timeline. It needs no internet and no other files.
+- **Everything comes back in**: every PDF, Markdown, HTML and ZIP that PixelForge writes carries its data inside, so adding it from the library's **Add files** (or **Open**) brings back the entry, story or whole world. The PDF writer is PixelForge's own (Helvetica text and lossless pixel-art pictures).
+
 ### Touch and pen
 | Gesture | Does |
 |---|---|
