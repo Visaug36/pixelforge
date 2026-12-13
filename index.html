@@ -4718,6 +4718,7 @@ async function importSheetFile(file, fw, fh, pad, dur){
 async function openAnyFile(file){
   const name=(file.name||'').toLowerCase(), ext=name.split('.').pop();
   try{
+    if(['zip','html','htm','md','markdown','pdf'].includes(ext)){ const r=await importExportedFile(name,new Uint8Array(await file.arrayBuffer())); if(r){ if(r.world) openWorlds(r.world.id); return; } }
     if(ext==='json' || file.type==='application/json'){ openProjectFile(file); return; }
     const bytes=new Uint8Array(await file.arrayBuffer());
     const magic16=bytes.length>6 ? (bytes[4]|(bytes[5]<<8)) : 0;
@@ -4934,6 +4935,7 @@ async function exportPack(ids, name){
 }
 async function importIntoLibrary(file){
   const name=file.name||''; const bytes=new Uint8Array(await file.arrayBuffer());
+  { const r=await importExportedFile(name,bytes); if(r) return; }
   if(/\.vox$/i.test(name) || String.fromCharCode(bytes[0],bytes[1],bytes[2],bytes[3])==='VOX '){ addAsset({type:'voxel', name:name.replace(/\.vox$/i,'').slice(0,80)||'Voxel model', folder:'Voxels', data:parseVox(bytes)}); toast('Added the voxel model'); return; }
   if(/\.json$/i.test(name) || bytes[0]===0x7B){ const o=JSON.parse(new TextDecoder().decode(bytes));
     if(o.format==='pixelforge-world'){ restoreWorld(o); return; }
@@ -6495,8 +6497,9 @@ function renderLoreSide(){ const side=$('#loreSide'); side.innerHTML='';
   H.push(`<div class="row wrap" style="gap:4px"><select class="sel" id="loRel" aria-label="How they are linked" style="flex:1 1 110px">${LORE_RELS.map(r=>`<option>${r[0]}</option>`).join('')}</select><select class="sel" id="loTo" aria-label="Linked entry" style="flex:1 1 120px"><option value="">Choose…</option>${others.map(o=>`<option value="${o.id}">${escH(o.name)}</option>`).join('')}<option value="__new">New entry…</option></select><button class="tbtn sm" id="loAddLink">Link</button></div>`);
   H.push(`<div class="pm-lbl">Tags</div><input class="inp" id="loTags" placeholder="like north, royal, act 1" aria-label="Tags" value="${escH(a.tags.join(', '))}">`);
   const pins=pinsOf(a.id); H.push(`<div class="pm-lbl">On maps</div><div class="lo-back">${pins.length?pins.map(p=>`<button type="button" class="lo-chip" data-pinmap="${p.map.id}">📍 ${escH(p.map.name)}</button>`).join(''):'<span class="faint">Not on a map yet.</span>'}</div><button class="tbtn sm" id="loPinIt">Pin it on a map…</button>`);
+  H.push(exportRow('lore',a));
   H.push(`<button class="tbtn sm" id="loDel" style="margin-top:12px">Delete entry</button>`);
-  side.innerHTML=H.join('');
+  side.innerHTML=H.join(''); wireExportRow(side,'lore',a);
   side.querySelectorAll('[data-lgo]').forEach(b=>{ const t=assetById(b.dataset.lgo); b.textContent=t.name; b.addEventListener('click',()=>openLoreEntry(t.id)); });
   const pic=fitCanvas(artCanvas(assetById(d.image)),160); if(pic){ $('#loPic').innerHTML=''; $('#loPic').appendChild(pic); }
   $('#loKind').addEventListener('change',async e=>{ let k=e.target.value; if(k==='__new'){ const v=await askText('New kind of entry','','Like "Planet", "Spell", "Ship" or "Recipe". It appears in this list from now on.'); if(!v){ renderLoreSide(); return; } k=v.trim().toLowerCase().slice(0,30); }
@@ -6653,7 +6656,7 @@ function renderStorySide(side){ const s=curStory(); if(!s){ side.innerHTML=`<div
   for(const c of d.chapters) for(const id of mentionsIn(c.html)){ const a=assetById(id); if(a&&a.type==='lore') cast.set(id,a); }
   side.innerHTML=`<div class="pm-lbl">Story</div><input class="inp" id="stName" aria-label="Story name" value="${escH(s.name)}" maxlength="80"><div class="faint">${d.chapters.length} chapter${d.chapters.length===1?'':'s'} · ${words} words · ${d.boards.length} storyboard page${d.boards.length===1?'':'s'}</div>
     <div class="pm-lbl">Who and where</div><div class="lo-back" id="stCast">${cast.size?'':'<span class="faint">Type @ in a chapter to mention someone or somewhere.</span>'}</div>
-    <div class="pm-lbl">Tags</div><input class="inp" id="stTags" aria-label="Tags" value="${escH(s.tags.join(', '))}"><button class="tbtn sm" id="stDelete" style="margin-top:12px">Delete story</button>`;
+    <div class="pm-lbl">Tags</div><input class="inp" id="stTags" aria-label="Tags" value="${escH(s.tags.join(', '))}">${exportRow('story',s)}<button class="tbtn sm" id="stDelete" style="margin-top:12px">Delete story</button>`; wireExportRow(side,'story',s);
   for(const a of cast.values()){ const b=document.createElement('button'); b.type='button'; b.className='lo-chip'; b.innerHTML=`<span class="lo-dot" style="background:${loreKind(a.data.kind).color}"></span><span></span>`; b.lastChild.textContent=a.name; b.addEventListener('click',()=>openLoreEntry(a.id)); $('#stCast').appendChild(b); }
   $('#stName').addEventListener('change',e=>{ s.name=e.target.value.trim().slice(0,80)||s.name; touchAsset(s); autosave(); renderStoryNav(); });
   $('#stTags').addEventListener('change',e=>{ s.tags=[...new Set(e.target.value.split(',').map(t=>t.trim().replace(/^#/,'')).filter(Boolean))].slice(0,20); touchAsset(s); autosave(); });
@@ -6910,7 +6913,7 @@ function renderOverview(body, w){ const own=worldAssets(w.id);
   const head=document.createElement('div'); head.className='wd-head'; head.appendChild(coverEl(w,300));
   const f=document.createElement('div'); f.style.cssText='display:flex;flex-direction:column;gap:8px;min-width:0';
   f.innerHTML=`<input class="inp lo-name" id="wdName" aria-label="World name" maxlength="60"><textarea class="inp" id="wdDesc" rows="2" placeholder="What is this world about?" aria-label="Description" maxlength="2000"></textarea><input class="inp" id="wdTags" placeholder="Tags, like fantasy, game jam" aria-label="Tags">
-    <div class="wd-acts">${w.id===LIB.world?'<span class="lo-chip">This is your current world</span>':'<button class="tbtn sm primary" id="wdUse">Work in this world</button>'}<button class="tbtn sm" id="wdLib">Open its library</button><button class="tbtn sm" id="wdLore">Lore and stories</button><button class="tbtn sm" id="wdCover">Choose cover…</button><button class="tbtn sm" id="wdDup">Duplicate</button><button class="tbtn sm" id="wdBackup">Back up to a file</button><button class="tbtn sm" id="wdDel">Delete world</button></div>`;
+    <div class="wd-acts">${w.id===LIB.world?'<span class="lo-chip">This is your current world</span>':'<button class="tbtn sm primary" id="wdUse">Work in this world</button>'}<button class="tbtn sm" id="wdLib">Open its library</button><button class="tbtn sm" id="wdLore">Lore and stories</button><button class="tbtn sm" id="wdCover">Choose cover…</button><button class="tbtn sm" id="wdDup">Duplicate</button><button class="tbtn sm" id="wdBackup">Back up to a file</button>${WORLD_EXPORTS.map(([k,l])=>`<button class="tbtn sm" data-wx="${k}">${l}</button>`).join('')}<button class="tbtn sm" id="wdDel">Delete world</button></div>`;
   head.appendChild(f); body.appendChild(head); $('#wdName').value=w.name; $('#wdDesc').value=w.desc; $('#wdTags').value=w.tags.join(', ');
   $('#wdName').addEventListener('change',e=>{ w.name=e.target.value.trim().slice(0,60)||w.name; w.updated=Date.now(); autosave(); $('#wdTitle').textContent=w.name; if(libOpen) renderLib(); });
   $('#wdDesc').addEventListener('change',e=>{ w.desc=e.target.value.slice(0,2000); w.updated=Date.now(); autosave(); });
@@ -6921,6 +6924,7 @@ function renderOverview(body, w){ const own=worldAssets(w.id);
   $('#wdCover').addEventListener('click',async()=>{ const id=await pickAsset('Cover for '+w.name, a=>a.world===w.id&&['sprite','map','character','building','voxel'].includes(a.type)); if(id){ w.cover=id; autosave(); renderWorlds(); } });
   $('#wdDup').addEventListener('click',()=>{ const c=duplicateWorld(w.id); openWorlds(c.id); });
   $('#wdBackup').addEventListener('click',()=>backupWorld(w.id));
+  document.querySelectorAll('[data-wx]').forEach(b=>b.addEventListener('click',async()=>{ b.disabled=true; const t=b.textContent; b.textContent='Working…'; try{ loreFlush(); await exportWorld(w.id,b.dataset.wx); }catch(e){ console.error(e); toast(e.message||'That export did not work',true,5000); } finally{ b.disabled=false; b.textContent=t; } }));
   $('#wdDel').addEventListener('click',async()=>{ const v=await askText('Delete this world?',w.name,`Its ${own.length} things go away for good. Back it up first if you might want it. Press OK to delete.`); if(v==null) return; deleteWorld(w.id); openWorlds(null); toast('World deleted'); });
   // at a glance
   const ov=document.createElement('div'); ov.className='wd-ov'; body.appendChild(ov); const L=document.createElement('div'), R=document.createElement('div'); [L,R].forEach(x=>{ x.style.cssText='display:flex;flex-direction:column;gap:18px;min-width:0'; ov.appendChild(x); });
@@ -6982,6 +6986,281 @@ KEY_HOOKS.unshift((e,mod,typing)=>{ if(!worldsShown()) return false; if(e.code==
 Object.assign(TEST_HOOK,{ worlds:()=>LIB.worlds.map(w=>({id:w.id, name:w.name, count:worldAssets(w.id).length, current:w.id===LIB.world, cover:w.cover, tags:w.tags.slice()})), world:()=>LIB.world,
   newWorld:(name,tpl)=>makeWorld(name,tpl||'empty').id, setWorld:id=>setWorld(id), moveToWorld:(ids,wid)=>moveToWorld(ids,wid), worldBackup:id=>worldBackup(id), restoreWorld:o=>restoreWorld(o).id,
   duplicateWorld:id=>duplicateWorld(id).id, deleteWorld:id=>deleteWorld(id), searchAll:q=>searchAll(q).map(r=>r.a?r.a.name:'world:'+r.world.name), openWorlds:id=>openWorlds(id), assetWorld:id=>(assetById(id)||{}).world });
+
+/* ============================ STAGE N: EXPORT EVERYTHING ============================ */
+/* Lore entries and stories go out as PDF, Markdown, HTML and JSON; characters as printable PDF cards; a whole
+   world as a ZIP of folders, a "world book" PDF and a one-file offline HTML wiki. Every file PixelForge writes
+   carries its own data (a world backup or an asset pack), so any of them can be added back. The PDF writer,
+   Markdown and HTML writers are written here from the public formats; no libraries. */
+const EMBED_A='PIXELFORGE-DATA:', EMBED_B=':END-PIXELFORGE-DATA';
+function b64(bytes){ let s=''; for(let i=0;i<bytes.length;i+=0x8000) s+=String.fromCharCode.apply(null, bytes.subarray(i,i+0x8000)); return btoa(s); }
+function unb64(str){ const s=atob(str), b=new Uint8Array(s.length); for(let i=0;i<s.length;i++) b[i]=s.charCodeAt(i); return b; }
+function embedText(obj){ return EMBED_A+b64(utf8(JSON.stringify(obj))).replace(/(.{76})/g,'$1\n')+EMBED_B; }
+function bytesIndex(b, pat, from){ const f=pat[0]; for(let i=from|0, n=b.length-pat.length; i<=n; i++){ if(b[i]!==f) continue; let k=1; while(k<pat.length && b[i+k]===pat[k]) k++; if(k===pat.length) return i; } return -1; }
+function findEmbedded(bytes){ const b=u8(bytes), A=utf8(EMBED_A), B=utf8(EMBED_B); let i=-1, from=0;
+  // the last marker wins (a PDF's text could quote the marker in theory; the data block is written last)
+  for(;;){ const k=bytesIndex(b,A,from); if(k<0) break; i=k; from=k+1; } if(i<0) return null; const j=bytesIndex(b,B,i+A.length); if(j<0) return null;
+  try{ return JSON.parse(new TextDecoder().decode(unb64(new TextDecoder().decode(b.subarray(i+A.length,j)).replace(/[^A-Za-z0-9+/=]/g,'')))); }catch(e){ return null; } }
+function importEmbedded(o){ if(!o) throw new Error('That file has no PixelForge data in it.');
+  if(o.format==='pixelforge-world'){ const w=restoreWorld(o); return {world:w, n:worldAssets(w.id).length}; }
+  if(o.format==='pixelforge-pack'){ const n=importPack(o); toast(`Added ${n} thing${n===1?'':'s'}`); return {n}; }
+  throw new Error('That file has no PixelForge data in it.'); }
+async function importExportedFile(name, bytes){ // ZIP, HTML, Markdown or PDF written by PixelForge; returns null if it isn't one
+  const b=u8(bytes);
+  if(b[0]===0x50 && b[1]===0x4B){ let files; try{ files=await readZip(b); }catch(e){ return null; } const f=files.find(x=>/\.pfworld\.json$/i.test(x.name))||files.find(x=>/\.pfpack\.json$/i.test(x.name)); if(!f) return null; return importEmbedded(JSON.parse(new TextDecoder().decode(f.data))); }
+  if(/\.(html?|md|markdown|pdf)$/i.test(name) || (b[0]===0x25&&b[1]===0x50&&b[2]===0x44&&b[3]===0x46)){ const o=findEmbedded(b); if(!o) throw new Error('That file was not made by PixelForge, so there is nothing to add back.'); return importEmbedded(o); }
+  return null; }
+const safeName=s=>(String(s||'untitled').replace(/[\\/:*?"<>|#%{}^~[\]`]+/g,'').replace(/\s+/g,' ').trim()||'untitled').slice(0,60);
+function uniqueName(set, base, ext){ let n=base+ext, i=2; while(set.has(n.toLowerCase())) n=`${base} ${i++}${ext}`; set.add(n.toLowerCase()); return n; }
+async function canvasPNG(cv){ if(!cv) return null; const x=cv.getContext('2d'); let id=null; try{ id=x.getImageData(0,0,cv.width,cv.height); }catch(e){ id=null; }
+  if(id && id.data && id.data.length===cv.width*cv.height*4) return encodePNG(cv.width,cv.height,[new Uint32Array(id.data.buffer)],[100]);
+  const bl=await new Promise(r=>cv.toBlob(r,'image/png')); return bl?new Uint8Array(await bl.arrayBuffer()):null; }
+function dataURL(cv){ try{ return cv?cv.toDataURL('image/png'):''; }catch(e){ return ''; } }
+function voxBytesOf(a){ if(typeof VS==='undefined') return null; const keep=VS.m; try{ VS.m=voxOpen(a.data); return writeVox(); }catch(e){ return null; } finally{ VS.m=keep; } }
+
+/* --- rich text to blocks, Markdown and HTML --- */
+function richDom(html){ const t=document.createElement('template'); t.innerHTML=cleanRich(html); return t.content; }
+function mentionName(el){ const a=assetById(el.getAttribute('data-id')); return a?a.name:el.textContent.replace(/^@/,''); }
+function plainOf(n){ let s=''; for(const c of n.childNodes){ if(c.nodeType===3) s+=c.nodeValue; else if(c.nodeType===1){ if(c.classList.contains('mention')) s+=mentionName(c); else if(c.tagName==='BR') s+='\n'; else if(c.tagName!=='IMG') s+=plainOf(c); } } return s; }
+function richBlocks(html){ const out=[]; for(const n of richDom(html).childNodes){ if(n.nodeType===3){ if(n.nodeValue.trim()) out.push({t:'p', text:n.nodeValue.trim()}); continue; } if(n.nodeType!==1) continue; const tg=n.tagName;
+    if(/^H[2-4]$/.test(tg)) out.push({t:'h', text:plainOf(n).trim()}); else if(tg==='UL'||tg==='OL') [...n.children].forEach((li,i)=>out.push({t:'li', text:plainOf(li).trim(), n:tg==='OL'?i+1:0}));
+    else if(tg==='BLOCKQUOTE') out.push({t:'q', text:plainOf(n).trim()}); else if(tg==='IMG') out.push({t:'img', id:n.getAttribute('data-asset')||n.getAttribute('data-map')});
+    else { const imgs=[...n.querySelectorAll('img')]; const tx=plainOf(n).trim(); if(tx) out.push({t:'p', text:tx}); imgs.forEach(im=>out.push({t:'img', id:im.getAttribute('data-asset')||im.getAttribute('data-map')})); } }
+  return out.filter(b=>b.t==='img'?!!b.id:b.text); }
+function htmlToMd(html, opt){ opt=opt||{}; const esc=s=>s.replace(/([\\`*_[\]])/g,'\\$1');
+  const inl=n=>{ let s=''; for(const c of n.childNodes){ if(c.nodeType===3) s+=esc(c.nodeValue.replace(/ /g,' ')); else if(c.nodeType===1){ const tg=c.tagName;
+      if(c.classList.contains('mention')){ const a=assetById(c.getAttribute('data-id')); s+=opt.mention?opt.mention(a,mentionName(c)):'**@'+esc(mentionName(c))+'**'; }
+      else if(tg==='IMG') s+=opt.img?opt.img(c):''; else if(tg==='B'){ const t=inl(c); s+=t.trim()?'**'+t+'**':t; } else if(tg==='I'){ const t=inl(c); s+=t.trim()?'*'+t+'*':t; } else if(tg==='S') s+='~~'+inl(c)+'~~'; else if(tg==='BR') s+='  \n'; else s+=inl(c); } } return s; };
+  const out=[]; for(const n of richDom(html).childNodes){ if(n.nodeType===3){ if(n.nodeValue.trim()) out.push(esc(n.nodeValue.trim())); continue; } if(n.nodeType!==1) continue; const tg=n.tagName;
+    if(/^H[2-4]$/.test(tg)) out.push('#'.repeat(Math.min(6,+tg[1]+(opt.shift|0)))+' '+inl(n).trim()); else if(tg==='UL'||tg==='OL') out.push([...n.children].map((li,i)=>(tg==='OL'?(i+1)+'.':'-')+' '+inl(li).trim()).join('\n'));
+    else if(tg==='BLOCKQUOTE') out.push('> '+inl(n).trim()); else if(tg==='IMG') out.push(opt.img?opt.img(n):''); else out.push(inl(n).trim()); }
+  return out.filter(x=>x&&x.trim()).join('\n\n'); }
+function htmlForExport(html, opt){ opt=opt||{}; const frag=richDom(html);
+  frag.querySelectorAll('.mention').forEach(m=>{ const a=assetById(m.getAttribute('data-id')), nm=mentionName(m); const el=document.createElement(opt.href&&a&&opt.href(a)?'a':'span'); el.className='mention'; el.textContent=nm; if(el.tagName==='A') el.setAttribute('href',opt.href(a)); m.replaceWith(el); });
+  frag.querySelectorAll('img').forEach(im=>{ const a=assetById(im.getAttribute('data-asset')||im.getAttribute('data-map')), cv=a?artCanvas(a):null; if(!cv){ im.remove(); return; } const s=+im.getAttribute('data-scale')||2;
+    const n=document.createElement('img'); n.setAttribute('src',opt.src?opt.src(a,cv):dataURL(cv)); n.setAttribute('alt',a.name); n.setAttribute('width',String(Math.min(cv.width*s,1200))); n.setAttribute('class','px'); im.replaceWith(n); });
+  const d=document.createElement('div'); d.appendChild(frag); return d.innerHTML; }
+const EXPORT_CSS=`body{font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#231d2a;background:#faf7f2;margin:0}main{max-width:760px;margin:0 auto;padding:32px 20px 80px}
+h1{font-size:2em;margin:.2em 0}h2{margin-top:1.6em}h3{margin-top:1.3em}.k{display:inline-block;font:700 12px ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:#7a6e86}
+.sum{font-size:1.15em;color:#5a4f63;font-style:italic}img.px{image-rendering:pixelated;max-width:100%;height:auto;border-radius:6px}.pic{margin:12px 0}
+table.f{border-collapse:collapse;margin:12px 0}table.f td{padding:4px 12px 4px 0;vertical-align:top}table.f td:first-child{font-weight:700;color:#5a4f63}
+.mention{color:#8a3fb8;font-weight:600;text-decoration:none}.chips a,.chips span{display:inline-block;margin:2px 6px 2px 0;padding:2px 10px;border-radius:99px;background:#efe8f5;color:#4a3c58;text-decoration:none;font-size:.9em}
+blockquote{margin:.6em 0;padding-left:14px;border-left:3px solid #c9a0e8;color:#5a4f63}footer{margin-top:48px;color:#9a8fa5;font-size:.85em}`;
+function htmlPage(title, body, data){ return `<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escH(title)}</title><style>${EXPORT_CSS}</style></head>\n<body><main>${body}<footer>Made with PixelForge. This file has its PixelForge data inside; add it back from the library with Add files.</footer></main>\n<!-- ${embedText(data)} -->\n</body></html>\n`; }
+
+/* --- what a lore entry says, in order, for every format --- */
+function loreParts(a){ const d=fixLore(a.data), kind=loreKind(d.kind).label, links=(d.links||[]).map(l=>({rel:l.rel, a:assetById(l.to)})).filter(x=>x.a);
+  const when=d.date&&Number.isFinite(d.date.year)?(d.date.label||(d.date.year+(d.date.end!=null&&d.date.end!==d.date.year?'–'+d.date.end:''))):'';
+  const ch=assetById(d.char), sheet=ch&&ch.data&&ch.data.sheet?Object.entries(ch.data.sheet).filter(([k,v])=>v&&String(v).trim()&&k!=='name'):[];
+  const fields=d.fields.filter(f=>String(f[1]).trim()); return {d, kind, links, when, ch, sheet, fields, pic:artCanvas(a)}; }
+function packWithDeps(ids){ const seen=new Set(); const add=id=>{ const a=assetById(id); if(!a||seen.has(id)) return; seen.add(id);
+    const s=JSON.stringify(a.data||{}); (s.match(/"(a[0-9a-z]{8,20})"|data-(?:id|asset|map)=\\"(a[0-9a-z]{8,20})\\"/g)||[]).forEach(m=>{ const k=(m.match(/a[0-9a-z]{8,20}/)||[])[0]; const b=assetById(k); if(b && b.type!=='lore' && b.type!=='story') add(k); }); };
+  ids.forEach(add); return packOf([...seen]); }
+function loreMd(a, opt){ opt=opt||{}; const p=loreParts(a), L=[`# ${a.name}`, `_${p.kind}${p.when?' · '+p.when:''}${a.tags.length?' · #'+a.tags.join(' #'):''}_`];
+  if(opt.pic) L.push(opt.pic); if(p.d.summary) L.push('> '+p.d.summary);
+  if(p.fields.length) L.push(p.fields.map(f=>`- **${f[0]}:** ${f[1]}`).join('\n'));
+  if(p.sheet.length) L.push('## Character sheet\n\n'+p.sheet.map(([k,v])=>`- **${k.charAt(0).toUpperCase()+k.slice(1)}:** ${String(v).replace(/\n+/g,' ')}`).join('\n'));
+  if(p.links.length) L.push('## Links\n\n'+p.links.map(l=>`- ${l.rel} ${opt.mention?opt.mention(l.a,l.a.name):'**'+l.a.name+'**'}`).join('\n'));
+  const body=htmlToMd(p.d.html,opt); if(body) L.push(body); return L.join('\n\n')+'\n'; }
+function storyMd(s, opt){ opt=opt||{}; const d=fixStory(s.data), L=[`# ${s.name}`];
+  for(const c of d.chapters){ L.push(`## ${c.title||'Chapter'}`); const b=htmlToMd(c.html,Object.assign({shift:1},opt)); if(b) L.push(b); }
+  d.boards.forEach((b,i)=>{ L.push(`## Storyboard: ${b.title||'Page '+(i+1)}`); if(opt.board) L.push(opt.board(b,i)); b.panels.forEach((p,k)=>{ const t=[p.bubble?`“${p.bubble}”`:'', p.caption].filter(Boolean).join(' · '); if(t) L.push(`${k+1}. ${t}`); }); });
+  return L.join('\n\n')+'\n'; }
+function loreHtmlBody(a, opt){ opt=opt||{}; const p=loreParts(a); let h=`<span class="k">${escH(p.kind)}${p.when?' · '+escH(p.when):''}</span><h1>${escH(a.name)}</h1>`;
+  if(p.pic) h+=`<div class="pic"><img class="px" src="${opt.src?opt.src(a,p.pic):dataURL(p.pic)}" alt="${escH(a.name)}" width="${Math.min(p.pic.width*Math.max(1,Math.floor(192/Math.max(p.pic.width,p.pic.height))),480)}"></div>`;
+  if(p.d.summary) h+=`<p class="sum">${escH(p.d.summary)}</p>`; if(a.tags.length) h+=`<div class="chips">${a.tags.map(t=>`<span>#${escH(t)}</span>`).join('')}</div>`;
+  const rows=[...p.fields, ...p.sheet.map(([k,v])=>[k.charAt(0).toUpperCase()+k.slice(1),v])]; if(rows.length) h+=`<table class="f">${rows.map(f=>`<tr><td>${escH(f[0])}</td><td>${escH(f[1])}</td></tr>`).join('')}</table>`;
+  if(p.links.length) h+=`<div class="chips">${p.links.map(l=>{ const href=opt.href&&opt.href(l.a); return href?`<a href="${href}">${escH(l.rel)} ${escH(l.a.name)}</a>`:`<span>${escH(l.rel)} ${escH(l.a.name)}</span>`; }).join('')}</div>`;
+  return h+htmlForExport(p.d.html,opt); }
+function storyHtmlBody(s, opt){ opt=opt||{}; const d=fixStory(s.data); let h=`<span class="k">Story</span><h1>${escH(s.name)}</h1>`;
+  for(const c of d.chapters) h+=`<h2>${escH(c.title||'Chapter')}</h2>`+htmlForExport(c.html,opt);
+  d.boards.forEach((b,i)=>{ const cv=renderBoardImage(b); h+=`<h2>Storyboard: ${escH(b.title||'Page '+(i+1))}</h2><img class="px" style="image-rendering:auto" src="${opt.boardSrc?opt.boardSrc(b,i,cv):dataURL(cv)}" alt="Storyboard page ${i+1}" width="${cv.width}">`; });
+  return h; }
+
+/* --- a small PDF writer: A4 pages, Helvetica text (WinAnsi), lines, boxes and pixel-art images --- */
+const CP1252={0x20ac:0x80,0x201a:0x82,0x192:0x83,0x201e:0x84,0x2026:0x85,0x2020:0x86,0x2021:0x87,0x2c6:0x88,0x2030:0x89,0x160:0x8a,0x2039:0x8b,0x152:0x8c,0x17d:0x8e,0x2018:0x91,0x2019:0x92,0x201c:0x93,0x201d:0x94,0x2022:0x95,0x2013:0x96,0x2014:0x97,0x2dc:0x98,0x2122:0x99,0x161:0x9a,0x203a:0x9b,0x153:0x9c,0x17e:0x9e,0x178:0x9f};
+function pdfStr(s){ let o=''; for(const ch of String(s)){ let c=ch.codePointAt(0); if(c===0xa0) c=32; if(c>255) c=CP1252[c]||63; else if(c>=0x80&&c<0xa0) c=63; if(c===40||c===41||c===92) o+='\\'+String.fromCharCode(c); else if(c<32) o+=' '; else o+=String.fromCharCode(c); } return '('+o+')'; }
+const latin1=s=>{ const b=new Uint8Array(s.length); for(let i=0;i<s.length;i++) b[i]=s.charCodeAt(i)&255; return b; };
+let pdfMeasureCx=null;
+function pdfWidth(s, size, font){ if(!pdfMeasureCx){ try{ pdfMeasureCx=document.createElement('canvas').getContext('2d'); }catch(e){ pdfMeasureCx=null; } }
+  let w=0; if(pdfMeasureCx){ pdfMeasureCx.font=`${font==='F2'?'bold ':font==='F3'?'italic ':''}100px Helvetica, Arial, sans-serif`; const m=pdfMeasureCx.measureText(String(s)); w=m&&m.width?m.width/100*size:0; }
+  return w||String(s).length*size*(font==='F2'?.58:.52); }
+const pdfRGB=h=>{ const c=hex2rgb(h||'#000000')||{r:0,g:0,b:0}; return `${(c.r/255).toFixed(3)} ${(c.g/255).toFixed(3)} ${(c.b/255).toFixed(3)}`; };
+class PdfDoc{
+  constructor(title){ this.W=595.28; this.H=841.89; this.pages=[]; this.imgs=[]; this.imgIdx=new Map(); this.title=title||'PixelForge'; this.page(); }
+  page(){ this.p={ops:[]}; this.pages.push(this.p); return this.p; }
+  text(x,y,s,size,font,color){ this.p.ops.push(`BT /${font||'F1'} ${size} Tf ${pdfRGB(color||'#231d2a')} rg ${x.toFixed(2)} ${(this.H-y).toFixed(2)} Td ${pdfStr(s)} Tj ET`); }
+  rect(x,y,w,h,fill,stroke,lw){ const o=[]; if(fill) o.push(`${pdfRGB(fill)} rg`); if(stroke) o.push(`${pdfRGB(stroke)} RG ${lw||1} w`); o.push(`${x.toFixed(2)} ${(this.H-y-h).toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re ${fill&&stroke?'B':fill?'f':'S'}`); this.p.ops.push(o.join(' ')); }
+  line(x1,y1,x2,y2,color,lw){ this.p.ops.push(`${pdfRGB(color)} RG ${lw||1} w ${x1.toFixed(2)} ${(this.H-y1).toFixed(2)} m ${x2.toFixed(2)} ${(this.H-y2).toFixed(2)} l S`); }
+  image(cv,x,y,w,h){ if(!cv||!cv.width||!cv.height) return; if(cv.width*cv.height>4194304) cv=fitCanvas(cv,2048); let i=this.imgIdx.get(cv); if(i==null){ i=this.imgs.length; this.imgs.push(cv); this.imgIdx.set(cv,i); }
+    this.p.ops.push(`q ${w.toFixed(2)} 0 0 ${h.toFixed(2)} ${x.toFixed(2)} ${(this.H-y-h).toFixed(2)} cm /Im${i} Do Q`); }
+  async build(embed){ const parts=[], offs=[]; let len=0; const push=x=>{ const b=typeof x==='string'?latin1(x):x; parts.push(b); len+=b.length; };
+    const obj=(n,body)=>{ offs[n]=len; push(`${n} 0 obj\n`); for(const p of [].concat(body)) push(p); push('\nendobj\n'); };
+    const stream=(n,dict,data)=>obj(n,[`<< ${dict} /Length ${data.length} >>\nstream\n`, data, '\nendstream']);
+    push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+    let n=6; const imgObj=[]; for(const cv of this.imgs){ const W=cv.width, H=cv.height; let px=null; try{ px=cv.getContext('2d').getImageData(0,0,W,H).data; }catch(e){ px=null; }
+      if(!px || px.length!==W*H*4) px=new Uint8ClampedArray(W*H*4).fill(255);
+      const rgb=new Uint8Array(W*H*3), al=new Uint8Array(W*H); let opaque=true; for(let i=0,j=0;i<W*H;i++,j+=4){ rgb[i*3]=px[j]; rgb[i*3+1]=px[j+1]; rgb[i*3+2]=px[j+2]; al[i]=px[j+3]; if(px[j+3]!==255) opaque=false; }
+      const io=n++, so=opaque?0:n++; imgObj.push(io);
+      stream(io,`/Type /XObject /Subtype /Image /Width ${W} /Height ${H} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Interpolate false /Filter /FlateDecode${so?` /SMask ${so} 0 R`:''}`, await zlibCompress(rgb));
+      if(so) stream(so,`/Type /XObject /Subtype /Image /Width ${W} /Height ${H} /ColorSpace /DeviceGray /BitsPerComponent 8 /Interpolate false /Filter /FlateDecode`, await zlibCompress(al)); }
+    const xo=imgObj.length?`/XObject << ${imgObj.map((o,i)=>`/Im${i} ${o} 0 R`).join(' ')} >>`:'';
+    const pageIds=[]; for(const pg of this.pages){ const po=n++, co=n++; pageIds.push(po);
+      stream(co,'/Filter /FlateDecode', await zlibCompress(latin1(pg.ops.join('\n'))));
+      obj(po,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${this.W} ${this.H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> ${xo} >> /Contents ${co} 0 R >>`); }
+    const info=n++, data=embed?n++:0;
+    obj(info,`<< /Title ${pdfStr(this.title)} /Producer (PixelForge) /Creator (PixelForge) >>`); if(data) stream(data,'/Type /PixelForgeData',latin1(embedText(embed)));
+    obj(1,`<< /Type /Catalog /Pages 2 0 R${data?` /PixelForgeData ${data} 0 R`:''} >>`); obj(2,`<< /Type /Pages /Kids [${pageIds.map(i=>i+' 0 R').join(' ')}] /Count ${pageIds.length} >>`);
+    ['Helvetica','Helvetica-Bold','Helvetica-Oblique'].forEach((f,i)=>obj(3+i,`<< /Type /Font /Subtype /Type1 /BaseFont /${f} /Encoding /WinAnsiEncoding >>`));
+    const xref=len; push(`xref\n0 ${n}\n0000000000 65535 f \n`); for(let i=1;i<n;i++) push(String(offs[i]||0).padStart(10,'0')+' 00000 n \n');
+    push(`trailer\n<< /Size ${n} /Root 1 0 R /Info ${info} 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+    const out=new Uint8Array(len); let o=0; for(const p of parts){ out.set(p,o); o+=p.length; } return out; }
+}
+// Text flow with page breaks, on top of PdfDoc.
+class PdfFlow{
+  constructor(doc){ this.d=doc; this.m=54; this.y=this.m; this.w=doc.W-this.m*2; }
+  need(h){ if(this.y+h>this.d.H-this.m){ this.d.page(); this.y=this.m; } }
+  newPage(){ if(this.y>this.m+1){ this.d.page(); this.y=this.m; } }
+  wrap(text,size,font,width){ const out=[]; for(const para of String(text).split('\n')){ let line=''; for(const word of para.split(/\s+/).filter(Boolean)){ const t=line?line+' '+word:word; if(pdfWidth(t,size,font)>width && line){ out.push(line); line=word; } else line=t;
+        while(pdfWidth(line,size,font)>width && line.length>1){ let k=line.length-1; while(k>1 && pdfWidth(line.slice(0,k),size,font)>width) k--; out.push(line.slice(0,k)); line=line.slice(k); } } out.push(line); } return out; }
+  para(text,o){ o=o||{}; const size=o.size||11, font=o.font||'F1', lh=size*(o.lh||1.4), ind=o.indent||0; const lines=this.wrap(text,size,font,this.w-ind);
+    lines.forEach((ln,i)=>{ this.need(lh); if(i===0&&o.bullet) this.d.text(this.m+ind-12,this.y+size,o.bullet,size,'F1',o.color); if(o.bar) this.d.rect(this.m+ind-8,this.y+1,2,lh-1,o.bar); this.d.text(this.m+ind,this.y+size,ln,size,font,o.color); this.y+=lh; }); this.y+=o.gap==null?6:o.gap; }
+  h1(t){ this.need(60); this.para(t,{size:24,font:'F2',lh:1.2,gap:4}); }
+  h2(t,color){ this.need(56); this.y+=8; this.para(t,{size:16,font:'F2',lh:1.25,gap:6,color:color||'#5a2f7a'}); }
+  h3(t){ this.need(40); this.y+=4; this.para(t,{size:12.5,font:'F2',lh:1.3,gap:3}); }
+  small(t,color){ this.para(t,{size:9.5,font:'F1',color:color||'#7a6e86',gap:6}); }
+  kv(rows){ const lw=Math.min(150,Math.max(...rows.map(r=>pdfWidth(r[0]+':',10.5,'F2')))+10); for(const [k,v] of rows){ const ls=this.wrap(String(v),10.5,'F1',this.w-lw); this.need(15); this.d.text(this.m,this.y+10.5,k+':',10.5,'F2','#5a4f63');
+      ls.forEach((ln,i)=>{ if(i) this.need(15); this.d.text(this.m+lw,this.y+10.5,ln,10.5,'F1'); this.y+=15; }); } this.y+=6; }
+  image(cv,maxW,maxH,center){ if(!cv) return; maxW=Math.min(maxW||this.w,this.w); maxH=maxH||300; let k=Math.min(maxW/cv.width,maxH/cv.height); if(k>=1) k=Math.floor(k); const w=cv.width*k, h=cv.height*k;
+    this.need(h+8); this.d.image(cv,this.m+(center?(this.w-w)/2:0),this.y,w,h); this.y+=h+10; }
+  blocks(list){ for(const b of list){ if(b.t==='h') this.h3(b.text); else if(b.t==='li') this.para(b.text,{indent:16,bullet:b.n?b.n+'.':'•',gap:2}); else if(b.t==='q') this.para(b.text,{indent:14,bar:'#c9a0e8',font:'F3',color:'#5a4f63'});
+      else if(b.t==='img'){ const a=assetById(b.id); if(a) this.image(artCanvas(a),a.type==='map'?this.w:220,a.type==='map'?360:180); } else this.para(b.text); } }
+  rule(){ this.need(14); this.d.line(this.m,this.y+4,this.m+this.w,this.y+4,'#d8cfe0',1); this.y+=14; }
+}
+function pdfLore(f, a){ const p=loreParts(a); f.small(p.kind.toUpperCase()+(p.when?'  ·  '+p.when:'')+(a.tags.length?'  ·  #'+a.tags.join(' #'):'')); f.h1(a.name);
+  if(p.pic) f.image(p.pic,200,170); if(p.d.summary) f.para(p.d.summary,{font:'F3',size:12,color:'#5a4f63'});
+  const rows=[...p.fields.map(x=>[x[0],x[1]]), ...p.sheet.map(([k,v])=>[k.charAt(0).toUpperCase()+k.slice(1),v])]; if(rows.length) f.kv(rows);
+  if(p.links.length) f.para(p.links.map(l=>`${l.rel} ${l.a.name}`).join('   ·   '),{size:10,color:'#5a4f63'}); f.blocks(richBlocks(p.d.html)); }
+function pdfStory(f, s){ const d=fixStory(s.data); f.small('STORY'); f.h1(s.name);
+  for(const c of d.chapters){ f.h2(c.title||'Chapter'); f.blocks(richBlocks(c.html)); }
+  d.boards.forEach((b,i)=>{ f.newPage(); f.h2('Storyboard: '+(b.title||'Page '+(i+1))); f.image(renderBoardImage(b),f.w,f.d.H-f.m*2-60,true); }); }
+// Printable character cards, four to an A4 page, with cut lines.
+function charCardData(a){ if(a.type==='lore'){ const p=loreParts(a); return {name:a.name, sub:p.kind+(p.when?' · '+p.when:''), pic:p.pic, summary:p.d.summary, rows:[...p.fields.map(x=>[x[0],x[1]]), ...p.sheet.map(([k,v])=>[k.charAt(0).toUpperCase()+k.slice(1),v])]}; }
+  const sh=(a.data&&a.data.sheet)||{}; return {name:sh.name||a.name, sub:'Character', pic:artCanvas(a), summary:sh.bio||'', rows:Object.entries(sh).filter(([k,v])=>k!=='name'&&k!=='bio'&&v&&String(v).trim()).map(([k,v])=>[k.charAt(0).toUpperCase()+k.slice(1),v])}; }
+function pdfCards(doc, list, first){ const M=30, G=14, CW=(doc.W-M*2-G)/2, CH=(doc.H-M*2-G)/2;
+  list.forEach((a,i)=>{ if(i%4===0 && (i>0||!first)) doc.page(); const k=i%4, x=M+(k%2)*(CW+G), y=M+Math.floor(k/2)*(CH+G), c=charCardData(a);
+    doc.rect(x,y,CW,CH,'#fffdf7','#3a2f44',2); doc.rect(x,y,CW,150,'#efe8f5'); let pic=c.pic; if(pic){ let s=Math.min((CW-40)/pic.width,130/pic.height); if(s>=1) s=Math.floor(s); doc.image(pic,x+(CW-pic.width*s)/2,y+10,pic.width*s,pic.height*s); }
+    let yy=y+172; doc.text(x+14,yy,c.name.slice(0,40),16,'F2'); yy+=16; doc.text(x+14,yy,c.sub,9,'F1','#7a6e86'); yy+=14;
+    const tmp=new PdfFlow(doc); const wrap=(t,sz,f)=>tmp.wrap(t,sz,f,CW-28);
+    if(c.summary) for(const ln of wrap(c.summary,9.5,'F3').slice(0,3)){ doc.text(x+14,yy+9,ln,9.5,'F3','#5a4f63'); yy+=12; } yy+=4;
+    for(const [k,v] of c.rows){ if(yy>y+CH-16) break; const lines=wrap(`${k}: ${v}`,9,'F1').slice(0,3); doc.text(x+14,yy+9,k+':',9,'F2','#5a4f63'); const kw=pdfWidth(k+': ',9,'F2');
+      lines.forEach((ln,j)=>{ if(yy>y+CH-16) return; doc.text(x+14+(j===0?kw:0),yy+9,j===0?ln.slice(k.length+2):ln,9,'F1'); yy+=11.5; }); } }); }
+
+/* --- one thing at a time --- */
+let exportCapture=null;   // tests read exports here instead of downloading them
+async function saveOut(bytes, name, mime, desc, ext){ const blob=bytes instanceof Blob?bytes:new Blob([bytes],{type:mime}); if(exportCapture){ exportCapture.push({name, blob}); return true; } const r=await saveBlobAs(blob,name,[{description:desc,accept:{[mime]:[ext]}}]); if(r) toast(`Saved ${name}`); if(typeof mascotCheer==='function') mascotCheer(); return r; }
+async function exportLore(a, fmt){ const base=safeName(a.name);
+  if(fmt==='json') return saveOut(JSON.stringify(packWithDeps([a.id])), base+'.pfpack.json','application/json','PixelForge pack','.json');
+  const data=packWithDeps([a.id]);
+  if(fmt==='md'){ const p=loreParts(a); const md=loreMd(a,{pic:p.pic?`![${a.name}](${dataURL(fitCanvas(p.pic,256))})`:'', img:im=>{ const x=assetById(im.getAttribute('data-asset')||im.getAttribute('data-map')), cv=x&&artCanvas(x); return cv?`![${x.name}](${dataURL(cv)})`:''; }});
+    return saveOut(md+`\n<!-- ${embedText(data)} -->\n`, base+'.md','text/markdown','Markdown','.md'); }
+  if(fmt==='html') return saveOut(htmlPage(a.name, loreHtmlBody(a), data), base+'.html','text/html','Web page','.html');
+  if(fmt==='card'){ const doc=new PdfDoc(a.name+' card'); pdfCards(doc,[a],true); return saveOut(await doc.build(data), base+' card.pdf','application/pdf','PDF','.pdf'); }
+  const doc=new PdfDoc(a.name), f=new PdfFlow(doc); pdfLore(f,a); return saveOut(await doc.build(data), base+'.pdf','application/pdf','PDF','.pdf'); }
+async function exportStory(s, fmt){ const base=safeName(s.name), data=packWithDeps([s.id]);
+  if(fmt==='json') return saveOut(JSON.stringify(data), base+'.pfpack.json','application/json','PixelForge pack','.json');
+  if(fmt==='md'){ const md=storyMd(s,{img:im=>{ const x=assetById(im.getAttribute('data-asset')||im.getAttribute('data-map')), cv=x&&artCanvas(x); return cv?`![${x.name}](${dataURL(cv)})`:''; }, board:b=>`![Storyboard](${dataURL(renderBoardImage(b))})`});
+    return saveOut(md+`\n<!-- ${embedText(data)} -->\n`, base+'.md','text/markdown','Markdown','.md'); }
+  if(fmt==='html') return saveOut(htmlPage(s.name, storyHtmlBody(s), data), base+'.html','text/html','Web page','.html');
+  const doc=new PdfDoc(s.name), f=new PdfFlow(doc); pdfStory(f,s); return saveOut(await doc.build(data), base+'.pdf','application/pdf','PDF','.pdf'); }
+async function exportCharCards(ids, name){ const list=ids.map(assetById).filter(Boolean); if(!list.length){ toast('No characters to print yet',true); return; }
+  const doc=new PdfDoc((name||'Characters')+' cards'); pdfCards(doc,list,true); return saveOut(await doc.build(packWithDeps(list.map(a=>a.id))), safeName(name||'characters')+' cards.pdf','application/pdf','PDF','.pdf'); }
+
+/* --- a whole world --- */
+function worldContents(wid){ const own=worldAssets(wid), by=t=>own.filter(a=>a.type===t).sort((a,b)=>a.name.localeCompare(b.name));
+  const lore=by('lore'), chars=lore.filter(a=>a.data&&a.data.kind==='character'); const castIds=new Set(chars.map(a=>a.data.char).filter(Boolean));
+  return {own, lore, chars:chars.concat(by('character').filter(c=>!castIds.has(c.id))), maps:by('map'), stories:by('story'), sprites:by('sprite'), buildings:by('building'), voxels:by('voxel'), props:by('prop'),
+    events:lore.filter(a=>a.data&&a.data.date&&Number.isFinite(a.data.date.year)).sort((a,b)=>a.data.date.year-b.data.date.year)}; }
+async function worldZip(wid){ const w=worldById(wid), C=worldContents(wid), files=[], used=new Set(), pathOf=new Map();
+  const add=(name,data)=>files.push({name, data:typeof data==='string'?utf8(data):data});
+  const path=(dir,a,ext)=>{ const p=uniqueName(used,dir+'/'+safeName(a.name),ext); pathOf.set(a.id+ext,p); return p; };
+  const imgFiles=new Map(); const imgFor=async(a)=>{ if(imgFiles.has(a.id)) return imgFiles.get(a.id); const cv=artCanvas(a); if(!cv) return null; const p=uniqueName(used,'images/'+safeName(a.name),'.png'); add(p,await canvasPNG(cv)); imgFiles.set(a.id,p); return p; };
+  for(const a of C.sprites){ const px=spritePixels(a.id); if(!px) continue; add(path('sprites'+(a.folder?'/'+a.folder.split('/').map(safeName).join('/'):''),a,'.png'), await encodePNG(px.w,px.h,[px.frames[0]],[100]));
+    if(px.frames.length>1) add(path('sprites'+(a.folder?'/'+a.folder.split('/').map(safeName).join('/'):''),a,'.gif'), encodeGIF(px.w,px.h,px.frames,px.durs,'loop')); }
+  for(const a of C.maps){ const cv=mapAssetImage(a,1); if(cv) add(path('maps',a,'.png'),await canvasPNG(cv)); add(path('maps',a,'.json'),JSON.stringify(unpackMap(a.data),null,1)); }
+  for(const a of LIB.assets.filter(x=>x.world===wid&&x.type==='character')){ const cv=artCanvas(a); if(cv) add(path('characters',a,'.png'),await canvasPNG(cv)); add(path('characters',a,'.json'),JSON.stringify({name:a.name, sheet:a.data&&a.data.sheet, template:a.data&&a.data.template},null,2)); }
+  for(const a of C.buildings.concat(C.props)){ const cv=artCanvas(a); if(cv) add(path(a.type==='prop'?'props':'buildings',a,'.png'),await canvasPNG(cv)); }
+  for(const a of C.voxels){ const v=voxBytesOf(a); if(v) add(path('voxels',a,'.vox'),v); const cv=artCanvas(a); if(cv) add(path('voxels',a,'.png'),await canvasPNG(cv)); }
+  const mdOpt=(depth)=>({ mention:(a,nm)=>{ const p=a&&pathOf.get(a.id+'.md'); return p?`[${nm}](${'../'.repeat(depth)}${encodeURI(p)})`:`**${nm}**`; }, img:()=>'' });
+  for(const a of C.lore) path('lore/'+safeName(loreKind(a.data.kind).label),a,'.md'); for(const s of C.stories) path('stories',s,'.md');
+  for(const a of C.lore){ const p=pathOf.get(a.id+'.md'), depth=p.split('/').length-1, im=artCanvas(a)?await imgFor(a):null, o=mdOpt(depth);
+    o.pic=im?`![${a.name}](${'../'.repeat(depth)}${encodeURI(im)})`:''; o.img=n=>{ const x=assetById(n.getAttribute('data-asset')||n.getAttribute('data-map')); const q=x&&imgFiles.get(x.id); return q?`![${x.name}](${'../'.repeat(depth)}${encodeURI(q)})`:''; };
+    for(const n of richDom(a.data.html).querySelectorAll('img')){ const x=assetById(n.getAttribute('data-asset')||n.getAttribute('data-map')); if(x) await imgFor(x); } add(p,loreMd(a,o)); }
+  for(const s of C.stories){ const d=fixStory(s.data); for(const c of d.chapters) for(const n of richDom(c.html).querySelectorAll('img')){ const x=assetById(n.getAttribute('data-asset')||n.getAttribute('data-map')); if(x) await imgFor(x); }
+    const boards=[]; for(let i=0;i<d.boards.length;i++){ const bp=uniqueName(used,'stories/'+safeName(s.name)+' storyboard '+(i+1),'.png'); add(bp,await canvasPNG(renderBoardImage(d.boards[i]))); boards.push(bp); }
+    const o=mdOpt(1); o.img=n=>{ const x=assetById(n.getAttribute('data-asset')||n.getAttribute('data-map')); const q=x&&imgFiles.get(x.id); return q?`![${x.name}](../${encodeURI(q)})`:''; }; o.board=(b,i)=>`![Storyboard](../${encodeURI(boards[i])})`;
+    add(pathOf.get(s.id+'.md'),storyMd(s,o)); }
+  const list=(t,arr,ext)=>arr.length?`## ${t}\n\n`+arr.map(a=>{ const p=pathOf.get(a.id+ext); return p?`- [${a.name}](${encodeURI(p)})`:`- ${a.name}`; }).join('\n')+'\n\n':'';
+  add('README.md',`# ${w.name}\n\n${w.desc?w.desc+'\n\n':''}Exported from PixelForge. Open \`wiki.html\` in any browser to read the world offline. To bring the whole world back into PixelForge, add \`world.pfworld.json\` (or this ZIP, or the wiki) from the library's **Add files** or the worlds dashboard.\n\n`
+    +list('Maps',C.maps,'.png')+list('Lore',C.lore,'.md')+list('Stories',C.stories,'.md')+list('Sprites',C.sprites,'.png')+(C.voxels.length?list('Voxel models',C.voxels,'.vox'):''));
+  add('world.pfworld.json',JSON.stringify(worldBackup(wid))); add('wiki.html',worldWiki(wid));
+  return makeZip(files); }
+async function worldBookPDF(wid){ const w=worldById(wid), C=worldContents(wid), doc=new PdfDoc(w.name), f=new PdfFlow(doc);
+  doc.rect(0,0,doc.W,doc.H,'#231d2a'); const cover=worldCoverCanvas(w,1024); if(cover){ let s=Math.min((doc.W-100)/cover.width,420/cover.height); if(s>=1) s=Math.floor(s); doc.image(cover,(doc.W-cover.width*s)/2,120,cover.width*s,cover.height*s); }
+  doc.text(54,620,w.name,34,'F2','#ffffff'); let yy=650; for(const ln of f.wrap(w.desc||'',13,'F3',doc.W-108).slice(0,6)){ doc.text(54,yy+13,ln,13,'F3','#d8cfe0'); yy+=18; } doc.text(54,doc.H-50,'A world book made with PixelForge',10,'F1','#a99bb5');
+  doc.page(); f.y=f.m; f.h1('Contents'); const sec=[['Maps',C.maps.length],['Characters',C.chars.length],['Lore',C.lore.length],['Timeline',C.events.length],['Stories',C.stories.length]].filter(s=>s[1]); sec.forEach(([t,n])=>f.para(`${t}  ·  ${n}`,{size:13,gap:4}));
+  for(const m of C.maps){ f.newPage(); f.h2(m.name); f.image(mapAssetImage(m,1),f.w,doc.H-f.m*2-80,true); const objs=((m.data&&m.data.objects)||[]).filter(o=>o.name); if(objs.length) f.small('On this map: '+objs.map(o=>o.name).join(', ')); }
+  if(C.chars.length){ pdfCards(doc,C.chars,false); f.y=doc.H; }
+  if(C.lore.length){ f.newPage(); f.h2('Lore'); const byKind=new Map(); for(const a of C.lore){ const k=loreKind(a.data.kind).label; if(!byKind.has(k)) byKind.set(k,[]); byKind.get(k).push(a); }
+    for(const [k,items] of [...byKind].sort((x,y)=>x[0].localeCompare(y[0]))){ f.h2(k,'#7a6e86'); for(const a of items){ pdfLore(f,a); f.rule(); } } }
+  if(C.events.length){ f.newPage(); f.h2('Timeline'); for(const a of C.events){ const d=a.data; f.kv([[d.date.label||String(d.date.year), a.name+(d.summary?' — '+d.summary:'')]]); } }
+  for(const s of C.stories){ f.newPage(); pdfStory(f,s); }
+  return doc.build(worldBackup(wid)); }
+// One HTML file that reads like a little wiki, works offline, and carries the world inside it.
+function worldWiki(wid){ const w=worldById(wid), C=worldContents(wid), id=a=>'e-'+a.id, href=a=>a&&(a.type==='lore'||a.type==='story'||a.type==='map'||a.type==='character')&&a.world===wid?'#'+id(a):null;
+  const imgCache=new Map(), src=(a,cv)=>{ if(!imgCache.has(a.id)) imgCache.set(a.id,dataURL(cv)); return imgCache.get(a.id); };
+  const opt={href, src}, pages=[], nav=[];
+  const navGroup=(t,arr)=>{ if(arr.length) nav.push(`<h3>${escH(t)}</h3>`+arr.map(a=>`<a href="#${id(a)}" data-n="${escH(a.name.toLowerCase())}">${escH(a.name)}</a>`).join('')); };
+  const cover=worldCoverCanvas(w,640);
+  let home=`<span class="k">World</span><h1>${escH(w.name)}</h1>${cover?`<img class="px" src="${dataURL(cover)}" alt="" width="${cover.width}">`:''}${w.desc?`<p class="sum">${escH(w.desc)}</p>`:''}`;
+  if(C.chars.length) home+=`<h2>Characters</h2><div class="cards">${C.chars.map(a=>{ const cv=fitCanvas(artCanvas(a),96); return `<a class="card" href="#${id(a)}">${cv?`<img class="px" src="${dataURL(cv)}" alt="">`:''}<b>${escH(a.name)}</b></a>`; }).join('')}</div>`;
+  if(C.events.length) home+=`<h2>Timeline</h2><table class="f">${C.events.map(a=>`<tr><td>${escH(a.data.date.label||a.data.date.year)}</td><td><a class="mention" href="#${id(a)}">${escH(a.name)}</a> ${escH(a.data.summary||'')}</td></tr>`).join('')}</table>`;
+  if(C.stories.length) home+=`<h2>Stories</h2><div class="chips">${C.stories.map(s=>`<a href="#${id(s)}">${escH(s.name)}</a>`).join('')}</div>`;
+  pages.push(`<section id="home">${home}</section>`);
+  for(const m of C.maps){ const cv=mapAssetImage(m,2), mp=unpackMap(m.data), [W,H]=mapSizePx(mp); const pins=(mp.objects||[]).filter(o=>o.lore&&href(assetById(o.lore)));
+    pages.push(`<section id="${id(m)}"><span class="k">Map</span><h1>${escH(m.name)}</h1><div class="map">${cv?`<img class="px" src="${src(m,cv)}" alt="${escH(m.name)}">`:''}${pins.map(o=>{ const [px,py]=pinXY(mp,o), e=assetById(o.lore); return `<a class="pin" style="left:${(px/W*100).toFixed(2)}%;top:${(py/H*100).toFixed(2)}%" href="#${id(e)}" title="${escH(e.name)}"><span>${escH(e.name)}</span></a>`; }).join('')}</div></section>`); }
+  for(const a of C.lore){ const back=[]; for(const b of C.lore) if(b.id!==a.id && ((b.data.links||[]).some(l=>l.to===a.id) || mentionsIn(b.data.html).includes(a.id))) back.push(b); for(const s of C.stories) if(fixStory(s.data).chapters.some(c=>mentionsIn(c.html).includes(a.id))) back.push(s);
+    pages.push(`<section id="${id(a)}">${loreHtmlBody(a,opt)}${back.length?`<h3>Linked from</h3><div class="chips">${back.map(b=>`<a href="#${id(b)}">${escH(b.name)}</a>`).join('')}</div>`:''}</section>`); }
+  for(const c of C.chars.filter(x=>x.type==='character')) pages.push(`<section id="${id(c)}">${(()=>{ const d=charCardData(c), cv=d.pic; return `<span class="k">Character</span><h1>${escH(d.name)}</h1>${cv?`<img class="px" src="${src(c,cv)}" alt="" width="${cv.width*4}">`:''}${d.summary?`<p class="sum">${escH(d.summary)}</p>`:''}${d.rows.length?`<table class="f">${d.rows.map(r=>`<tr><td>${escH(r[0])}</td><td>${escH(r[1])}</td></tr>`).join('')}</table>`:''}`; })()}</section>`);
+  for(const s of C.stories) pages.push(`<section id="${id(s)}">${storyHtmlBody(s,opt)}</section>`);
+  navGroup('Maps',C.maps); const kinds=new Map(); for(const a of C.lore){ const k=loreKind(a.data.kind).label; if(!kinds.has(k)) kinds.set(k,[]); kinds.get(k).push(a); } [...kinds].sort((x,y)=>x[0].localeCompare(y[0])).forEach(([k,arr])=>navGroup(k,arr));
+  navGroup('Characters',C.chars.filter(x=>x.type==='character')); navGroup('Stories',C.stories);
+  const css=EXPORT_CSS+`body{display:grid;grid-template-columns:260px 1fr;min-height:100vh}aside{background:#231d2a;color:#eee6f5;padding:18px;position:sticky;top:0;height:100vh;overflow:auto;box-sizing:border-box}
+aside h2{margin:0 0 10px;font-size:1.25em}aside h2 a{color:#fff;text-decoration:none}aside h3{font:700 11px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:#a99bb5;margin:16px 0 4px}aside a{display:block;color:#eee6f5;text-decoration:none;padding:3px 6px;border-radius:6px}aside a:hover{background:#3a2f44}
+aside input{width:100%;box-sizing:border-box;padding:8px 10px;border-radius:8px;border:0;margin-bottom:6px}main section{display:none}main section.on{display:block}.cards{display:flex;flex-wrap:wrap;gap:10px}.card{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px;border-radius:12px;background:#efe8f5;color:#231d2a;text-decoration:none;width:110px}
+.card img{width:auto;max-height:96px}.map{position:relative}.map img{width:100%}.pin{position:absolute;transform:translate(-50%,-100%);text-decoration:none}.pin span{font:700 12px system-ui;background:rgba(35,29,42,.85);color:#fff;padding:2px 8px;border-radius:6px;white-space:nowrap}
+@media (max-width:760px){body{grid-template-columns:1fr}aside{position:static;height:auto}}`;
+  const js=`(function(){var s=document.querySelectorAll('main section');function show(){var h=(location.hash||'#home').slice(1);var f=false;for(var i=0;i<s.length;i++){var on=s[i].id===h;s[i].className=on?'on':'';if(on)f=true;}if(!f)s[0].className='on';window.scrollTo(0,0);}
+window.addEventListener('hashchange',show);show();var q=document.getElementById('q');q.addEventListener('input',function(){var v=q.value.toLowerCase();var a=document.querySelectorAll('aside nav a');for(var i=0;i<a.length;i++){a[i].style.display=!v||a[i].getAttribute('data-n').indexOf(v)>=0?'':'none';}});})();`;
+  return `<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escH(w.name)}: a PixelForge world</title><style>${css}</style></head>\n<body><aside><h2><a href="#home">${escH(w.name)}</a></h2><input id="q" type="search" placeholder="Search" aria-label="Search this world"><nav>${nav.join('')}</nav></aside>\n<main>${pages.join('\n')}<footer>Made with PixelForge. This page works offline and has the whole world inside it: add it back from PixelForge's library with Add files.</footer></main>\n<script>${js}<\/script>\n<!-- ${embedText(worldBackup(wid))} -->\n</body></html>\n`; }
+
+/* --- buttons --- */
+function exportRow(kind, a){ const fm=kind==='lore'?[['pdf','PDF'],['md','Markdown'],['html','HTML'],['json','JSON']].concat(a.data&&a.data.kind==='character'?[['card','Printable card']]:[]):[['pdf','PDF'],['md','Markdown'],['html','HTML'],['json','JSON']];
+  return `<div class="pm-lbl">Export</div><div class="row wrap" style="gap:6px">${fm.map(([f,l])=>`<button class="tbtn sm" data-xp="${f}">${l}</button>`).join('')}</div>`; }
+function wireExportRow(side, kind, a){ side.querySelectorAll('[data-xp]').forEach(b=>b.addEventListener('click',async()=>{ b.disabled=true; try{ loreFlush(); if(kind==='lore') await exportLore(a,b.dataset.xp); else await exportStory(a,b.dataset.xp); }catch(e){ toast(e.message||'That export did not work',true,5000); } finally{ b.disabled=false; } })); }
+INIT_HOOKS.push(()=>{
+  const sh=$('#chSheet'); if(sh){ const b=document.createElement('button'); b.className='tbtn sm'; b.id='charCardBtn'; b.textContent='Printable card (PDF)'; sh.appendChild(b); b.addEventListener('click',()=>{ if(!CS.asset) return; saveChar(); exportCharCards([CS.asset.id], CS.asset.name); }); }
+  ['#libInput','#fileInput'].forEach(s=>{ const i=$(s); if(i) i.setAttribute('accept',i.getAttribute('accept')+',.zip,.html,.htm,.md,.pdf'); });
+});
+Object.assign(TEST_HOOK,{ exportCapture:async(kind,id,fmt,full)=>{ exportCapture=[]; try{ if(kind==='lore') await exportLore(assetById(id),fmt); else if(kind==='story') await exportStory(assetById(id),fmt); else if(kind==='world') await exportWorld(id,fmt); else await exportCharCards([].concat(id),'Cards');
+    const r=exportCapture[0]; const b=new Uint8Array(await r.blob.arrayBuffer()); return {name:r.name, size:b.length, head:new TextDecoder('latin1').decode(b.subarray(0,8)), text:full==='text'?new TextDecoder().decode(b):null, bytes:full===true?Array.from(b):null}; } finally{ exportCapture=null; } },
+  zipList:async b=>(await readZip(new Uint8Array(b))).map(f=>f.name), addBytes:(name,bytes)=>importIntoLibrary(new File([new Uint8Array(bytes)],name)), findEmbedded:bytes=>{ const o=findEmbedded(new Uint8Array(bytes)); return o?{format:o.format, n:(o.assets||[]).length}:null; } });
+const WORLD_EXPORTS=[['zip','Export ZIP'],['book','World book (PDF)'],['wiki','Offline wiki (HTML)'],['cards','Character cards (PDF)']];
+async function exportWorld(wid, what){ const w=worldById(wid), base=safeName(w.name);
+  if(what==='zip') return saveOut(await worldZip(wid), base+'.zip','application/zip','ZIP','.zip');
+  if(what==='book') return saveOut(await worldBookPDF(wid), base+' world book.pdf','application/pdf','PDF','.pdf');
+  if(what==='wiki') return saveOut(worldWiki(wid), base+' wiki.html','text/html','Web page','.html');
+  if(what==='cards') return exportCharCards(worldContents(wid).chars.map(a=>a.id), w.name); }
 
 /* presets in new modal */
 function buildPresets(){
