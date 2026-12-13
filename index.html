@@ -4796,7 +4796,7 @@ function deleteAsset(id){ const i=LIB.assets.findIndex(a=>a.id===id); if(i<0) re
   if(wasActive){ const next=LIB.assets.find(a=>a.type==='sprite'); LIB.activeId=null; if(next){ LIB.activeId=next.id; if(next.data) deserializeDoc(next.data); else newBoardRaw(32,32,false); } else { const a=addAsset({type:'sprite',name:'Sprite 1'}); LIB.activeId=a.id; newBoardRaw(32,32,false); } }
   libChanged(id); autosave(); toast('Asset deleted'); }
 function openLibrary(on){ libOpen=on==null?!libOpen:!!on; $('#libPanel').classList.toggle('show',libOpen); $('#libBtn').setAttribute('aria-expanded',libOpen?'true':'false'); if(libOpen){ syncActive(); renderLib(); $('#libSearch').focus(); } }
-function closeStudios(){ openLibrary(false); if(typeof MS!=='undefined' && MS.dirty){ clearTimeout(mapSaveT); saveMap(); } document.querySelectorAll('.studio.show').forEach(s=>s.classList.remove('show')); }
+function closeStudios(){ openLibrary(false); if(typeof MS!=='undefined' && MS.dirty){ clearTimeout(mapSaveT); saveMap(); } if(typeof charPending!=='undefined' && charPending) saveChar(); document.querySelectorAll('.studio.show').forEach(s=>s.classList.remove('show')); }
 
 INIT_HOOKS.push(()=>{
   if(!LIB.assets.length) loadLibrary(null,null);
@@ -5482,8 +5482,9 @@ function mirrorX2(a,w,h){ const o=new Uint32Array(w*h); for(let y=0;y<h;y++) for
 const CS={asset:null, d:null, anim:'idle', dir:null, fi:0, t:0, playing:true};
 let charSaveT=0;
 function charDirs(d){ return CH_DIRS[d.view]||CH_DIRS.side; }
-function charDirty(){ clearTimeout(charSaveT); charSaveT=setTimeout(saveChar,400); renderCharPreview(true); }
-function saveChar(){ if(!CS.asset) return; CS.asset.data=JSON.parse(JSON.stringify(CS.d)); CS.asset.thumb=charThumb(CS.d); touchAsset(CS.asset); autosave(); }
+let charPending=false;
+function charDirty(){ clearTimeout(charSaveT); charPending=true; charSaveT=setTimeout(saveChar,400); renderCharPreview(true); }
+function saveChar(){ charPending=false; clearTimeout(charSaveT); if(!CS.asset) return; CS.asset.data=JSON.parse(JSON.stringify(CS.d)); CS.asset.thumb=charThumb(CS.d); touchAsset(CS.asset); autosave(); }
 function pxToCanvas(px,S,cv){ cv=cv||document.createElement('canvas'); cv.width=S; cv.height=S; const x=cv.getContext('2d'), im=x.createImageData(S,S); new Uint32Array(im.data.buffer).set(px); x.putImageData(im,0,0); return cv; }
 function charThumb(d){ try{ return pxToCanvas(charFrame(d,'idle',0,charDirs(d)[0]),d.size).toDataURL('image/png'); }catch(e){ return null; } }
 const charRenderCache=new Map();
