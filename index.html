@@ -169,10 +169,23 @@ svg.pxi{shape-rendering:crispEdges}
 }
 .tool-opts.under-welcome{visibility:hidden}
 .tool-opts .grp{display:flex; align-items:center; gap:8px; font-size:12px; color:var(--muted); font-weight:650}
+.tool-opts .sel{flex:0 0 auto; height:30px; padding:0 6px}
+.tool-opts .inp.num{width:52px; height:30px; flex:none; text-align:center}
+.tool-opts label{display:flex; align-items:center; gap:6px}
+.mini-seg{gap:4px} .mini-seg button{height:30px; width:30px; padding:0; display:grid; place-items:center}
+.mini-seg svg{width:12px; height:12px}
+.color-in{width:34px; height:28px; padding:0; border:2px solid var(--stroke); border-radius:8px; background:var(--input); cursor:pointer}
+#shapeGrp{position:relative}
+.shape-menu{position:absolute; top:calc(100% + 10px); left:0; z-index:30; display:none; grid-template-columns:repeat(4,38px); gap:6px; padding:10px; border-radius:14px; background:var(--panel); box-shadow:var(--card-shadow)}
+.shape-menu.show{display:grid}
+.shape-menu button{width:38px; height:38px; border-radius:10px; display:grid; place-items:center; color:var(--muted); background:var(--raise)}
+.shape-menu button:hover{color:var(--text)}
+.shape-menu button.on{color:var(--accent-text); box-shadow:inset 0 0 0 2px var(--accent); background:rgba(var(--accent-rgb),.14)}
+.shape-menu svg{width:22px; height:22px}
 .tool-opts .grp b{color:var(--text); font:700 12px var(--mono); min-width:14px; text-align:center}
 .brush-dots{display:flex; gap:4px; align-items:center}
 .brush-dots i{display:block; width:20px; height:20px; border-radius:6px; background:var(--raise); position:relative; cursor:pointer; box-shadow:inset 0 0 0 1px var(--stroke-2)}
-.brush-dots i::after{content:""; position:absolute; inset:0; margin:auto; border-radius:1px; background:var(--faint)}
+.brush-dots i::after{content:""; position:absolute; inset:0; margin:auto; width:var(--d,4px); height:var(--d,4px); border-radius:1px; background:var(--faint)}
 .brush-dots i.on{background:rgba(var(--accent-rgb),.18); box-shadow:inset 0 0 0 2px var(--accent)}
 .brush-dots i.on::after{background:var(--accent-text)}
 .switch{position:relative; width:40px; height:24px; border-radius:20px; background:var(--input); box-shadow:inset 0 0 0 2px var(--stroke-2); transition:.18s; flex:none}
@@ -517,6 +530,45 @@ kbd{font:700 11px var(--mono); padding:4px 8px; border-radius:7px; color:var(--t
           <div class="brush-dots" id="brushDots"></div>
           <b id="brushVal">1</b>
         </div>
+        <div class="grp" id="thickGrp" style="display:none">
+          <span>Thickness</span>
+          <div class="brush-dots" id="thickDots"></div>
+          <b id="thickVal">1</b>
+        </div>
+        <div class="grp" id="tipGrp">
+          <div class="seg mini-seg" id="tipSeg" role="group" aria-label="Brush tip">
+            <button data-tipshape="square" class="on" aria-label="Square tip" data-tipname="Square tip"><svg viewBox="0 0 10 10"><rect x="1" y="1" width="8" height="8" fill="currentColor"/></svg></button>
+            <button data-tipshape="round" aria-label="Round tip" data-tipname="Round tip"><svg viewBox="0 0 10 10" shape-rendering="crispEdges"><path fill="currentColor" d="M3 1h4v1h1v1h1v4h-1v1h-1v1h-4v-1h-1v-1h-1v-4h1v-1h1z"/></svg></button>
+          </div>
+        </div>
+        <div class="grp" id="styleGrp">
+          <select class="sel" id="styleSel" aria-label="Brush style">
+            <option value="solid">Solid</option><option value="pattern">Pattern</option><option value="dither">Dither</option>
+            <option value="texture">Texture</option><option value="scatter">Scatter</option>
+          </select>
+        </div>
+        <div class="grp" id="fillModeGrp" style="display:none">
+          <span>Fill</span>
+          <select class="sel" id="fillModeSel" aria-label="Fill with">
+            <option value="solid">Solid</option><option value="pattern">Pattern</option><option value="dither">Dither</option>
+            <option value="texture">Texture</option><option value="gradient">Gradient</option>
+          </select>
+        </div>
+        <div class="grp" id="patGrp" style="display:none"><select class="sel" id="patSel" aria-label="Pattern"></select></div>
+        <div class="grp" id="texGrp" style="display:none"><select class="sel" id="texSel" aria-label="Texture"></select></div>
+        <div class="grp" id="ditherGrp" style="display:none"><span>Amount</span><input type="range" class="range" id="ditherLvl" min="1" max="15" value="8" aria-label="Dither amount" style="width:90px"></div>
+        <div class="grp" id="gradGrp" style="display:none">
+          <span>To</span><input type="color" id="gradTo" value="#1d2b53" aria-label="Gradient end colour" class="color-in">
+          <span>Dithered</span><button class="switch on" id="gradDitherSw" role="switch" aria-checked="true" aria-label="Dithered gradient"></button>
+        </div>
+        <div class="grp" id="jitterGrp">
+          <span>Jitter</span><button class="switch" id="jitterSw" role="switch" aria-checked="false" aria-label="Jitter"></button>
+        </div>
+        <div class="grp" id="shapeGrp" style="display:none">
+          <button class="opt-ic tip-down" id="shapePick" aria-haspopup="true" aria-expanded="false" data-tipname="Pick a shape" aria-label="Pick a shape"><svg><use href="#i-rect"/></svg></button>
+          <div class="shape-menu" id="shapeMenu" role="menu" aria-label="Shapes"></div>
+          <label id="shapeParamWrap" style="display:none"><span id="shapeParamLbl">Sides</span><input class="inp num" id="shapeParam" type="number" inputmode="numeric" aria-label="Shape setting"></label>
+        </div>
         <div class="grp" id="shapeFillGrp" style="display:none">
           <span>Fill shape</span>
           <button class="switch" id="shapeFillSw" role="switch" aria-checked="false" aria-label="Fill shape"></button>
@@ -764,7 +816,8 @@ function installPixelIcons(){
   const map={pencil:'i-pencil',eraser:'i-eraser',fill:'i-fill',picker:'i-dropper',line:'i-line',rect:'i-rect',ellipse:'i-ellipse',
     triangle:'i-triangle',diamond:'i-diamond',star:'i-star',heart:'i-heart',hand:'i-hand',move:'i-move',undo:'i-undo',redo:'i-redo',
     new:'i-new',open:'i-open',save:'i-save',export:'i-export',gear:'i-gear',help:'i-help',grid:'i-grid',fliph:'i-fliph',flipv:'i-flipv',
-    rotate:'i-rotate',clear:'i-clear',layers:'i-layers',mirror:'i-mirror',select:'i-select',frames:'i-frames'};
+    rotate:'i-rotate',clear:'i-clear',layers:'i-layers',mirror:'i-mirror',select:'i-select',frames:'i-frames',
+    curve:'i-curve',rrect:'i-rrect',polygon:'i-polygon',arrow:'i-arrow',bubble:'i-bubble',spiral:'i-spiral',shapes:'i-shapes',ruler:'i-ruler',perspective:'i-perspective',snap:'i-snap'};
   const sprite=document.querySelector('svg[aria-hidden="true"]'); const NS='http://www.w3.org/2000/svg';
   Object.keys(map).forEach(k=>{
     const rows=ICON_GRIDS[k]; if(!rows) return;
@@ -790,6 +843,8 @@ function pxSVG(text, scale){
 }
 function setPx(el, text){ if(!el) return; el.dataset.px=text; el.innerHTML=pxSVG(text, +el.dataset.scale||2)+`<span class="vh">${text.charAt(0)+text.slice(1).toLowerCase()}</span>`; }
 function renderPxText(root){ (root||document).querySelectorAll('.px[data-px]').forEach(el=>setPx(el, el.dataset.px)); }
+
+Object.assign(ICON_GRIDS, {"curve":["............","..........aa","..........aX",".........X..","........X...",".......X....","......X.....",".....X......","...XX.......","aXX.........","aa..........","............"],"rrect":["............","............","..XXXXXXXX..",".X........X.",".X........X.",".X........X.",".X........X.",".X........X.",".X........X.","..XXXXXXXX..","............","............"],"polygon":["............","....XXXX....","...XaaaaX...","..XaaaaaaX..",".XaaaaaaaaX.",".XaaaaaaaaX.",".XaaaaaaaaX.",".XaaaaaaaaX.","..XaaaaaaX..","...XaaaaX...","....XXXX....","............"],"arrow":["............","............","......X.....","......XX....","XXXXXXXaX...","XaaaaaaaaX..","XaaaaaaaaX..","XXXXXXXaX...","......XX....","......X.....","............","............"],"bubble":["............","..XXXXXXXX..",".XaaaaaaaaX.","XaaaaaaaaaaX","XaaaaaaaaaaX","XaaaaaaaaaaX",".XaaaaaaaaX.","..XaXXXXXX..","..XX........","..X.........","............","............"],"spiral":["............","..XXXXXXX...",".X.......X..","X..XXXXX..X.","X.X.....X.X.","X.X.aa..X.X.","X.X..a..X.X.","X..X...X..X.",".X..XXX..X..","..X.....X...","...XXXXX....","............"],"shapes":["............",".XXXXX......",".XaaaX......",".XaaaX.XX...",".XaaaXXaaX..",".XXXXXaaaaX.","......XaaX..","..X....XX...",".XaX........",".XaaX.......","XXXXXX......","............"],"ruler":["............","XXXXXXXXXXXX","X.X.X.X.X.XX","X.X.X.X.X.XX","X...X...X..X","X..........X","XXXXXXXXXXXX","............","............","....aa......","....aa......","............"],"perspective":["a..........a",".a........a.","..a......a..","...XXXXXX...","...X.aa.X...","...X.aa.X...","...XXXXXX...","..a......a..",".a........a.","a..........a","............","............"],"snap":["............",".X.....X....",".X.....X....",".XXXXXXXXXX.",".X.....X....",".X..aa.X....",".X..aa.X....",".XXXXXXXXXX.",".X.....X....",".X.....X....","............","............"]});
 
 /* ============================ PLATFORM ============================ */
 const DETECTED_MAC = (()=>{ const p=(navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform||'';
@@ -1141,13 +1196,6 @@ let shapeStart=null, preview=null, hoverCell=null, lastPaintCell=null, rightEras
 
 function curPacked(){ const c=S.color; return pack(c.r,c.g,c.b,c.a); }
 
-function brushSpan(){ return (S.tool==='pencil'||S.tool==='eraser')?S.brush:1; }
-// stamp the brush (square of side = brush) centered on a cell
-function stamp(x,y,val){
-  const n=S.brush; if(n<=1){ putCell(x,y,val); return; }
-  const o=(n-1)>>1;
-  for(let j=0;j<n;j++) for(let i=0;i<n;i++) putCell(x-o+i, y-o+j, val);
-}
 // Bresenham line between two cells, stamping at each step (gap-free fast strokes)
 function lineStamp(x0,y0,x1,y1,val){
   let dx=Math.abs(x1-x0), dy=-Math.abs(y1-y0);
@@ -1157,14 +1205,35 @@ function lineStamp(x0,y0,x1,y1,val){
     const e2=2*err; if(e2>=dy){err+=dy;x0+=sx;} if(e2<=dx){err+=dx;y0+=sy;} }
 }
 
-// --- polygon shapes ---------------------------------------------------------
-// Vertices for each polygon shape, fitted to the drag bounding box.
-function polyVerts(tool, ax, ay, bx, by){
+// --- shapes ---------------------------------------------------------------
+// Every closed shape is built as a filled mask first. "Outline" keeps the mask's edge, as thick as you choose
+// (cells whose distance to the outside is within the thickness), so corners stay crisp at every size.
+// Open shapes (line, curve, spiral, a line arrow) are paths stamped with the thickness.
+const SHAPES=[
+  {id:'rect',name:'Rectangle',key:'R',icon:'i-rect'},
+  {id:'rrect',name:'Rounded rectangle',icon:'i-rrect'},
+  {id:'ellipse',name:'Ellipse',key:'O',icon:'i-ellipse'},
+  {id:'triangle',name:'Triangle',key:'T',icon:'i-triangle'},
+  {id:'diamond',name:'Diamond',key:'D',icon:'i-diamond'},
+  {id:'polygon',name:'Polygon',key:'P',icon:'i-polygon'},
+  {id:'star',name:'Star',key:'S',icon:'i-star'},
+  {id:'heart',name:'Heart',key:'H',icon:'i-heart'},
+  {id:'arrow',name:'Arrow',key:'A',icon:'i-arrow'},
+  {id:'bubble',name:'Speech bubble',icon:'i-bubble'},
+  {id:'spiral',name:'Spiral',icon:'i-spiral'},
+];
+const SHAPE_OPTS={polygon:{k:'sides',label:'Sides',min:3,max:16}, star:{k:'points',label:'Points',min:3,max:16},
+  rrect:{k:'radius',label:'Corner',min:1,max:32}, bubble:{k:'radius',label:'Corner',min:1,max:32}, spiral:{k:'turns',label:'Turns',min:1,max:12}};
+Object.assign(S,{shape:'rect', sides:6, points:5, radius:4, turns:3, thick:1});
+
+// Vertices for polygon shapes, fitted to the drag box.
+function polyVerts(kind, ax, ay, bx, by){
   const cx=(ax+bx)/2, cy=(ay+by)/2, rx=(bx-ax)/2, ry=(by-ay)/2;
-  if(tool==='triangle') return [[cx,ay],[bx,by],[ax,by]];
-  if(tool==='diamond')  return [[cx,ay],[bx,cy],[cx,by],[ax,cy]];
-  if(tool==='star'){ const v=[]; for(let i=0;i<10;i++){ const ang=(-90+i*36)*Math.PI/180, rr=(i%2===0)?1:0.42; v.push([cx+Math.cos(ang)*rx*rr, cy+Math.sin(ang)*ry*rr]); } return v; }
-  if(tool==='heart'){ // parametric heart, auto-fitted into the box
+  if(kind==='triangle') return [[cx,ay],[bx,by],[ax,by]];
+  if(kind==='diamond')  return [[cx,ay],[bx,cy],[cx,by],[ax,cy]];
+  if(kind==='polygon'){ const n=S.sides, v=[]; for(let i=0;i<n;i++){ const ang=(-90+i*360/n)*Math.PI/180; v.push([cx+Math.cos(ang)*rx, cy+Math.sin(ang)*ry]); } return v; }
+  if(kind==='star'){ const n=S.points, v=[], inner=n<=4?0.5:0.42; for(let i=0;i<n*2;i++){ const ang=(-90+i*180/n)*Math.PI/180, rr=(i%2===0)?1:inner; v.push([cx+Math.cos(ang)*rx*rr, cy+Math.sin(ang)*ry*rr]); } return v; }
+  if(kind==='heart'){ // parametric heart, auto-fitted into the box
     const pts=[]; let mnx=1e9,mxx=-1e9,mny=1e9,mxy=-1e9;
     for(let i=0;i<=64;i++){ const t=i/64*2*Math.PI;
       const hx=16*Math.pow(Math.sin(t),3);
@@ -1187,12 +1256,96 @@ function polyFillCells(v, ay, by){ const out=[];
     for(let k=0;k+1<xs.length;k+=2){ const xl=Math.round(xs[k]), xr=Math.round(xs[k+1]); for(let x=xl;x<=xr;x++) out.push([x,y]); } }
   return out;
 }
+// Remove the "L" corners a stepped path leaves (pixel-perfect lines): drop a cell whose neighbours touch diagonally.
+function pixelPerfect(path){
+  const out=[];
+  for(let i=0;i<path.length;i++){
+    const c=path[i], p=out[out.length-1], n=path[i+1];
+    if(p && p[0]===c[0] && p[1]===c[1]) continue;
+    if(p && n && Math.abs(p[0]-n[0])===1 && Math.abs(p[1]-n[1])===1 && (c[0]===p[0]||c[1]===p[1]) && (c[0]===n[0]||c[1]===n[1])) continue;
+    out.push(c);
+  }
+  return out;
+}
+function pathThrough(pts){ const out=[]; for(let i=1;i<pts.length;i++) bresInto(pts[i-1][0],pts[i-1][1],pts[i][0],pts[i][1],out); if(pts.length===1) out.push([Math.round(pts[0][0]),Math.round(pts[0][1])]); return pixelPerfect(out); }
+
+// Filled mask of a closed shape as a Set of "x,y" keys plus its cells.
+const ck2=(x,y)=>x+','+y;
+function maskOf(kind, ax, ay, bx, by){
+  const cells=[];
+  if(kind==='rect'){ for(let y=ay;y<=by;y++) for(let x=ax;x<=bx;x++) cells.push([x,y]); }
+  else if(kind==='ellipse'){
+    const cx=(ax+bx)/2, cy=(ay+by)/2, rx=(bx-ax)/2+0.5, ry=(by-ay)/2+0.5;
+    for(let y=ay;y<=by;y++) for(let x=ax;x<=bx;x++){ const nx=(x-cx)/rx, ny=(y-cy)/ry; if(nx*nx+ny*ny<=1) cells.push([x,y]); }
+  }
+  else if(kind==='rrect' || kind==='bubble'){
+    const tail = kind==='bubble' ? Math.max(2, Math.round((by-ay)*0.22)) : 0, by2=by-tail;
+    const r=Math.max(0, Math.min(S.radius, Math.floor((bx-ax)/2), Math.floor((by2-ay)/2)));
+    for(let y=ay;y<=by2;y++) for(let x=ax;x<=bx;x++){
+      const qx = x<ax+r ? ax+r-x : x>bx-r ? x-(bx-r) : 0, qy = y<ay+r ? ay+r-y : y>by2-r ? y-(by2-r) : 0;
+      if(qx===0||qy===0 || (qx-0.5)*(qx-0.5)+(qy-0.5)*(qy-0.5) <= r*r) cells.push([x,y]);
+    }
+    if(tail){ const tx=ax+Math.max(r, Math.round((bx-ax)*0.18)), tw=Math.max(2, Math.round((bx-ax)*0.16));
+      for(const c of polyFillCells([[tx,by2],[tx+tw,by2],[tx,by]], by2, by)) cells.push(c); }
+  }
+  else { const v=polyVerts(kind, ax,ay,bx,by); for(const c of polyFillCells(v,ay,by)) cells.push(c); for(const c of polyOutlineCells(v)) cells.push(c); }
+  const set=new Set(); const uniq=[];
+  for(const c of cells){ const k=ck2(c[0],c[1]); if(!set.has(k)){ set.add(k); uniq.push(c); } }
+  return {set, cells:uniq};
+}
+// Cells of the mask that are within `t` steps of its outside: the outline at thickness t.
+function edgeOf(mask, t){
+  let inner=mask.set, cells=mask.cells, ring=[];
+  for(let step=0; step<t && cells.length; step++){
+    const keep=[], next=new Set();
+    for(const [x,y] of cells){
+      if(inner.has(ck2(x-1,y)) && inner.has(ck2(x+1,y)) && inner.has(ck2(x,y-1)) && inner.has(ck2(x,y+1))){ keep.push([x,y]); next.add(ck2(x,y)); }
+      else ring.push([x,y]);
+    }
+    inner=next; cells=keep;
+  }
+  return ring;
+}
+// Thicken a path by stamping the brush tip shape at each cell.
+function thicken(path, t){
+  if(t<=1) return path;
+  const set=new Set(), out=[], fp=footprint(t);
+  for(const [x,y] of path) for(const [dx,dy] of fp){ const k=ck2(x+dx,y+dy); if(!set.has(k)){ set.add(k); out.push([x+dx,y+dy]); } }
+  return out;
+}
+function arrowCells(x0,y0,x1,y1,fill,t){
+  const dx=x1-x0, dy=y1-y0, len=Math.hypot(dx,dy)||1, ux=dx/len, uy=dy/len, px=-uy, py=ux;
+  const head=Math.max(2, Math.min(len*0.45, Math.max(3, len*0.3)));
+  if(fill){
+    const sw=Math.max(1, len*0.12), hw=Math.max(2, len*0.28), bx=x1-ux*head, by=y1-uy*head;
+    const v=[[x0+px*sw,y0+py*sw],[bx+px*sw,by+py*sw],[bx+px*hw,by+py*hw],[x1,y1],[bx-px*hw,by-py*hw],[bx-px*sw,by-py*sw],[x0-px*sw,y0-py*sw]];
+    let ay=Infinity, byy=-Infinity; v.forEach(p=>{ ay=Math.min(ay,p[1]); byy=Math.max(byy,p[1]); });
+    const out=polyFillCells(v,ay,byy); for(const c of polyOutlineCells(v)) out.push(c); return out;
+  }
+  const out=[]; bresInto(x0,y0,x1,y1,out);
+  const c=Math.cos(Math.PI/6), s=Math.sin(Math.PI/6);
+  const lx=x1-head*(ux*c - uy*s), ly=y1-head*(uy*c + ux*s), rx=x1-head*(ux*c + uy*s), ry=y1-head*(uy*c - ux*s);
+  bresInto(x1,y1,lx,ly,out); bresInto(x1,y1,rx,ry,out);
+  return thicken(out, t);
+}
+function spiralCells(ax,ay,bx,by,t){
+  const cx=(ax+bx)/2, cy=(ay+by)/2, rx=(bx-ax)/2, ry=(by-ay)/2, turns=S.turns, n=Math.max(24, Math.round(turns*Math.max(rx,ry)*4)), pts=[];
+  for(let i=0;i<=n;i++){ const f=i/n, ang=f*turns*2*Math.PI-Math.PI/2; pts.push([cx+Math.cos(ang)*rx*f, cy+Math.sin(ang)*ry*f]); }
+  return thicken(pathThrough(pts), t);
+}
+// Quadratic Bézier through a control point, sampled finely and joined pixel-perfect.
+function curveCells(a,c,b,t){
+  const n=Math.max(8, Math.ceil((Math.hypot(c.x-a.x,c.y-a.y)+Math.hypot(b.x-c.x,b.y-c.y))*1.5)), pts=[];
+  for(let i=0;i<=n;i++){ const u=i/n, v=1-u; pts.push([v*v*a.x+2*v*u*c.x+u*u*b.x, v*v*a.y+2*v*u*c.y+u*u*b.y]); }
+  return thicken(pathThrough(pts), t);
+}
 
 // Return the list of cells for a shape (used for both preview + commit).
 function shapeCells(tool, a, b, shift){
   let {x:x0,y:y0}=a, {x:x1,y:y1}=b;
+  const kind = tool==='shape' ? S.shape : tool, t=S.thick;
   if(shift){
-    if(tool==='line'){
+    if(tool==='line' || kind==='arrow'){
       const ddx=x1-x0, ddy=y1-y0, adx=Math.abs(ddx), ady=Math.abs(ddy);
       if(adx>ady*2) y1=y0; else if(ady>adx*2) x1=x0;
       else { const m=Math.max(adx,ady); x1=x0+Math.sign(ddx)*m; y1=y0+Math.sign(ddy)*m; }
@@ -1201,30 +1354,107 @@ function shapeCells(tool, a, b, shift){
       x1=x0+Math.sign(x1-x0||1)*m; y1=y0+Math.sign(y1-y0||1)*m;
     }
   }
-  const cells=[];
-  if(tool==='line'){
-    let X=x0,Y=y0, dx=Math.abs(x1-x0), dy=-Math.abs(y1-y0), sx=x0<x1?1:-1, sy=y0<y1?1:-1, err=dx+dy;
-    for(;;){ cells.push([X,Y]); if(X===x1&&Y===y1)break; const e2=2*err; if(e2>=dy){err+=dy;X+=sx;} if(e2<=dx){err+=dx;Y+=sy;} }
-  } else {
-    const ax=Math.min(x0,x1), ay=Math.min(y0,y1), bx=Math.max(x0,x1), by=Math.max(y0,y1);
-    if(tool==='rect'){
-      if(S.shapeFill){ for(let y=ay;y<=by;y++) for(let x=ax;x<=bx;x++) cells.push([x,y]); }
-      else { for(let x=ax;x<=bx;x++){cells.push([x,ay]);cells.push([x,by]);} for(let y=ay+1;y<by;y++){cells.push([ax,y]);cells.push([bx,y]);} }
-    } else if(tool==='ellipse'){
-      const cx=(ax+bx)/2, cy=(ay+by)/2, rx=(bx-ax)/2+0.001, ry=(by-ay)/2+0.001;
-      const inside=(x,y)=>{ const nx=(x-cx)/(rx+.5), ny=(y-cy)/(ry+.5); return nx*nx+ny*ny<=1; };
-      for(let y=ay;y<=by;y++) for(let x=ax;x<=bx;x++){
-        if(!inside(x,y)) continue;
-        if(S.shapeFill) cells.push([x,y]);
-        else if(!(inside(x-1,y)&&inside(x+1,y)&&inside(x,y-1)&&inside(x,y+1))) cells.push([x,y]);
-      }
-    } else {                              // polygon shapes: triangle / diamond / star / heart
-      const v=polyVerts(tool, ax,ay,bx,by);
-      if(S.shapeFill) for(const c of polyFillCells(v,ay,by)) cells.push(c);
-      for(const c of polyOutlineCells(v)) cells.push(c);
-    }
+  if(tool==='line'){ const out=[]; bresInto(x0,y0,x1,y1,out); return thicken(out, t); }
+  if(kind==='arrow') return arrowCells(x0,y0,x1,y1,S.shapeFill,t);
+  const ax=Math.min(x0,x1), ay=Math.min(y0,y1), bx=Math.max(x0,x1), by=Math.max(y0,y1);
+  if(kind==='spiral') return spiralCells(ax,ay,bx,by,t);
+  const mask=maskOf(kind, ax,ay,bx,by);
+  return S.shapeFill ? mask.cells : edgeOf(mask, t);
+}
+
+// --- brushes ----------------------------------------------------------------
+// Tip: square or round. Style: solid, pattern, dither, texture or scatter. Jitter adds a little natural variation.
+// Patterns, dither and textures line up with the board's grid, so separate strokes join seamlessly.
+Object.assign(S,{tip:'square', style:'solid', pattern:'checker', texture:'grass', dither:8, jitter:false,
+  fillMode:'solid', gradTo:'#1D2B53', gradDither:true});
+const BRUSH_SIZES=[1,2,3,4,6,8,12,16];
+const PATTERNS={ // 8×8, 1 = paint
+  checker:['10101010','01010101'], checker2:['11001100','11001100','00110011','00110011'],
+  hlines:['11111111','00000000'], vlines:['10'], diag:['10000000','01000000','00100000','00010000','00001000','00000100','00000010','00000001'],
+  dots:['10001000','00000000','00100010','00000000'], cross:['10000001','01000010','00100100','00011000','00011000','00100100','01000010','10000001'],
+  grid:['11111111','10001000','10001000','10001000'] };
+const PATTERN_NAMES={checker:'Checker', checker2:'Big checker', hlines:'Lines across', vlines:'Lines down', diag:'Diagonal', dots:'Dots', cross:'Cross-hatch', grid:'Grid'};
+const BAYER4=[0,8,2,10, 12,4,14,6, 3,11,1,9, 15,7,13,5];
+// Original 16×16 textures. 1 = dark, 2 = your colour, 3 = light, 4 = darkest, . = leave empty.
+const TEXTURES={
+  grass:['2222222222222222','2232222222223222','2232222312223222','2222223122222122','2122222222222122','2122232222222222','2222232221222222','2222222221222322',
+         '2223222222222322','2223222232222222','2122222232212222','2122122222212222','2222122223222222','2222222223222212','2322222222222212','2322221222222222'],
+  bricks:['1111111111111111','3333333133333331','2222222122222221','2222222122222221','1111111111111111','3331333333313333','2221222222212222','2221222222212222',
+          '1111111111111111','3333333133333331','2222222122222221','2222222122222221','1111111111111111','3331333333313333','2221222222212222','2221222222212222'],
+  stone:['1111111111111111','1233321122333221','1232221123222221','1222211122222211','1122111112221111','1111233321111231','1222322222112321','1232222222212221',
+         '1222222222112221','1122222221112211','1111222211111111','3321111111233321','2221122331222221','2221232222222211','2211222222222111','1111122222111111'],
+  wood:['2222222222222222','2223333222222222','2222222222111222','2222222222222222','4444444444444444','2222222222222222','2222211112222222','2233322222222333',
+        '2222222222222222','4444444444444444','2222222222222222','2222222333322222','2112222222222222','2222222222221112','2222222222222222','4444444444444444'],
+  water:['2222222222222222','2223322222222222','2232232222222222','2222223322222222','2222222222222222','2222222222233222','2222222222322322','3322222222222233',
+         '2222222222222222','2233222222222222','2322322222222222','2222233222222222','2222222222222222','2222222223322222','2222222232232222','2222222222223322'],
+  clouds:['................','................','.....3333.......','....322223......','..3322222233....','.322222222223...','3222222222222...','2222222222222333',
+          '2222222222222222','1222222222222221','.11222222222211.','...1111111111...','................','................','................','................'] };
+const TEXTURE_NAMES={grass:'Grass', bricks:'Bricks', stone:'Stone', wood:'Wood', water:'Water', clouds:'Clouds'};
+
+// Lighten (f>0) or darken (f<0) a packed colour, keeping its alpha.
+function shade(v,f){ const a=v>>>24; let r=v&255, g=(v>>>8)&255, b=(v>>>16)&255;
+  if(f>0){ r+=(255-r)*f; g+=(255-g)*f; b+=(255-b)*f; } else { r*=1+f; g*=1+f; b*=1+f; }
+  return pack(r+.5|0, g+.5|0, b+.5|0, a); }
+// Small stable hash noise for a cell, so going over the same cell twice in one stroke gives the same result.
+let strokeSeed=1;
+function noise(x,y){ let h=(x*374761393 + y*668265263 + strokeSeed*2246822519)|0; h=(h^(h>>>13))*1274126177|0; return ((h^(h>>>16))>>>0)/4294967296; }
+
+const fpCache=new Map();
+function footprint(n, tip){
+  tip=tip||S.tip; const key=tip+n; let fp=fpCache.get(key); if(fp) return fp;
+  fp=[]; const o=(n-1)>>1, r=n/2;
+  for(let j=0;j<n;j++) for(let i=0;i<n;i++){
+    if(tip==='round' && n>2){ const dx=i+.5-r, dy=j+.5-r; if(dx*dx+dy*dy>r*r+.25) continue; }
+    fp.push([i-o, j-o]); }
+  fpCache.set(key,fp); return fp;
+}
+const patBit=(name,x,y)=>{ const p=PATTERNS[name]||PATTERNS.checker, row=p[((y%p.length)+p.length)%p.length]; return row.charCodeAt(((x%row.length)+row.length)%row.length)===49; };
+const texAt=(name,x,y)=>{ const t=TEXTURES[name]||TEXTURES.grass; return t[y&15].charAt(x&15); };
+// Colour a styled brush or fill puts at one cell, or null to leave the cell alone.
+function styledValue(style, x, y, val){
+  if(val===0) return 0;                                   // erasing is always solid
+  let v=val;
+  if(style==='pattern'){ if(!patBit(S.pattern,x,y)) return null; }
+  else if(style==='dither'){ if(BAYER4[((y&3)<<2)|(x&3)] >= S.dither) return null; }
+  else if(style==='texture'){ const ch=texAt(S.texture,x,y); if(ch==='.') return null;
+    v = ch==='1'?shade(val,-.28) : ch==='3'?shade(val,.28) : ch==='4'?shade(val,-.5) : val; }
+  if(S.jitter) v=shade(v, (noise(x,y)-.5)*.22);
+  return v;
+}
+// stamp the brush centred on a cell
+function stamp(x,y,val){
+  const n=S.brush, style = val===0 ? 'solid' : (S.tool==='eraser' ? 'solid' : S.style);
+  if(style==='scatter'){
+    // a few dots sprayed around the cell, more for bigger brushes
+    const r=Math.max(1.5, n*1.2), count=Math.max(1, Math.round(n*0.8));
+    for(let i=0;i<count;i++){ const ang=Math.random()*Math.PI*2, d=Math.sqrt(Math.random())*r;
+      const px=Math.round(x+Math.cos(ang)*d), py=Math.round(y+Math.sin(ang)*d);
+      putCell(px,py, S.jitter?shade(val,(Math.random()-.5)*.22):val); }
+    return;
   }
-  return cells;
+  const jx = S.jitter && n>2 ? Math.round((noise(x,y)-.5)*2) : 0, jy = S.jitter && n>2 ? Math.round((noise(y,x)-.5)*2) : 0;
+  for(const [dx,dy] of footprint(n)){ const cx=x+dx+jx, cy=y+dy+jy;
+    const v = style==='solid' && !S.jitter ? val : styledValue(style, cx, cy, val);
+    if(v!==null) putCell(cx, cy, v); }
+}
+function brushSpan(){ return (S.tool==='pencil'||S.tool==='eraser')?S.brush:(SHAPE_TOOLS.has(S.tool)?S.thick:1); }
+
+// What a fill paints at each cell for the current fill mode (null = plain solid fill).
+function fillPaint(target){
+  const val=curPacked();
+  if(S.fillMode==='solid' && !S.jitter) return null;
+  const style = S.fillMode==='solid' ? 'solid' : S.fillMode;
+  return (x,y)=>{ const v=styledValue(style,x,y,val); return v===null ? target : v; };
+}
+// A gradient from your colour to the "to" colour along the line you dragged, smooth or dithered.
+function gradientPaint(a,b){
+  const A=curPacked(), c=parseColor(S.gradTo)||{r:0,g:0,b:0,a:255}, B=pack(c.r,c.g,c.b,c.a==null?255:c.a);
+  const dx=b.x-a.x, dy=b.y-a.y, L2=dx*dx+dy*dy||1;
+  const mix=(t)=>pack(((A&255)*(1-t)+(B&255)*t)+.5|0, (((A>>>8)&255)*(1-t)+((B>>>8)&255)*t)+.5|0, (((A>>>16)&255)*(1-t)+((B>>>16)&255)*t)+.5|0, ((A>>>24)*(1-t)+(B>>>24)*t)+.5|0);
+  return (x,y)=>{ const t=clamp(((x-a.x)*dx+(y-a.y)*dy)/L2, 0, 1);
+    if(S.gradDither){ const steps=4, q=t*steps, lo=Math.floor(q), f=q-lo;   // 5 colour steps, ordered-dithered between them
+      const pick = f*16 > BAYER4[((y&3)<<2)|(x&3)] ? lo+1 : lo; return mix(Math.min(steps,pick)/steps); }
+    return mix(t); };
 }
 
 function drawPreview(){
@@ -1306,6 +1536,9 @@ function warnHidden(){
   const now=performance.now(); if(now-hiddenWarned>1500){ hiddenWarned=now; toast('This layer is hidden. Show it to draw on it.', true); }
   return true;
 }
+function snapCell(c){ return typeof snapToGuides==='function' ? snapToGuides(c) : c; }
+let curveState=null;          // curve tool: {a,b} after the first drag, waiting for the bend
+let gradStart=null;           // fill tool in gradient mode: where the drag started
 function startTool(e, opts){
   const c=eventCell(e);
   const altPick = e.altKey && (S.tool==='pencil'||S.tool==='eraser');
@@ -1314,9 +1547,14 @@ function startTool(e, opts){
   if(tool==='pan'){ activePointer=e.pointerId; startPan(e); return; }
   if(tool==='eyedropper'){ activePointer=e.pointerId; strokeTool=tool; drawing=true; pickAt(c.x,c.y); return; }
   if(warnHidden()) return;
-  if(tool==='fill'){ if(inside(c.x,c.y)) floodFill(c.x,c.y); return; }
-  activePointer=e.pointerId; strokeTool=tool; strokeStart=performance.now();
-  if(SHAPE_TOOLS.has(tool)){ shapeStart=c; preview=shapeCells(tool, c, c, e.shiftKey); drawing=true; scheduleRender(); return; }
+  if(tool==='fill'){
+    if(S.fillMode==='gradient'){ if(!inside(c.x,c.y)) return; activePointer=e.pointerId; strokeTool='gradient'; strokeStart=performance.now(); gradStart=c; drawing=true; preview=shapeCells('line',c,c); scheduleRender(); return; }
+    if(inside(c.x,c.y)){ strokeSeed++; const L=S.layers[S.active]; floodFill(c.x,c.y, fillPaint(getPx(L,c.x,c.y))); }
+    return;
+  }
+  activePointer=e.pointerId; strokeTool=tool; strokeStart=performance.now(); strokeSeed++;
+  if(tool==='curve' && curveState){ curveState.c=c; preview=curveCells(curveState.a, c, curveState.b, S.thick); drawing=true; scheduleRender(); return; }
+  if(SHAPE_TOOLS.has(tool)){ shapeStart=c; preview=shapeCells(tool==='curve'?'line':tool, c, c, e.shiftKey); drawing=true; scheduleRender(); return; }
   drawing=true; beginStroke();
   strokeVal = tool==='eraser' ? 0 : curPacked();
   // Shift-click with the pencil draws a straight line from the last painted pixel
@@ -1326,18 +1564,36 @@ function startTool(e, opts){
 }
 function moveTool(e){
   if(!drawing) return;
-  const c=eventCell(e);
+  const c=snapCell(eventCell(e));
   if(strokeTool==='eyedropper'){ pickAt(c.x,c.y); return; }
-  if(shapeStart){ preview=shapeCells(strokeTool, shapeStart, c, e.shiftKey); scheduleRender(); return; }
+  if(strokeTool==='gradient'){ preview=shapeCells('line',gradStart,c); gradStart.end=c; scheduleRender(); return; }
+  if(strokeTool==='curve' && curveState && curveState.c){ curveState.c=c; preview=curveCells(curveState.a, c, curveState.b, S.thick); scheduleRender(); return; }
+  if(shapeStart){ preview=shapeCells(strokeTool==='curve'?'line':strokeTool, shapeStart, c, e.shiftKey); shapeStart.end=c; scheduleRender(); return; }
   if(lastCell) lineStamp(lastCell.x,lastCell.y,c.x,c.y,strokeVal);
   lastCell=c; scheduleRender();
 }
+function commitCells(cells){
+  const val=curPacked(); beginStroke();
+  for(const [x,y] of cells) putCell(x,y,val);
+  endStroke(); refreshLayerThumb(S.active);
+}
 function endTool(){
-  if(shapeStart && preview){
-    const val=curPacked(); beginStroke();
-    for(const [x,y] of preview) putCell(x,y,val);
-    endStroke(); refreshLayerThumb(S.active);
-  } else if(drawing && pending){
+  if(strokeTool==='gradient' && gradStart){
+    const end=gradStart.end||gradStart, a={x:gradStart.x,y:gradStart.y};
+    preview=null; gradStart=null; drawing=false; activePointer=null; strokeTool=null;
+    const L=S.layers[S.active];
+    floodFill(a.x,a.y, end.x===a.x&&end.y===a.y ? fillPaint(getPx(L,a.x,a.y)) : gradientPaint(a,end));
+    scheduleRender(); return;
+  }
+  if(strokeTool==='curve' && curveState && curveState.c){ commitCells(preview); curveState=null; }
+  else if(strokeTool==='curve' && shapeStart){
+    // first drag of a curve sets its two ends; the next press (or drag) bends it
+    const end=shapeStart.end||shapeStart;
+    if(end.x!==shapeStart.x || end.y!==shapeStart.y){ curveState={a:{x:shapeStart.x,y:shapeStart.y}, b:{x:end.x,y:end.y}}; preview=shapeCells('line',curveState.a,curveState.b);
+      shapeStart=null; drawing=false; activePointer=null; strokeTool=null; scheduleRender(); return; }
+  }
+  else if(shapeStart && preview) commitCells(preview);
+  else if(drawing && pending){
     endStroke(); refreshLayerThumb(S.active); if(lastCell) lastPaintCell=lastCell;
   }
   shapeStart=null; preview=null; drawing=false; lastCell=null; activePointer=null; strokeTool=null; scheduleRender();
@@ -1345,8 +1601,11 @@ function endTool(){
 // Throw away the stroke in progress without touching history.
 function cancelTool(){
   revertPending();
+  curveState=null; gradStart=null;
   shapeStart=null; preview=null; drawing=false; lastCell=null; activePointer=null; strokeTool=null; scheduleRender();
 }
+// While a curve waits for its bend, moving the pointer shows where it will go.
+function curveHover(c){ if(curveState && !drawing){ preview=curveCells(curveState.a, c, curveState.b, S.thick); scheduleRender(); } }
 
 function onDown(e){
   if(e.pointerType==='touch'){ touchDown(e); return; }
@@ -1366,7 +1625,7 @@ function onMove(e){
   updateStatusCell(c.x,c.y);
   // track the hover cell for the brush outline; only re-render when it actually changes
   const nh = inside(c.x,c.y) ? {x:c.x,y:c.y} : null;
-  if((!nh)!==(!hoverCell) || (nh&&hoverCell&&(nh.x!==hoverCell.x||nh.y!==hoverCell.y))){ hoverCell=nh; scheduleRender(); }
+  if((!nh)!==(!hoverCell) || (nh&&hoverCell&&(nh.x!==hoverCell.x||nh.y!==hoverCell.y))){ hoverCell=nh; scheduleRender(); if(nh && S.tool==='curve') curveHover(snapCell(nh)); }
   if(e.pointerId===activePointer) moveTool(e);
 }
 function onUp(e){
@@ -1391,7 +1650,7 @@ function touchDown(e){
     tapInfo={start:performance.now(), max:1, moved:false, x:e.clientX, y:e.clientY};
     longPicked=false; touchDeferred=null; hoverCell=null;
     clearTimeout(longTimer); longTimer=setTimeout(()=>longPress(e.pointerId), LONG_PRESS_MS);
-    if(S.tool==='fill' || S.tool==='eyedropper'){ touchDeferred={clientX:e.clientX, clientY:e.clientY}; return; }
+    if((S.tool==='fill' && S.fillMode!=='gradient') || S.tool==='eyedropper'){ touchDeferred={clientX:e.clientX, clientY:e.clientY}; return; }
     startTool(e);
     return;
   }
@@ -1432,7 +1691,7 @@ function touchUp(e){
   else if(tap && ti.max===3){ redo(); toast('Redo'); }
   else if(touchDeferred && ti && ti.max===1 && !ti.moved && !longPicked){
     const c=eventCell(touchDeferred);
-    if(S.tool==='fill'){ if(!warnHidden() && inside(c.x,c.y)) floodFill(c.x,c.y); } else pickAt(c.x,c.y);
+    if(S.tool==='fill'){ if(!warnHidden() && inside(c.x,c.y)){ strokeSeed++; floodFill(c.x,c.y, fillPaint(getPx(S.layers[S.active],c.x,c.y))); } } else pickAt(c.x,c.y);
   }
   touchDeferred=null; longPicked=false;
 }
@@ -2176,17 +2435,13 @@ const TOOLS=[
   {id:'eyedropper',key:'I',name:'Eyedropper',icon:'i-dropper'},
   {id:'sep'},
   {id:'line',key:'L',name:'Line',icon:'i-line'},
-  {id:'rect',key:'R',name:'Rectangle',icon:'i-rect'},
-  {id:'ellipse',key:'O',name:'Ellipse',icon:'i-ellipse'},
-  {id:'triangle',key:'T',name:'Triangle',icon:'i-triangle'},
-  {id:'diamond',key:'D',name:'Diamond',icon:'i-diamond'},
-  {id:'star',key:'S',name:'Star',icon:'i-star'},
-  {id:'heart',key:'H',name:'Heart',icon:'i-heart'},
+  {id:'curve',key:'C',name:'Curve',icon:'i-curve'},
+  {id:'shape',key:'U',name:'Shapes',icon:'i-rect'},
   {id:'sep'},
   {id:'pan',key:'Space',name:'Pan',icon:'i-hand'},
 ];
-// every shape tool except the freehand pencil/eraser; drives shape-fill UI + drag preview
-const SHAPE_TOOLS=new Set(['line','rect','ellipse','triangle','diamond','star','heart']);
+// tools that drag out a preview before they draw
+const SHAPE_TOOLS=new Set(['line','curve','shape']);
 function buildToolbar(){
   const rail=$('#toolrail');
   TOOLS.forEach(t=>{
@@ -2200,22 +2455,69 @@ function buildToolbar(){
     b.addEventListener('click',()=>setTool(t.id));
     rail.appendChild(b);
   });
+  buildShapeMenu();
+}
+const show=(sel,on)=>{ $(sel).style.display=on?'flex':'none'; };
+function syncToolOpts(){
+  const id=S.tool, painting=id==='pencil'||id==='eraser', drags=SHAPE_TOOLS.has(id);
+  const st = id==='pencil' ? S.style : id==='fill' ? S.fillMode : null;
+  show('#brushGrp', painting);
+  show('#thickGrp', drags && !(id==='shape' && S.shapeFill && S.shape!=='spiral'));
+  show('#tipGrp', painting || drags);
+  show('#styleGrp', id==='pencil');
+  show('#fillModeGrp', id==='fill');
+  show('#patGrp', st==='pattern'); show('#texGrp', st==='texture'); show('#ditherGrp', st==='dither');
+  show('#gradGrp', id==='fill' && S.fillMode==='gradient');
+  show('#jitterGrp', id==='pencil' || (id==='fill' && S.fillMode!=='gradient'));
+  show('#shapeGrp', id==='shape');
+  show('#shapeFillGrp', id==='shape' && S.shape!=='spiral');
+  const opt=SHAPE_OPTS[S.shape];
+  $('#shapeParamWrap').style.display = id==='shape' && opt ? 'flex' : 'none';
+  if(opt){ $('#shapeParamLbl').textContent=opt.label; const inp=$('#shapeParam'); inp.min=opt.min; inp.max=opt.max; inp.value=S[opt.k]; }
 }
 function setTool(id){
-  S.tool=id;
+  if(id!=='curve') curveState=null;
+  S.tool=id; preview=null;
   document.querySelectorAll('.tool').forEach(b=>{ const on=b.dataset.tool===id; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on?'true':'false'); });
-  $('#shapeFillGrp').style.display=(SHAPE_TOOLS.has(id)&&id!=='line')?'flex':'none';
-  $('#brushGrp').style.display=(id==='pencil'||id==='eraser')?'flex':'none';
-  updateCursor();
+  syncToolOpts(); updateCursor(); scheduleRender();
+}
+// Pick which shape the Shapes tool draws (also from the R, O, T, D, P, S, H and A keys).
+function setShape(id){
+  S.shape=id; const sh=SHAPES.find(s=>s.id===id)||SHAPES[0];
+  const use=`<svg><use href="#${sh.icon}"/></svg>`;
+  const rb=document.querySelector('.tool[data-tool="shape"]'); if(rb){ rb.querySelector('svg').outerHTML=use; rb.dataset.tipname='Shapes: '+sh.name; refreshTips(); }
+  $('#shapePick').innerHTML=use;
+  document.querySelectorAll('#shapeMenu button').forEach(b=>b.classList.toggle('on', b.dataset.shape===id));
+  if(S.tool!=='shape') setTool('shape'); else syncToolOpts();
+}
+function buildShapeMenu(){
+  const m=$('#shapeMenu');
+  SHAPES.forEach(sh=>{ const b=document.createElement('button'); b.dataset.shape=sh.id; b.setAttribute('role','menuitem');
+    b.setAttribute('aria-label', sh.name+(sh.key?` (${sh.key})`:'')); b.title=sh.name+(sh.key?` (${sh.key})`:'');
+    b.innerHTML=`<svg><use href="#${sh.icon}"/></svg>`;
+    b.addEventListener('click',()=>{ setShape(sh.id); toggleShapeMenu(false); });
+    m.appendChild(b); });
+}
+function toggleShapeMenu(open){ const m=$('#shapeMenu'); open = open==null ? !m.classList.contains('show') : open;
+  m.classList.toggle('show', open); $('#shapePick').setAttribute('aria-expanded', open?'true':'false'); }
+function sizeDots(wrap, sizes, cur, onPick){
+  wrap.innerHTML='';
+  sizes.forEach(n=>{ const i=document.createElement('i'); i.dataset.n=n; i.title=n+' px'; i.setAttribute('role','button'); i.setAttribute('aria-label', n+' pixels');
+    i.style.setProperty('--d', Math.min(14, 2+n)+'px');
+    i.addEventListener('click',()=>onPick(n)); wrap.appendChild(i); });
 }
 function buildBrush(){
-  const dots=$('#brushDots'); dots.innerHTML='';
-  [1,2,3,4,6,8].forEach(n=>{ const i=document.createElement('i'); i.dataset.n=n; i.title=n+' px';
-    i.addEventListener('click',()=>setBrush(n)); dots.appendChild(i); });
-  setBrush(S.brush);
+  sizeDots($('#brushDots'), BRUSH_SIZES, S.brush, setBrush);
+  sizeDots($('#thickDots'), [1,2,3,4,6,8], S.thick, setThick);
+  setBrush(S.brush); setThick(S.thick);
+  $('#patSel').innerHTML=Object.keys(PATTERNS).map(k=>`<option value="${k}">${PATTERN_NAMES[k]}</option>`).join('');
+  $('#texSel').innerHTML=Object.keys(TEXTURES).map(k=>`<option value="${k}">${TEXTURE_NAMES[k]}</option>`).join('');
 }
 function setBrush(n){ S.brush=n; $('#brushVal').textContent=n;
-  document.querySelectorAll('#brushDots i').forEach(i=>i.classList.toggle('on', +i.dataset.n===n)); }
+  document.querySelectorAll('#brushDots i').forEach(i=>i.classList.toggle('on', +i.dataset.n===n)); scheduleRender(); }
+function setThick(n){ S.thick=n; $('#thickVal').textContent=n;
+  document.querySelectorAll('#thickDots i').forEach(i=>i.classList.toggle('on', +i.dataset.n===n)); scheduleRender(); }
+function setTip(t){ S.tip=t; document.querySelectorAll('#tipSeg button').forEach(b=>b.classList.toggle('on', b.dataset.tipshape===t)); }
 
 /* presets in new modal */
 function buildPresets(){
@@ -2461,7 +2763,21 @@ function init(){
   [ 'rIn','gIn','bIn','hIn','sIn','lIn','aIn'].forEach(id=>$('#'+id).addEventListener('change',addRecent));
 
   /* shape fill switch */
-  $('#shapeFillSw').addEventListener('click',()=>{ S.shapeFill=!S.shapeFill; setSwitch($('#shapeFillSw'),S.shapeFill); });
+  $('#shapeFillSw').addEventListener('click',()=>{ S.shapeFill=!S.shapeFill; setSwitch($('#shapeFillSw'),S.shapeFill); syncToolOpts(); });
+  /* brush, fill and shape options */
+  document.querySelectorAll('#tipSeg button').forEach(b=>b.addEventListener('click',()=>setTip(b.dataset.tipshape)));
+  $('#styleSel').addEventListener('change',e=>{ S.style=e.target.value; syncToolOpts(); });
+  $('#fillModeSel').addEventListener('change',e=>{ S.fillMode=e.target.value; syncToolOpts(); });
+  $('#patSel').addEventListener('change',e=>{ S.pattern=e.target.value; });
+  $('#texSel').addEventListener('change',e=>{ S.texture=e.target.value; });
+  $('#ditherLvl').addEventListener('input',e=>{ S.dither=+e.target.value; });
+  $('#gradTo').addEventListener('input',e=>{ S.gradTo=e.target.value; });
+  $('#gradDitherSw').addEventListener('click',()=>{ S.gradDither=!S.gradDither; setSwitch($('#gradDitherSw'),S.gradDither); });
+  $('#jitterSw').addEventListener('click',()=>{ S.jitter=!S.jitter; setSwitch($('#jitterSw'),S.jitter); });
+  $('#shapePick').addEventListener('click',e=>{ e.stopPropagation(); toggleShapeMenu(); });
+  document.addEventListener('pointerdown',e=>{ if(!e.target.closest('#shapeMenu,#shapePick')) toggleShapeMenu(false); });
+  $('#shapeParam').addEventListener('change',e=>{ const o=SHAPE_OPTS[S.shape]; if(!o) return; S[o.k]=clamp(Math.round(+e.target.value||o.min),o.min,o.max); e.target.value=S[o.k]; });
+  setShape(S.shape); setTool(S.tool);
 
   /* canvas transforms */
   $('#flipH').addEventListener('click',()=>flipBoard(true));
@@ -2582,13 +2898,14 @@ function zoomCenter(f){ const r=vCanvas.getBoundingClientRect(); zoomAt(r.width*
 
 /* keyboard: shortcuts use the physical key (e.code), so they work on any layout, Arabic or AZERTY included */
 function isTyping(){ const a=document.activeElement; return !!a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable); }
-const TOOL_KEYS={KeyB:'pencil',KeyE:'eraser',KeyG:'fill',KeyI:'eyedropper',KeyL:'line',KeyR:'rect',KeyO:'ellipse',KeyT:'triangle',KeyD:'diamond',KeyS:'star',KeyH:'heart'};
+const TOOL_KEYS={KeyB:'pencil',KeyE:'eraser',KeyG:'fill',KeyI:'eyedropper',KeyL:'line',KeyC:'curve',KeyU:'shape'};
+const SHAPE_KEYS={KeyR:'rect',KeyO:'ellipse',KeyT:'triangle',KeyD:'diamond',KeyP:'polygon',KeyS:'star',KeyH:'heart',KeyA:'arrow'};
 function onKey(e){
   const typing=isTyping();
   const mod = e.metaKey || e.ctrlKey;          // ⌘ on Mac, Ctrl on Windows / Linux / ChromeOS (both accepted everywhere)
   const code=e.code;
 
-  if(e.key==='Escape'){ if(tourStep>=0){ endTour(); return; } if(document.querySelector('.scrim.show')){ closeModals(); return; } if($('#sidepanel').classList.contains('open')){ setPanels(false); return; } }
+  if(e.key==='Escape'){ if(curveState||gradStart){ cancelTool(); return; } if(tourStep>=0){ endTour(); return; } if(document.querySelector('.scrim.show')){ closeModals(); return; } if($('#sidepanel').classList.contains('open')){ setPanels(false); return; } }
   if(mod && code==='KeyZ'){ e.preventDefault(); e.shiftKey?redo():undo(); return; }
   if(mod && code==='KeyY' && !IS_MAC){ e.preventDefault(); redo(); return; }
   if(mod && code==='KeyS'){ e.preventDefault(); saveProjectFile(e.shiftKey); return; }
@@ -2605,6 +2922,7 @@ function onKey(e){
 
   if(code==='Space'){ e.preventDefault(); if(!spaceDown){ spaceDown=true; updateCursor(); } return; }
   if(TOOL_KEYS[code]){ setTool(TOOL_KEYS[code]); return; }
+  if(SHAPE_KEYS[code]){ setShape(SHAPE_KEYS[code]); return; }
   switch(code){
     case 'Digit0': case 'Numpad0': fitView(); break;
     case 'BracketLeft': setBrush([1,2,3,4,6,8][Math.max(0,[1,2,3,4,6,8].indexOf(S.brush)-1)]); break;
