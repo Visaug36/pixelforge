@@ -45,6 +45,16 @@ PixelForge is one self-contained `index.html`. Download it, double-click it, and
 - **Linked cels**: a layer can share its pixels with the previous frame, so a background drawn once shows in every frame.
 - Undo works across frames and jumps to the frame it changes. A 64×64 animation with 60 frames steps through every frame in well under a second.
 
+### Pro drawing tools
+- **Mirror drawing**: across a vertical line, a horizontal line, or both for four-way symmetry. Drag the mirror line to move it.
+- **Pixel-perfect pencil** takes back the extra corner pixels a hand-drawn line leaves, so curves stay one pixel thin.
+- **Shade** (`K`) steps a pixel one shade lighter or darker (pick which in the tool bar), following your palette when the colour is in it. **Spray** (`Y`) sprinkles dots while you hold.
+- **Blend modes** per layer: normal, multiply, screen, overlay, add, darken, lighten and difference, plus **locked layers** and **layer groups** you can hide or show in one click.
+- **Replace a colour** (with tolerance) and **add an outline** around your art, on one frame or every frame.
+- **Custom brush** from a selection, stamped in its own colours or tinted to yours.
+- **Reference picture** to trace over, under or over the art, with its own opacity. It's saved with the project and never exported.
+- **Grid options**: the pixel grid on or off, plus a tile grid (like 8×8 or 16×16) in a colour you pick.
+
 ### Touch and pen
 | Gesture | Does |
 |---|---|
@@ -102,7 +112,7 @@ PixelForge shows the right labels for your computer (you can override this in Se
 | Paste as new layer | `Ctrl+Shift+V` | `⌘⇧V` |
 | Scale and rotate | `Ctrl+T` | `⌘T` |
 
-Same on every computer: `B` pencil · `E` eraser · `G` fill · `I` eyedropper · `L` line · `C` curve · `U` shapes · `M` select · `Q` lasso · `W` magic wand · `V` move · `R` rectangle · `O` ellipse · `T` triangle · `D` diamond · `P` polygon · `S` star · `H` heart · `A` arrow · hold `Space` to pan · `[` / `]` brush size · `0` fit zoom · `X` swap to transparent · right-click to erase · `?` shortcuts · `Delete` clears the selection · arrows nudge it · `Enter` places moved pixels · `Esc` cancels a curve or gradient, deselects and closes dialogs.
+Same on every computer: `B` pencil · `E` eraser · `G` fill · `I` eyedropper · `L` line · `C` curve · `U` shapes · `M` select · `Q` lasso · `W` magic wand · `V` move · `R` rectangle · `O` ellipse · `T` triangle · `D` diamond · `P` polygon · `S` star · `H` heart · `A` arrow · `Y` spray · `K` shade · hold `Space` to pan · `[` / `]` brush size · `0` fit zoom · `X` swap to transparent · right-click to erase · `?` shortcuts · `Delete` clears the selection · arrows nudge it · `Enter` places moved pixels · `Esc` cancels a curve or gradient, deselects and closes dialogs.
 
 ---
 

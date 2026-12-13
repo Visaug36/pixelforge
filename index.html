@@ -200,6 +200,8 @@ svg.pxi{shape-rendering:crispEdges}
 .pv-bar{display:flex; justify-content:space-between; align-items:center; padding:6px 10px; font:700 11px var(--mono); color:var(--muted); cursor:move; touch-action:none; background:var(--raise)}
 .pv-bar button{font-size:16px; color:var(--muted); width:24px}
 #previewCv{display:block; margin:10px; image-rendering:pixelated; background:var(--check-a)}
+.grp-tag{font:700 9px var(--mono); padding:2px 6px; border-radius:6px; background:rgba(var(--accent-rgb),.2); color:var(--text); white-space:nowrap; max-width:70px; overflow:hidden; text-overflow:ellipsis}
+.grp-tag.off{opacity:.45; text-decoration:line-through}
 .pop-menu{position:fixed; z-index:70; width:270px; display:none; flex-direction:column; gap:10px; padding:14px; border-radius:var(--r-lg); background:var(--panel); box-shadow:var(--card-shadow); color:var(--text)}
 .pop-menu.show{display:flex}
 .pm-row{display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:13px; font-weight:650}
@@ -567,6 +569,13 @@ kbd{font:700 11px var(--mono); padding:4px 8px; border-radius:7px; color:var(--t
           <div class="brush-dots" id="brushDots"></div>
           <b id="brushVal">1</b>
         </div>
+        <div class="grp" id="symGrp">
+          <button class="opt-ic tip-down" id="symH" data-tipname="Mirror left and right" aria-label="Mirror left and right"><svg><use href="#i-fliph"/></svg></button>
+          <button class="opt-ic tip-down" id="symV" data-tipname="Mirror top and bottom" aria-label="Mirror top and bottom"><svg><use href="#i-flipv"/></svg></button>
+        </div>
+        <div class="grp" id="ppGrp"><span>Pixel-perfect</span><button class="switch" id="ppSw" role="switch" aria-checked="false" aria-label="Pixel-perfect lines"></button></div>
+        <div class="grp" id="shadeGrp" style="display:none"><div class="seg mini-seg wide" id="shadeSeg"><button data-dir="lighten" class="on">Lighten</button><button data-dir="darken">Darken</button></div></div>
+        <div class="grp" id="cbGrp" style="display:none"><span>Tint to my colour</span><button class="switch" id="cbTint" role="switch" aria-checked="false" aria-label="Tint the custom brush"></button></div>
         <div class="grp" id="thickGrp" style="display:none">
           <span>Thickness</span>
           <div class="brush-dots" id="thickDots"></div>
@@ -616,6 +625,7 @@ kbd{font:700 11px var(--mono); padding:4px 8px; border-radius:7px; color:var(--t
           <button class="opt-ic tip-down" id="selTransform" data-tipname="Scale and rotate" data-combo="Mod+T" aria-label="Scale and rotate" data-needsel><svg><use href="#i-rotate"/></svg></button>
           <button class="opt-ic tip-down" id="selCrop" data-tipname="Crop to selection" aria-label="Crop to selection" data-needsel><svg><use href="#i-crop"/></svg></button>
           <button class="opt-ic tip-down" id="selTrim" data-tipname="Trim empty edges" aria-label="Trim empty edges"><svg><use href="#i-trim"/></svg></button>
+          <button class="opt-ic tip-down" id="cbMake" data-tipname="Make a brush from the selection" aria-label="Make a brush from the selection" data-needsel><svg><use href="#i-pencil"/></svg></button>
         </div>
         <div class="grp" id="wandGrp" style="display:none">
           <span>Tolerance</span><input type="range" class="range" id="wandTol" min="0" max="255" value="0" aria-label="Tolerance" style="width:80px"><b id="wandTolVal">0</b>
@@ -702,6 +712,16 @@ kbd{font:700 11px var(--mono); padding:4px 8px; border-radius:7px; color:var(--t
             <input type="range" class="range" id="layerOpacity" min="0" max="100" value="100">
             <span class="op" id="layerOpacityVal" style="width:34px;text-align:right">100%</span>
           </div>
+          <div class="op-row"><label for="layerBlend">BLEND</label><select class="sel" id="layerBlend" aria-label="Blend mode"></select></div>
+          <div class="row" style="gap:6px; flex-wrap:wrap">
+            <button class="mini" id="groupLayer" title="Group this layer with the one below (again to take it out)">Group</button>
+            <button class="mini" id="lockLayer">Lock</button>
+            <button class="mini" id="fxBtn">Colour &amp; outline</button>
+            <button class="mini" id="refBtn">Reference picture</button>
+            <input type="file" id="refInput" accept="image/*" hidden>
+          </div>
+          <div class="op-row" id="refRow" hidden><label>REF</label><input type="range" class="range" id="refOp" min="5" max="100" value="50" aria-label="Reference picture strength">
+            <button class="switch" id="refShow" role="switch" aria-label="Show reference picture"></button><span class="op">over</span><button class="switch" id="refAbove" role="switch" aria-label="Reference over the art"></button><button class="mini icon" id="refRemove" aria-label="Remove reference picture"><svg><use href="#i-trash"/></svg></button></div>
           <div id="layerList" style="display:flex; flex-direction:column-reverse; gap:6px"></div>
         </div>
       </div>
@@ -800,10 +820,30 @@ kbd{font:700 11px var(--mono); padding:4px 8px; border-radius:7px; color:var(--t
   </div>
 </div>
 
+<!-- ============ COLOUR & OUTLINE ============ -->
+<div class="scrim" id="fxModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="fxTitle">
+    <h3><span id="fxTitle">Colour &amp; outline</span></h3>
+    <div class="desc">Works on the active layer, inside the selection if there is one.</div>
+    <div class="pm-lbl">Replace a colour</div>
+    <div class="row" style="gap:10px; align-items:center"><input type="color" id="fxFrom" class="color-in" aria-label="Colour to replace"> → <input type="color" id="fxTo" class="color-in" aria-label="New colour">
+      <label class="tl-f">Tolerance <input class="inp num" id="fxTol" type="number" min="0" max="255" value="0" style="width:58px"></label>
+      <button class="tbtn primary sm" id="fxReplace">Replace</button></div>
+    <div class="pm-lbl" style="margin-top:14px">Outline in your colour</div>
+    <div class="row" style="gap:10px; align-items:center"><select class="sel" id="fxSide" style="flex:0 0 auto"><option value="outside">Outside</option><option value="inside">Inside</option></select>
+      <label class="tl-f">Corners too <button class="switch" id="fxCorners" role="switch" aria-label="Include corners"></button></label>
+      <button class="tbtn primary sm" id="fxOutline">Add outline</button></div>
+    <label class="check" style="margin-top:12px"><button class="switch" id="fxAllFrames" role="switch" aria-label="Every frame"></button> Do it on every frame</label>
+    <div class="modal-acts"><button class="tbtn ghost" id="fxCancel">Close</button></div>
+  </div>
+</div>
+
 <!-- ============ GUIDES MENU ============ -->
 <div class="pop-menu" id="guidesMenu" role="dialog" aria-label="Rulers, guides and perspective">
   <label class="pm-row"><span>Rulers</span><button class="switch" id="rulersSw" role="switch" aria-checked="false" aria-label="Rulers"></button></label>
   <label class="pm-row"><span>Snap to guides and perspective</span><button class="switch on" id="snapSw" role="switch" aria-checked="true" aria-label="Snap"></button></label>
+  <label class="pm-row"><span>Pixel grid</span><button class="switch on" id="pixGridSw" role="switch" aria-checked="true" aria-label="Pixel grid"></button></label>
+  <label class="pm-row"><span>Tile grid every</span><span style="display:flex;gap:6px;align-items:center"><input class="inp num" id="tileGrid" type="number" min="0" max="512" placeholder="off" style="width:60px"> <input type="color" id="tileGridCol" class="color-in" value="#ff9a4a" aria-label="Tile grid colour"></span></label>
   <div class="pm-lbl">Perspective</div>
   <div class="seg" id="perspSeg" role="group" aria-label="Perspective guide">
     <button data-persp="off" class="on">Off</button><button data-persp="one">1-point</button><button data-persp="two">2-point</button><button data-persp="iso">Isometric</button>
@@ -938,7 +978,7 @@ function installPixelIcons(){
     triangle:'i-triangle',diamond:'i-diamond',star:'i-star',heart:'i-heart',hand:'i-hand',move:'i-move',undo:'i-undo',redo:'i-redo',
     new:'i-new',open:'i-open',save:'i-save',export:'i-export',gear:'i-gear',help:'i-help',grid:'i-grid',fliph:'i-fliph',flipv:'i-flipv',
     rotate:'i-rotate',clear:'i-clear',layers:'i-layers',mirror:'i-mirror',select:'i-select',frames:'i-frames',
-    curve:'i-curve',rrect:'i-rrect',polygon:'i-polygon',arrow:'i-arrow',bubble:'i-bubble',spiral:'i-spiral',shapes:'i-shapes',ruler:'i-ruler',perspective:'i-perspective',snap:'i-snap',lasso:'i-lasso',wand:'i-wand',invert:'i-invert',crop:'i-crop',trim:'i-trim',play:'i-play',pause:'i-pause',prev:'i-prev',next:'i-next'};
+    curve:'i-curve',rrect:'i-rrect',polygon:'i-polygon',arrow:'i-arrow',bubble:'i-bubble',spiral:'i-spiral',shapes:'i-shapes',ruler:'i-ruler',perspective:'i-perspective',snap:'i-snap',lasso:'i-lasso',wand:'i-wand',invert:'i-invert',crop:'i-crop',trim:'i-trim',play:'i-play',pause:'i-pause',prev:'i-prev',next:'i-next',spray:'i-spray',shade:'i-shade'};
   const sprite=document.querySelector('svg[aria-hidden="true"]'); const NS='http://www.w3.org/2000/svg';
   Object.keys(map).forEach(k=>{
     const rows=ICON_GRIDS[k]; if(!rows) return;
@@ -970,6 +1010,8 @@ Object.assign(ICON_GRIDS, {"curve":["............","..........aa","..........aX"
 Object.assign(ICON_GRIDS, {"lasso":["............","...XXXXXX...","..X......X..",".X........X.",".X........X.",".X........X.","..X......X..","...XXXX.X...",".......X....","......aX....",".....aa.....","....aa......"],"wand":["......a.....","....a.a.a...",".....aaa....","....aacaa...",".....aaa....","....XXa.a...","...XXX......","..XXX.......",".XXX........","XXX.........","XX..........","............"],"invert":["XXXXXXXXXXXX","XaaaaaX....X","XaaaaaX....X","XaaaaaX....X","XaaaaaX....X","XaaaaaX....X","XXXXXXXXXXXX","X....XaaaaaX","X....XaaaaaX","X....XaaaaaX","X....XaaaaaX","XXXXXXXXXXXX"],"crop":["..X.........","..X.........","XXXXXXXXXX..","..X......X..","..X.aaaa.X..","..X.aaaa.X..","..X.aaaa.X..","..X.aaaa.X..","..X......X..","..XXXXXXXXXX",".........X..",".........X.."],"trim":["X.X.X.X.X.X.","............","X.XXXXXXX..X","..XaaaaaX...","X.XaaaaaX..X","..XaaaaaX...","X.XaaaaaX..X","..XXXXXXX...","X..........X","............","X.X.X.X.X.X.","............"]});
 
 Object.assign(ICON_GRIDS, {"play":["............","..X.........","..XX........","..XaX.......","..XaaX......","..XaaaX.....","..XaaaX.....","..XaaX......","..XaX.......","..XX........","..X.........","............"],"pause":["............","............","..XXX..XXX..","..XaX..XaX..","..XaX..XaX..","..XaX..XaX..","..XaX..XaX..","..XaX..XaX..","..XaX..XaX..","..XXX..XXX..","............","............"],"prev":["............","............","........X...",".......XX...","......XaX...",".....XaaX...","....XaaaX...",".....XaaX...","......XaX...",".......XX...","........X...","............"],"next":["............","............","...X........","...XX.......","...XaX......","...XaaX.....","...XaaaX....","...XaaX.....","...XaX......","...XX.......","...X........","............"]});
+
+Object.assign(ICON_GRIDS, {"spray":["......a.a...",".......a..a.","....XX..a...","...XXXX.a.a.","...XaaX.....","...XaaX.....","..XXXXXX....","..XaaaaX....","..XaaaaX....","..XaaaaX....","..XaaaaX....","..XXXXXX...."],"shade":["....XXXX....","..XXccaaXX..",".XcccaaaaaX.",".XccaaaaaaX.","XccaaaaaaaaX","XcaaaaaaaaXX","XaaaaaaaaXXX","XaaaaaaaXXXX",".XaaaaaXXXX.",".XaaaXXXXXX.","..XXXXXXXX..","....XXXX...."]});
 
 /* ============================ PLATFORM ============================ */
 const DETECTED_MAC = (()=>{ const p=(navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform||'';
@@ -1005,6 +1047,7 @@ const S = {
   frames:[{dur:100}],   // one entry per animation frame: {dur} in milliseconds
   frame:0,              // the frame being edited
   tags:[],              // named ranges: {name, from, to, dir:'forward'|'reverse'|'pingpong'}
+  groups:{},            // layer groups by id: {name, visible, opacity, open}
   infinite:false,       // true: no edges, the board grows wherever you draw
   layers:[],            // {id, name, visible, opacity(0..1), chunks:Map<chunkKey, Uint32Array(CH*CH)>}
   active:0,
@@ -1057,7 +1100,7 @@ const SHARED = new WeakSet();                              // chunk arrays also 
 /* Animation (Stage C): every layer keeps one chunk map per frame ("cels"). `L.chunks` always means the cel of the
    current frame, so every tool keeps working unchanged. Two frames can share one map: that is a linked cel. */
 function layerObj(o){
-  const L={id:o.id, name:o.name, visible:o.visible!==false, opacity:o.opacity==null?1:o.opacity, frames:o.frames};
+  const L={id:o.id, name:o.name, visible:o.visible!==false, opacity:o.opacity==null?1:o.opacity, frames:o.frames, blend:o.blend||'normal', group:o.group||null, locked:!!o.locked};
   Object.defineProperty(L,'chunks',{ enumerable:false,
     get(){ let m=this.frames[S.frame]; if(!m){ m=new Map(); this.frames[S.frame]=m; } return m; },
     set(m){ this.frames[S.frame]=m; } });
@@ -1123,18 +1166,30 @@ function markComp(k,c,i,j){
   else { if(i<d.x0)d.x0=i; if(i>d.x1)d.x1=i; if(j<d.y0)d.y0=j; if(j>d.y1)d.y1=j; }
   dirtyComp.add(k);
 }
-// Straight-alpha "over" of every visible layer for one cell.
+/* Blending (Stage D adds blend modes and groups). ST holds the running result while layers are stacked bottom to top.
+   A blend mode mixes a layer with what is below it the W3C way: B(backdrop, source), weighted by the backdrop's alpha. */
+const BLEND_MODES={normal:'Normal', multiply:'Multiply', screen:'Screen', overlay:'Overlay', add:'Add', darken:'Darken', lighten:'Lighten', difference:'Difference'};
+const BLENDF={multiply:(b,s)=>b*s/255, screen:(b,s)=>255-(255-b)*(255-s)/255, overlay:(b,s)=> b<128 ? 2*b*s/255 : 255-2*(255-b)*(255-s)/255,
+  add:(b,s)=>Math.min(255,b+s), darken:(b,s)=>Math.min(b,s), lighten:(b,s)=>Math.max(b,s), difference:(b,s)=>Math.abs(b-s)};
+const ST=new Float64Array(4);
+function stReset(){ ST[0]=ST[1]=ST[2]=ST[3]=0; }
+function over(v, op, mode){
+  const a0=v>>>24; if(!a0) return;
+  const sa=(a0/255)*op; if(sa<=0) return;
+  let sr=v&255, sg=(v>>>8)&255, sb=(v>>>16)&255;
+  const da=ST[3]/255;
+  if(mode && mode!=='normal' && da>0){ const f=BLENDF[mode]; sr=(1-da)*sr+da*f(ST[0],sr); sg=(1-da)*sg+da*f(ST[1],sg); sb=(1-da)*sb+da*f(ST[2],sb); }
+  const inv=1-sa, na=sa+da*inv;
+  ST[0]=(sr*sa+ST[0]*da*inv)/na; ST[1]=(sg*sa+ST[1]*da*inv)/na; ST[2]=(sb*sa+ST[2]*da*inv)/na; ST[3]=na*255;
+}
+const stPacked=()=>pack(ST[0]+.5|0, ST[1]+.5|0, ST[2]+.5|0, ST[3]+.5|0);
+// A layer shows if it and its group are visible; its strength is its opacity times the group's.
+function layerShown(L){ const g=L.group&&S.groups[L.group]; return L.visible && (!g || g.visible) && L.opacity>0 && (!g || g.opacity>0); }
+function layerOp(L){ const g=L.group&&S.groups[L.group]; return L.opacity*(g?g.opacity:1); }
 function blendAt(x,y){
-  let oR=0,oG=0,oB=0,oA=0;
-  const layers=S.layers, n=layers.length;
-  for(let li=0; li<n; li++){
-    const L=layers[li]; if(!L.visible) continue;
-    const v=getPx(L,x,y); const a0=v>>>24; if(a0===0) continue;
-    const sa=(a0/255)*L.opacity; if(sa<=0) continue;
-    const da=oA/255, inv=1-sa, na=sa+da*inv;
-    oR=((v&255)*sa + oR*da*inv)/na; oG=(((v>>>8)&255)*sa + oG*da*inv)/na; oB=(((v>>>16)&255)*sa + oB*da*inv)/na; oA=na*255;
-  }
-  return pack(oR+0.5|0, oG+0.5|0, oB+0.5|0, oA+0.5|0);
+  stReset();
+  for(const L of S.layers){ if(!layerShown(L)) continue; over(getPx(L,x,y), layerOp(L), L.blend); }
+  return stPacked();
 }
 function recomposeAt(x,y){
   const k=ckey(x>>CH_SHIFT, y>>CH_SHIFT), v=blendAt(x,y);
@@ -1145,23 +1200,20 @@ function recomposeAt(x,y){
 }
 // Rebuild one composite chunk from all layers (fast path: one array per layer).
 function recomposeChunk(k){
-  const vis=S.layers.filter(L=>L.visible && L.opacity>0), arrs=[], ops=[];
-  for(const L of vis){ const a=L.chunks.get(k); if(a){ arrs.push(a); ops.push(L.opacity); } }
+  const arrs=[], ops=[], modes=[];
+  for(const L of S.layers){ if(!layerShown(L)) continue; const a=L.chunks.get(k); if(a){ arrs.push(a); ops.push(layerOp(L)); modes.push(L.blend||'normal'); } }
   if(!arrs.length){ const c=compChunks.get(k); if(c){ c.u32.fill(0); c.dirty={x0:0,y0:0,x1:CH-1,y1:CH-1}; dirtyComp.add(k); } return; }
   const c=compChunk(k,true), out=c.u32, n=arrs.length;
   if(n===1 && ops[0]===1){ out.set(arrs[0]); }
   else for(let p=0;p<CH_N;p++){
-    let oR=0,oG=0,oB=0,oA=0;
-    for(let li=0;li<n;li++){ const v=arrs[li][p], a0=v>>>24; if(!a0) continue;
-      const sa=(a0/255)*ops[li], da=oA/255, inv=1-sa, na=sa+da*inv;
-      oR=((v&255)*sa + oR*da*inv)/na; oG=(((v>>>8)&255)*sa + oG*da*inv)/na; oB=(((v>>>16)&255)*sa + oB*da*inv)/na; oA=na*255; }
-    out[p]=pack(oR+0.5|0, oG+0.5|0, oB+0.5|0, oA+0.5|0);
+    stReset(); for(let li=0;li<n;li++) over(arrs[li][p], ops[li], modes[li]);
+    out[p]=stPacked();
   }
   c.dirty={x0:0,y0:0,x1:CH-1,y1:CH-1}; dirtyComp.add(k);
 }
 function recomposeAll(){
   const keys=new Set();
-  for(const L of S.layers) if(L.visible) L.chunks.forEach((_,k)=>keys.add(k));
+  for(const L of S.layers) if(layerShown(L)) L.chunks.forEach((_,k)=>keys.add(k));
   compChunks.forEach((_,k)=>{ if(!keys.has(k)) compChunks.delete(k); });
   dirtyComp=new Set();
   buildOverview();
@@ -1193,9 +1245,14 @@ function flushComp(){
 
 // Write one cell to the active layer (records undo diff + recomposites that pixel).
 function inside(x,y){ return S.infinite ? (x>-INF_LIMIT && y>-INF_LIMIT && x<INF_LIMIT && y<INF_LIMIT) : (x>=0&&y>=0&&x<S.W&&y<S.H); }
+// Paint a cell, and its mirror images when symmetry is on.
 function putCell(x,y,val){
+  if(S.sym.h || S.sym.v){ for(const [mx,my] of symCells(x,y)) putCellRaw(mx,my,val); return; }
+  putCellRaw(x,y,val);
+}
+function putCellRaw(x,y,val){
   if(!inside(x,y) || (SEL && !FLOAT && !selHas(x,y))) return;      // tools only paint inside a selection
-  const L=S.layers[S.active]; if(!L.visible) return;
+  const L=S.layers[S.active]; if(!L.visible || L.locked) return;
   const old=getPx(L,x,y);
   if(old===val) return;
   writePx(L,x,y,val);
@@ -1245,6 +1302,7 @@ function render(){
     vctx.fillStyle=checker; vctx.fillRect(ox,oy,bw,bh); vctx.restore();
   }
 
+  drawReference(false);
   vctx.imageSmoothingEnabled=false;
   if(overview && overview.f*scale<=2){
     // far zoom on a big board: one downscaled image instead of thousands of chunks
@@ -1262,8 +1320,9 @@ function render(){
     } else compChunks.forEach((c,k)=>{ const cx=kcx(k), cy=kcy(k); if(cx>=cx0&&cx<=cx1&&cy>=cy0&&cy<=cy1) drawOne(k,c); });
   }
 
+  drawReference(true);
   // grid overlay (only when usefully zoomed in)
-  if(S.showGrid && cssScale>=GRID_MIN_PX && (vx1-vx0)*(vy1-vy0)<=GRID_MAX_CELLS) drawGrid(vx0,vy0,vx1,vy1,scale);
+  if(S.showGrid && S.grid.pixel && cssScale>=GRID_MIN_PX && (vx1-vx0)*(vy1-vy0)<=GRID_MAX_CELLS) drawGrid(vx0,vy0,vx1,vy1,scale);
 
   drawGuides(vx0,vy0,vx1,vy1);
   for(const h of RENDER_HOOKS) h(vx0,vy0,vx1,vy1);
@@ -1566,6 +1625,8 @@ function styledValue(style, x, y, val){
 // stamp the brush centred on a cell
 function stamp(x,y,val){
   const n=S.brush, style = val===0 ? 'solid' : (S.tool==='eraser' ? 'solid' : S.style);
+  if(style==='custom'){ stampCustom(x,y,val); return; }
+  if(S.pixelPerfect && n===1 && style==='solid' && !S.jitter && S.tool==='pencil'){ putCell(x,y,val); ppPut(x,y,val); return; }
   if(style==='scatter'){
     // a few dots sprayed around the cell, more for bigger brushes
     const r=Math.max(1.5, n*1.2), count=Math.max(1, Math.round(n*0.8));
@@ -1674,7 +1735,8 @@ const touches=new Map();
 let gesture=null, tapInfo=null, longTimer=0, longPicked=false, penUntil=0, touchDeferred=null, hiddenWarned=-Infinity;   // -Infinity so the very first warning always shows
 
 function warnHidden(){
-  const L=S.layers[S.active]; if(!L||L.visible) return false;
+  const L=S.layers[S.active]; if(L && L.locked){ toast('This layer is locked. Unlock it to draw on it.', true); return true; }
+  if(!L||L.visible) return false;
   const now=performance.now(); if(now-hiddenWarned>1500){ hiddenWarned=now; toast('This layer is hidden. Show it to draw on it.', true); }
   return true;
 }
@@ -1699,7 +1761,7 @@ function startTool(e, opts){
   activePointer=e.pointerId; strokeTool=tool; strokeStart=performance.now(); strokeSeed++;
   if(tool==='curve' && curveState){ curveState.c=c; preview=curveCells(curveState.a, c, curveState.b, S.thick); drawing=true; scheduleRender(); return; }
   if(SHAPE_TOOLS.has(tool)){ shapeStart=c; preview=shapeCells(tool==='curve'?'line':tool, c, c, e.shiftKey); drawing=true; scheduleRender(); return; }
-  drawing=true; beginStroke();
+  drawing=true; beginStroke(); ppTrail=[];
   strokeVal = tool==='eraser' ? 0 : curPacked();
   // Shift-click with the pencil draws a straight line from the last painted pixel
   if(e.shiftKey && tool==='pencil' && lastPaintCell) lineStamp(lastPaintCell.x,lastPaintCell.y,c.x,c.y,strokeVal);
@@ -1946,6 +2008,7 @@ function drawRulers(){
 // Pointer on a ruler, a guide marker or a vanishing point? Start dragging it and return true.
 function guidePointerDown(e){
   const r=vCanvas.getBoundingClientRect(), dx=(e.clientX-r.left)*dpr, dy=(e.clientY-r.top)*dpr, R=rulerSize(), near=8*dpr;
+  const sh=symHit(dx,dy); if(sh){ guideDrag={sym:sh}; return true; }
   const p=S.persp;
   if(p.mode==='one'||p.mode==='two') for(const key of p.mode==='two'?['a','b']:['a']){ const v=p[key];
     if(v && Math.hypot(dx-cellToScreenX(v.x), dy-cellToScreenY(v.y))<=near*1.4){ guideDrag={vp:key}; return true; } }
@@ -1965,6 +2028,7 @@ function guidePointerDown(e){
 function guidePointerMove(e){
   if(!guideDrag) return false;
   const r=vCanvas.getBoundingClientRect(), dx=(e.clientX-r.left)*dpr, dy=(e.clientY-r.top)*dpr;
+  if(guideDrag.sym){ if(guideDrag.sym==='h') S.sym.ax2=Math.round((dx-S.view.ox)/S.view.scale*2); else S.sym.ay2=Math.round((dy-S.view.oy)/S.view.scale*2); scheduleRender(); return true; }
   if(guideDrag.vp){ S.persp[guideDrag.vp]={x:Math.round((dx-S.view.ox)/S.view.scale), y:Math.round((dy-S.view.oy)/S.view.scale)};
     if(S.persp.mode==='two' && guideDrag.vp==='a' && S.persp.b) S.persp.b.y=S.persp.a.y;      // both points share one horizon
     if(S.persp.mode==='two' && guideDrag.vp==='b') S.persp.a.y=S.persp.b.y;
@@ -2046,13 +2110,15 @@ function revertPending(){
 function shareFrames(frames){ const seen=new Map(); return frames.map(m=>{ if(!m) return new Map(); if(!seen.has(m)) seen.set(m, shareChunks(m)); return seen.get(m); }); }
 function snapshot(){
   return {W:S.W,H:S.H,infinite:S.infinite,active:S.active, frame:S.frame, frames:S.frames.map(f=>Object.assign({},f)), tags:S.tags.map(t=>Object.assign({},t)),
-    layers:S.layers.map(l=>({id:l.id,name:l.name,visible:l.visible,opacity:l.opacity,frames:shareFrames(l.frames)}))};
+    groups:JSON.parse(JSON.stringify(S.groups)),
+    layers:S.layers.map(l=>({id:l.id,name:l.name,visible:l.visible,opacity:l.opacity,blend:l.blend,group:l.group,locked:l.locked,frames:shareFrames(l.frames)}))};
 }
 function restore(s){
   const dimChange = s.W!==S.W || s.H!==S.H || s.infinite!==S.infinite;
   S.W=s.W; S.H=s.H; S.infinite=s.infinite; S.active=Math.min(s.active, s.layers.length-1);
   S.frames=s.frames.map(f=>Object.assign({},f)); S.tags=s.tags.map(t=>Object.assign({},t)); S.frame=Math.min(s.frame, S.frames.length-1);
-  S.layers=s.layers.map(l=>layerObj({id:l.id,name:l.name,visible:l.visible,opacity:l.opacity,frames:shareFrames(l.frames)}));
+  S.groups=JSON.parse(JSON.stringify(s.groups||{}));
+  S.layers=s.layers.map(l=>layerObj({id:l.id,name:l.name,visible:l.visible,opacity:l.opacity,blend:l.blend,group:l.group,locked:l.locked,frames:shareFrames(l.frames)}));
   animChanged();
   if(dimChange){ fitView(); updateBoardLabels(); }
   recomposeAll(); renderLayers(); refreshAllThumbs();
@@ -2296,7 +2362,10 @@ function renderLayers(){
     el.appendChild(cv);
     const nm=document.createElement('input'); nm.className='nm'; nm.value=L.name; nm.spellcheck=false;
     el.appendChild(nm);
-    const op=document.createElement('span'); op.className='op'; op.textContent=Math.round(L.opacity*100)+'%'; el.appendChild(op);
+    const op=document.createElement('span'); op.className='op'; op.textContent=(L.locked?'🔒 ':'')+Math.round(L.opacity*100)+'%'; el.appendChild(op);
+    const g=L.group&&S.groups[L.group];
+    if(g){ const t=document.createElement('button'); t.className='grp-tag'+(g.visible?'':' off'); t.textContent=g.name; t.title='Click to hide or show the whole group';
+      t.addEventListener('click',ev=>{ ev.stopPropagation(); structural(()=>{ g.visible=!g.visible; }); recomposeAll(); renderLayers(); }); el.insertBefore(t, op); }
     el.querySelector('.vis').addEventListener('click',ev=>{ ev.stopPropagation(); structural(()=>{L.visible=!L.visible;}); recomposeAll(); renderLayers(); });
     nm.addEventListener('click',ev=>ev.stopPropagation());
     nm.addEventListener('change',()=>{ L.name=nm.value||'Layer'; autosave(); });
@@ -2333,11 +2402,14 @@ function updateLayerOpacityUI(){
   const L=S.layers[S.active]; if(!L) return;
   $('#layerOpacity').value=Math.round(L.opacity*100);
   $('#layerOpacityVal').textContent=Math.round(L.opacity*100)+'%';
+  if($('#layerBlend')) $('#layerBlend').value=L.blend||'normal';
+  if($('#lockLayer')) $('#lockLayer').textContent=L.locked?'Unlock':'Lock';
+  if($('#groupLayer')) $('#groupLayer').textContent=L.group?'Ungroup':'Group';
 }
 
 /* ============================ BOARD OPS ============================ */
 function newBoard(w,h,infinite){
-  stopPlayback(); S.frames=[{dur:100}]; S.frame=0; S.tags=[];
+  stopPlayback(); S.frames=[{dur:100}]; S.frame=0; S.tags=[]; S.groups={};
   S.W=w; S.H=h; S.infinite=!!infinite; S.layers=[makeLayer('Layer 1')]; S.active=0; animChanged();
   recomposeAll(); fitView(); updateBoardLabels(); renderLayers();
   undoStack=[]; redoStack=[]; updateUndoUI();
@@ -2429,6 +2501,8 @@ function serialize(){
   return {app:'PixelForge', format:'pixelforge-project', version:FORMAT_VERSION, savedWith:'PixelForge 2.0 (Stage A2)',
     width:S.W, height:S.H, infinite:S.infinite, chunkSize:CH, active:S.active,
     guides:{x:S.guides.x.slice(), y:S.guides.y.slice()}, rulers:S.rulers, snap:S.snap, perspective:S.persp,
+    grid:Object.assign({},S.grid), symmetry:{h:S.sym.h, v:S.sym.v, ax2:S.sym.ax2, ay2:S.sym.ay2},
+    reference:S.ref?{url:S.ref.url, x:S.ref.x, y:S.ref.y, w:S.ref.w, h:S.ref.h, opacity:S.ref.opacity, visible:S.ref.visible, above:S.ref.above}:null,
     palette:S.palette.slice(), recent:S.recent.slice(),
     color:S.color, hsv:S.hsv,
     frames:S.frames.map(f=>({dur:f.dur})), frame:S.frame, tags:S.tags.map(t=>Object.assign({},t)),
@@ -2436,7 +2510,8 @@ function serialize(){
       const cels=L.frames.map((m,fi)=>{ const j=L.frames.indexOf(m); if(j<fi) return {link:j};
         const chunks=[]; (m||new Map()).forEach((a,k)=>{ for(let i=0;i<CH_N;i++) if(a[i]){ chunks.push({x:kcx(k), y:kcy(k), rle:rleEncode(a)}); return; } });
         return {chunks}; });
-      return {name:L.name, visible:L.visible, opacity:L.opacity, cels}; })};
+      return {name:L.name, visible:L.visible, opacity:L.opacity, blend:L.blend, group:L.group, locked:L.locked, cels}; }),
+    groups:JSON.parse(JSON.stringify(S.groups))};
 }
 // Validate + migrate a parsed project into a plain description, WITHOUT touching the live state.
 function migrateProject(o){
@@ -2459,7 +2534,8 @@ function migrateProject(o){
     from:clamp(t.from|0,0,frames.length-1), to:clamp(t.to|0,0,frames.length-1), dir:['forward','reverse','pingpong'].includes(t.dir)?t.dir:'forward'})).slice(0,100) : [];
   const layers=src.map((L,i)=>{
     const base={name:String((L&&L.name)||('Layer '+(i+1))).slice(0,80), visible:!L||L.visible!==false,
-      opacity:L&&L.opacity!=null?clamp(+L.opacity||0,0,1):1};
+      opacity:L&&L.opacity!=null?clamp(+L.opacity||0,0,1):1, blend:L&&BLEND_MODES[L.blend]?L.blend:'normal',
+      group:L&&typeof L.group==='string'?L.group.slice(0,40):null, locked:!!(L&&L.locked)};
     if(v<3){ base.chunks=chunksFromFlat(rleDecode(L&&L.rle, W*H), W, H); }
     else {
       if((o.chunkSize|0)!==CH) throw new Error('This project uses a chunk size this version cannot read.');
@@ -2492,7 +2568,15 @@ function migrateProject(o){
   const pp=o.perspective&&typeof o.perspective==='object' ? o.perspective : {};
   const guides={x:ints(o.guides&&o.guides.x), y:ints(o.guides&&o.guides.y)};
   const persp={mode:['off','one','two','iso'].includes(pp.mode)?pp.mode:'off', a:pt(pp.a), b:pt(pp.b)};
-  return {W:infinite?64:W, H:infinite?64:H, infinite, fromVersion:v, layers, frames, tags, frame:v>=4?clamp(o.frame|0,0,frames.length-1):0, guides, persp, rulers:o.rulers===true, snap:o.snap!==false,
+  const groups={}; if(o.groups && typeof o.groups==='object') Object.keys(o.groups).slice(0,100).forEach(id=>{ const g=o.groups[id]||{};
+    groups[id.slice(0,40)]={name:String(g.name||'Group').slice(0,80), visible:g.visible!==false, opacity:clamp(+g.opacity||0,0,1)||(g.opacity===0?0:1), open:g.open!==false}; });
+  layers.forEach(L=>{ if(L.group && !groups[L.group]) L.group=null; });
+  const num=(v,d)=>Number.isFinite(+v)?+v:d, rf=o.reference;
+  const reference = rf && typeof rf.url==='string' && /^data:image\/(png|jpeg|webp|gif);base64,/.test(rf.url) && rf.url.length<20e6
+    ? {url:rf.url, x:num(rf.x,0), y:num(rf.y,0), w:Math.max(1,num(rf.w,32)), h:Math.max(1,num(rf.h,32)), opacity:clamp(num(rf.opacity,.5),0,1), visible:rf.visible!==false, above:!!rf.above} : null;
+  const gr=o.grid||{}, grid={pixel:gr.pixel!==false, tile:clamp(gr.tile|0,0,512), tileH:clamp(gr.tileH|0,0,512), tileColor:/^#[0-9a-f]{6}$/i.test(gr.tileColor)?gr.tileColor:'#ff9a4a'};
+  const sy=o.symmetry||{}, symmetry={h:!!sy.h, v:!!sy.v, ax2:Number.isInteger(sy.ax2)?sy.ax2:null, ay2:Number.isInteger(sy.ay2)?sy.ay2:null};
+  return {W:infinite?64:W, H:infinite?64:H, infinite, fromVersion:v, layers, frames, tags, groups, reference, grid, symmetry, frame:v>=4?clamp(o.frame|0,0,frames.length-1):0, guides, persp, rulers:o.rulers===true, snap:o.snap!==false,
     active: clamp(o.active|0, 0, Math.max(0,layers.length-1)),
     palette: Array.isArray(o.palette)&&o.palette.length ? o.palette.filter(hexOk) : null,
     recent: Array.isArray(o.recent) ? o.recent.filter(hexOk).slice(0,8) : [],
@@ -2501,11 +2585,12 @@ function migrateProject(o){
 function deserialize(o){
   const p=migrateProject(o);           // throws before anything changes, so a bad file can't break the app
   stopPlayback();
-  S.W=p.W; S.H=p.H; S.infinite=p.infinite; S.frames=p.frames; S.tags=p.tags; S.frame=p.frame;
-  S.layers=p.layers.map(L=>layerObj({id:uid++, name:L.name, visible:L.visible, opacity:L.opacity, frames:L.frames}));
+  S.W=p.W; S.H=p.H; S.infinite=p.infinite; S.frames=p.frames; S.tags=p.tags; S.frame=p.frame; S.groups=p.groups;
+  S.layers=p.layers.map(L=>layerObj({id:uid++, name:L.name, visible:L.visible, opacity:L.opacity, blend:L.blend, group:L.group, locked:L.locked, frames:L.frames}));
   if(!S.layers.length) S.layers=[makeLayer('Layer 1')];
   S.active=clamp(p.active,0,S.layers.length-1);
-  S.guides=p.guides; S.persp=p.persp; setRulers(p.rulers); setSnap(p.snap); setPersp(p.persp.mode);
+  S.guides=p.guides; S.persp=p.persp; S.ref=p.reference; S.grid=p.grid; S.sym=p.symmetry; syncRefUI();
+  setSwitch($('#pixGridSw'),S.grid.pixel); $('#tileGrid').value=S.grid.tile||''; $('#symH').classList.toggle('on',S.sym.h); $('#symV').classList.toggle('on',S.sym.v); setRulers(p.rulers); setSnap(p.snap); setPersp(p.persp.mode);
   S.palette=p.palette&&p.palette.length?p.palette:DEFAULT_PALETTE.slice();
   S.recent=p.recent;
   recomposeAll();
@@ -2769,6 +2854,8 @@ const TOOLS=[
   {id:'eraser',key:'E',name:'Eraser',icon:'i-eraser'},
   {id:'fill',key:'G',name:'Fill',icon:'i-fill'},
   {id:'eyedropper',key:'I',name:'Eyedropper',icon:'i-dropper'},
+  {id:'spray',key:'Y',name:'Spray',icon:'i-spray'},
+  {id:'shade',key:'K',name:'Shade',icon:'i-shade'},
   {id:'sep'},
   {id:'select',key:'M',name:'Select',icon:'i-select'},
   {id:'lasso',key:'Q',name:'Lasso',icon:'i-lasso'},
@@ -2800,7 +2887,9 @@ function buildToolbar(){
 }
 const show=(sel,on)=>{ $(sel).style.display=on?'flex':'none'; };
 function syncToolOpts(){
-  const id=S.tool, painting=id==='pencil'||id==='eraser', drags=SHAPE_TOOLS.has(id);
+  const id=S.tool, painting=id==='pencil'||id==='eraser'||id==='spray'||id==='shade', drags=SHAPE_TOOLS.has(id);
+  show('#symGrp', painting || drags); show('#ppGrp', id==='pencil'); show('#shadeGrp', id==='shade');
+  show('#cbGrp', id==='pencil' && S.style==='custom');
   const st = id==='pencil' ? S.style : id==='fill' ? S.fillMode : null;
   show('#brushGrp', painting);
   show('#thickGrp', drags && !(id==='shape' && S.shapeFill && S.shape!=='spiral'));
@@ -3204,14 +3293,12 @@ function frameCanvas(fi){
   let c=frameCache.get(fi); if(c && c.ver===animVer && c.w===b.w && c.h===b.h && c.x===b.x && c.y===b.y) return c.cv;
   const cv=(c&&c.cv&&c.w===b.w&&c.h===b.h)?c.cv:document.createElement('canvas'); cv.width=b.w; cv.height=b.h;
   const x=cv.getContext('2d'), id=x.createImageData(b.w,b.h), out=new Uint32Array(id.data.buffer);
-  const maps=S.layers.filter(L=>L.visible&&L.opacity>0).map(L=>({m:L.frames[fi]||new Map(), op:L.opacity}));
+  const maps=S.layers.filter(layerShown).map(L=>({m:L.frames[fi]||new Map(), op:layerOp(L), mode:L.blend}));
   for(let y=0;y<b.h;y++) for(let xx=0;xx<b.w;xx++){
     const gx=b.x+xx, gy=b.y+y, k=ckey(gx>>CH_SHIFT,gy>>CH_SHIFT), i=((gy&CH_MASK)<<CH_SHIFT)|(gx&CH_MASK);
-    let oR=0,oG=0,oB=0,oA=0;
-    for(const {m,op} of maps){ const a=m.get(k); if(!a) continue; const v=a[i], a0=v>>>24; if(!a0) continue;
-      const sa=(a0/255)*op, da=oA/255, inv=1-sa, na=sa+da*inv;
-      oR=((v&255)*sa+oR*da*inv)/na; oG=(((v>>>8)&255)*sa+oG*da*inv)/na; oB=(((v>>>16)&255)*sa+oB*da*inv)/na; oA=na*255; }
-    out[y*b.w+xx]=pack(oR+.5|0,oG+.5|0,oB+.5|0,oA+.5|0);
+    stReset();
+    for(const {m,op,mode} of maps){ const a=m.get(k); if(a) over(a[i], op, mode); }
+    out[y*b.w+xx]=stPacked();
   }
   x.putImageData(id,0,0);
   frameCache.set(fi,{ver:animVer, cv, w:b.w, h:b.h, x:b.x, y:b.y});
@@ -3383,6 +3470,202 @@ INIT_HOOKS.push(()=>{
 Object.assign(TEST_HOOK,{ anim:()=>({frames:S.frames.length, frame:S.frame, tags:S.tags.map(t=>({...t})), playing, linked:S.layers.map(L=>L.frames.map((m,i)=>isLinked(L,i)))}),
   setFrame:i=>setFrame(i) });
 
+/* ============================ PRO DRAWING TOOLS (Stage D) ============================ */
+Object.assign(S,{sym:{h:false, v:false, ax2:null, ay2:null}, pixelPerfect:false, shadeDir:'lighten',
+  ref:null, grid:{pixel:true, tile:0, tileH:0, tileColor:'#ff9a4a'}, customBrush:null});
+
+/* --- mirror / symmetry: every painted cell is copied across a vertical and/or horizontal axis. The axis is stored
+   in half cells, so it can run between two cells or through the middle of one. Drag its handle to move it. --- */
+function symAxis(){ const b=boardRect(); return {ax2: S.sym.ax2!=null ? S.sym.ax2 : b.x*2+b.w, ay2: S.sym.ay2!=null ? S.sym.ay2 : b.y*2+b.h}; }
+function symCells(x,y){
+  const out=[[x,y]]; if(!S.sym.h && !S.sym.v) return out;
+  const {ax2,ay2}=symAxis(), mx=ax2-x-1, my=ay2-y-1;
+  if(S.sym.h) out.push([mx,y]);
+  if(S.sym.v) out.push([x,my]);
+  if(S.sym.h && S.sym.v) out.push([mx,my]);
+  return out;
+}
+function drawSymmetry(){
+  if(!S.sym.h && !S.sym.v) return;
+  const {scale,ox,oy}=S.view, {ax2,ay2}=symAxis(), W=vCanvas.width, H=vCanvas.height, col=guideColor();
+  vctx.save(); vctx.strokeStyle=col; vctx.lineWidth=Math.max(1.5,1.5*dpr); vctx.globalAlpha=.85;
+  if(S.sym.h){ const px=Math.round(ox+ax2/2*scale)+.5; vctx.beginPath(); vctx.moveTo(px,0); vctx.lineTo(px,H); vctx.stroke();
+    vctx.fillStyle=col; vctx.beginPath(); vctx.arc(px, 34*dpr+rulerSize(), 6*dpr, 0, Math.PI*2); vctx.fill(); }
+  if(S.sym.v){ const py=Math.round(oy+ay2/2*scale)+.5; vctx.beginPath(); vctx.moveTo(0,py); vctx.lineTo(W,py); vctx.stroke();
+    vctx.fillStyle=col; vctx.beginPath(); vctx.arc(34*dpr+rulerSize(), py, 6*dpr, 0, Math.PI*2); vctx.fill(); }
+  vctx.restore();
+}
+function symHit(dx,dy){
+  if(!S.sym.h && !S.sym.v) return null;
+  const {scale,ox,oy}=S.view, {ax2,ay2}=symAxis(), r=10*dpr;
+  if(S.sym.h && Math.hypot(dx-(ox+ax2/2*scale), dy-(34*dpr+rulerSize()))<=r) return 'h';
+  if(S.sym.v && Math.hypot(dx-(34*dpr+rulerSize()), dy-(oy+ay2/2*scale))<=r) return 'v';
+  return null;
+}
+function setSym(axis){ S.sym[axis]=!S.sym[axis]; $('#symH').classList.toggle('on',S.sym.h); $('#symV').classList.toggle('on',S.sym.v); scheduleRender(); }
+
+/* --- pixel-perfect pencil: while drawing a 1-pixel line, an "L" corner (two cells touching sideways where a
+   diagonal step would do) is taken back, so curves stay one pixel thin. --- */
+let ppTrail=[];
+function originalPx(L,x,y){ const k=ckey(x>>CH_SHIFT,y>>CH_SHIFT); if(pending && pending.before.has(k)){ const a=pending.before.get(k); return a ? a[((y&CH_MASK)<<CH_SHIFT)|(x&CH_MASK)] : 0; } return getPx(L,x,y); }
+function ppPut(x,y,val){
+  const t=ppTrail, last=t[t.length-1];
+  if(last && last[0]===x && last[1]===y) return;
+  t.push([x,y]);
+  if(t.length>=3){ const [a,b,c]=t.slice(-3);
+    if(Math.abs(a[0]-c[0])===1 && Math.abs(a[1]-c[1])===1 && (b[0]===a[0]||b[1]===a[1]) && (b[0]===c[0]||b[1]===c[1])){
+      const L=S.layers[S.active];
+      for(const [mx,my] of symCells(b[0],b[1])){ writePx(L,mx,my,originalPx(L,mx,my)); recomposeAt(mx,my); }
+      t.splice(t.length-2,1);
+    } }
+  if(t.length>4) t.shift();
+}
+
+/* --- shade tool: lightens or darkens each cell once per stroke, stepping along your palette when the colour is in it --- */
+let shadeSeen=null;
+function shadeValue(v){
+  const a=v>>>24; if(!a) return v;
+  const hex=rgb2hex(v&255,(v>>>8)&255,(v>>>16)&255), pal=S.palette.map(h=>h.slice(0,7).toUpperCase()), i=pal.indexOf(hex);
+  const up=S.shadeDir==='lighten';
+  if(i>=0){ const j=i+(up?1:-1); if(j>=0&&j<pal.length){ const c=hex2rgb(pal[j]); return pack(c.r,c.g,c.b,a); } return v; }
+  return shade(v, up?.12:-.12);
+}
+TOOL_HANDLERS.shade={
+  down(e,c){ shadeSeen=new Set(); beginStroke(); this.at(c); lastCell=c; },
+  at(c){ const L=S.layers[S.active]; for(const [dx,dy] of footprint(S.brush)) for(const [x,y] of symCells(c.x+dx,c.y+dy)){
+    const k=x+','+y; if(shadeSeen.has(k)) continue; shadeSeen.add(k); const v=getPx(L,x,y); if(v) putCellRaw(x,y,shadeValue(v)); } },
+  move(e,c){ const out=[]; bresInto(lastCell.x,lastCell.y,c.x,c.y,out); for(const [x,y] of out) this.at({x,y}); lastCell=c; },
+  up(){ endStroke(); refreshLayerThumb(S.active); shadeSeen=null; lastCell=null; },
+  cancel(){ shadeSeen=null; }
+};
+/* --- spray (airbrush): keeps adding dots while you hold it down --- */
+let sprayTimer=0, sprayAt=null;
+TOOL_HANDLERS.spray={
+  down(e,c){ beginStroke(); strokeSeed++; sprayAt=c; this.burst(); clearInterval(sprayTimer); sprayTimer=setInterval(()=>this.burst(), 40); },
+  burst(){ if(!sprayAt) return; const r=Math.max(2,S.brush*1.5), n=Math.max(2,Math.round(S.brush*1.2)), val=curPacked();
+    for(let i=0;i<n;i++){ const ang=Math.random()*Math.PI*2, d=Math.sqrt(Math.random())*r; putCell(Math.round(sprayAt.x+Math.cos(ang)*d), Math.round(sprayAt.y+Math.sin(ang)*d), S.jitter?shade(val,(Math.random()-.5)*.22):val); } },
+  move(e,c){ sprayAt=c; },
+  up(){ clearInterval(sprayTimer); sprayAt=null; endStroke(); refreshLayerThumb(S.active); },
+  cancel(){ clearInterval(sprayTimer); sprayAt=null; }
+};
+
+/* --- colour replace and outline --- */
+function eachTarget(fn){   // the active layer's cells (inside the selection, if there is one), in this frame or every frame
+  const L=S.layers[S.active], all=$('#fxAllFrames').classList.contains('on'), frames=all?S.frames.map((_,i)=>i):[S.frame];
+  const keepF=S.frame, b=SEL?selBounds():null;
+  for(const f of frames){ S.frame=f; beginStroke();
+    const cells=[]; L.chunks.forEach((a,k)=>{ const bx=kcx(k)*CH, by=kcy(k)*CH; for(let p=0;p<CH_N;p++){ const x=bx+(p&CH_MASK), y=by+(p>>CH_SHIFT); if(!b || selHas(x,y)) cells.push([x,y,a[p]]); } });
+    fn(L,cells);
+    pending.before.forEach((_,k)=>recomposeChunk(k)); endStroke(); }
+  S.frame=keepF; recomposeAll(); refreshLayerThumb(S.active);
+}
+function replaceColour(){
+  const from=parseColor($('#fxFrom').value), to=parseColor($('#fxTo').value), tol=+$('#fxTol').value||0;
+  if(!from||!to) return;
+  const F=pack(from.r,from.g,from.b,from.a==null?255:from.a), T=pack(to.r,to.g,to.b,to.a==null?255:to.a);
+  const near=v=> v===F || (tol>0 && (v>>>24)>0 && Math.abs((v&255)-(F&255))<=tol && Math.abs(((v>>>8)&255)-((F>>>8)&255))<=tol && Math.abs(((v>>>16)&255)-((F>>>16)&255))<=tol);
+  let n=0; eachTarget((L,cells)=>{ for(const [x,y,v] of cells) if(near(v)){ writePx(L,x,y,T); n++; } });
+  toast(n ? `Replaced ${n.toLocaleString()} pixels` : 'That colour is not on this layer');
+}
+function addOutline(){
+  const val=curPacked(), outside=$('#fxSide').value==='outside', diag=$('#fxCorners').classList.contains('on');
+  const nb=diag ? [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]] : [[1,0],[-1,0],[0,1],[0,-1]];
+  let n=0; eachTarget((L,cells)=>{
+    const filled=new Set(); cells.forEach(([x,y,v])=>{ if(v>>>24) filled.add(x+','+y); });
+    const marks=new Set();
+    for(const k of filled){ const [x,y]=k.split(',').map(Number);
+      for(const [dx,dy] of nb){ const q=(x+dx)+','+(y+dy); if(!filled.has(q)){ if(outside) marks.add(q); else marks.add(k); } } }
+    for(const k of marks){ const [x,y]=k.split(',').map(Number); if(inside(x,y) && (!SEL || selHas(x,y))){ writePx(L,x,y,val); n++; } } });
+  toast(n ? `Outline added (${n.toLocaleString()} pixels)` : 'Nothing to outline on this layer');
+}
+
+/* --- custom brush from the selection: the brush stamps those pixels (in their own colours, or tinted to yours) --- */
+function brushFromSelection(){
+  if(!SEL && !FLOAT){ toast('Select something first'); return; }
+  const L=S.layers[S.active], b=FLOAT?{x:FLOAT.x,y:FLOAT.y,w:FLOAT.w,h:FLOAT.h}:selBounds();
+  if(b.w*b.h>128*128){ toast('Pick something up to 128 × 128 for a brush', true); return; }
+  const data=FLOAT?FLOAT.data.slice():readRect(L,b);
+  S.customBrush={w:b.w,h:b.h,data};
+  if(!$('#styleSel').querySelector('option[value="custom"]')) $('#styleSel').insertAdjacentHTML('beforeend','<option value="custom">Custom brush</option>');
+  S.style='custom'; $('#styleSel').value='custom'; setTool('pencil'); deselect();
+  toast('Brush made from your selection');
+}
+function stampCustom(x,y,val){
+  const cb=S.customBrush; if(!cb) return; const ox=x-(cb.w>>1), oy=y-(cb.h>>1), tint=$('#cbTint').classList.contains('on');
+  for(let j=0;j<cb.h;j++) for(let i=0;i<cb.w;i++){ const v=cb.data[j*cb.w+i]; if(!(v>>>24)) continue;
+    putCell(ox+i, oy+j, tint ? ((val&0x00ffffff)|(v&0xff000000))>>>0 : v); }
+}
+
+/* --- reference image: a picture to trace over. It sits under or over the art, never in exports or saves to images --- */
+function loadReference(file){
+  const url=URL.createObjectURL(file), img=new Image();
+  img.onload=()=>{ URL.revokeObjectURL(url);
+    const b=boardRect(), f=Math.min(b.w/img.naturalWidth, b.h/img.naturalHeight, 1) || 1;
+    const cv=document.createElement('canvas'), sc=Math.min(1, 2048/Math.max(img.naturalWidth,img.naturalHeight)); cv.width=Math.round(img.naturalWidth*sc); cv.height=Math.round(img.naturalHeight*sc);
+    cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+    S.ref={cv, url:cv.toDataURL('image/png'), x:b.x, y:b.y, w:img.naturalWidth*f, h:img.naturalHeight*f, opacity:.5, visible:true, above:false};
+    syncRefUI(); scheduleRender(); autosave(); toast('Reference image added. It is only a guide and never exports.'); };
+  img.onerror=()=>{ URL.revokeObjectURL(url); toast('That picture could not be read.', true); };
+  img.src=url;
+}
+function drawReference(above){
+  const r=S.ref; if(!r || !r.visible || !!r.above!==above) return;
+  if(!r.cv){ if(!r.loading){ r.loading=true; const img=new Image(); img.onload=()=>{ const cv=document.createElement('canvas'); cv.width=img.width; cv.height=img.height; cv.getContext('2d').drawImage(img,0,0); r.cv=cv; scheduleRender(); }; img.src=r.url; } return; }
+  const {scale,ox,oy}=S.view; vctx.save(); vctx.globalAlpha=r.opacity; vctx.imageSmoothingEnabled=true;
+  vctx.drawImage(r.cv, ox+r.x*scale, oy+r.y*scale, r.w*scale, r.h*scale); vctx.restore();
+}
+function syncRefUI(){ const r=S.ref; $('#refRow').hidden=!r; if(!r) return; $('#refOp').value=Math.round(r.opacity*100); setSwitch($('#refShow'),r.visible); setSwitch($('#refAbove'),r.above); }
+
+/* --- grid options: pixel grid on or off, and a second tile grid (for 16 × 16 tiles and the like) in its own colour --- */
+function drawTileGrid(vx0,vy0,vx1,vy1){
+  const g=S.grid; if(!g.tile) return; const tw=g.tile, th=g.tileH||g.tile, {scale,ox,oy}=S.view;
+  if(tw*scale<4*dpr || th*scale<4*dpr) return;
+  const W=vCanvas.width, H=vCanvas.height; vctx.save(); vctx.strokeStyle=g.tileColor; vctx.globalAlpha=.55; vctx.lineWidth=Math.max(1,dpr); vctx.beginPath();
+  let x0=Math.floor(vx0/tw)*tw, y0=Math.floor(vy0/th)*th;
+  for(let x=x0;x<=vx1;x+=tw){ if(!S.infinite&&(x<0||x>S.W)) continue; const px=Math.round(ox+x*scale)+.5; vctx.moveTo(px,0); vctx.lineTo(px,H); }
+  for(let y=y0;y<=vy1;y+=th){ if(!S.infinite&&(y<0||y>S.H)) continue; const py=Math.round(oy+y*scale)+.5; vctx.moveTo(0,py); vctx.lineTo(W,py); }
+  vctx.stroke(); vctx.restore();
+}
+
+/* --- layer groups: a group hides, shows and fades every layer in it together --- */
+function groupActiveLayer(){
+  const L=S.layers[S.active];
+  if(L.group){ structural(()=>{ L.group=null; }); recomposeAll(); renderLayers(); toast('Taken out of its group'); return; }
+  const id='g'+Date.now().toString(36);
+  structural(()=>{ S.groups[id]={name:'Group '+(Object.keys(S.groups).length+1), visible:true, opacity:1, open:true}; L.group=id;
+    const below=S.layers[S.active-1]; if(below && !below.group) below.group=id; });
+  recomposeAll(); renderLayers(); toast('Grouped with the layer below');
+}
+
+RENDER_HOOKS.push(drawSymmetry);
+RENDER_HOOKS.unshift(drawTileGrid);
+INIT_HOOKS.push(()=>{
+  $('#symH').addEventListener('click',()=>setSym('h')); $('#symV').addEventListener('click',()=>setSym('v'));
+  $('#ppSw').addEventListener('click',()=>{ S.pixelPerfect=!S.pixelPerfect; setSwitch($('#ppSw'),S.pixelPerfect); });
+  document.querySelectorAll('#shadeSeg button').forEach(b=>b.addEventListener('click',()=>{ S.shadeDir=b.dataset.dir; document.querySelectorAll('#shadeSeg button').forEach(x=>x.classList.toggle('on',x===b)); }));
+  $('#cbTint').addEventListener('click',()=>setSwitch($('#cbTint'),!$('#cbTint').classList.contains('on')));
+  $('#cbMake').addEventListener('click',brushFromSelection);
+  $('#fxBtn').addEventListener('click',()=>{ $('#fxFrom').value=S.recent[1]||'#000000'; $('#fxTo').value=rgb2hex(S.color.r,S.color.g,S.color.b); openModal('#fxModal'); });
+  $('#fxReplace').addEventListener('click',()=>{ replaceColour(); closeModals(); });
+  $('#fxOutline').addEventListener('click',()=>{ addOutline(); closeModals(); });
+  $('#fxCancel').addEventListener('click',closeModals);
+  ['fxAllFrames','fxCorners'].forEach(id=>$('#'+id).addEventListener('click',()=>setSwitch($('#'+id),!$('#'+id).classList.contains('on'))));
+  $('#layerBlend').innerHTML=Object.keys(BLEND_MODES).map(k=>`<option value="${k}">${BLEND_MODES[k]}</option>`).join('');
+  $('#layerBlend').addEventListener('change',e=>{ const L=S.layers[S.active]; structural(()=>{ L.blend=e.target.value; }); recomposeAll(); });
+  $('#groupLayer').addEventListener('click',groupActiveLayer);
+  $('#lockLayer').addEventListener('click',()=>{ const L=S.layers[S.active]; L.locked=!L.locked; renderLayers(); toast(L.locked?'Layer locked: it can’t be drawn on':'Layer unlocked'); autosave(); });
+  $('#refBtn').addEventListener('click',()=>$('#refInput').click());
+  $('#refInput').addEventListener('change',e=>{ const f=e.target.files[0]; if(f) loadReference(f); e.target.value=''; });
+  $('#refOp').addEventListener('input',e=>{ if(S.ref){ S.ref.opacity=+e.target.value/100; scheduleRender(); } });
+  $('#refShow').addEventListener('click',()=>{ if(S.ref){ S.ref.visible=!S.ref.visible; syncRefUI(); scheduleRender(); } });
+  $('#refAbove').addEventListener('click',()=>{ if(S.ref){ S.ref.above=!S.ref.above; syncRefUI(); scheduleRender(); } });
+  $('#refRemove').addEventListener('click',()=>{ S.ref=null; syncRefUI(); scheduleRender(); autosave(); });
+  $('#pixGridSw').addEventListener('click',e=>{ e.preventDefault(); S.grid.pixel=!S.grid.pixel; setSwitch($('#pixGridSw'),S.grid.pixel); scheduleRender(); });
+  $('#tileGrid').addEventListener('change',e=>{ S.grid.tile=clamp(+e.target.value||0,0,512); e.target.value=S.grid.tile||''; scheduleRender(); autosave(); });
+  $('#tileGridCol').addEventListener('input',e=>{ S.grid.tileColor=e.target.value; scheduleRender(); });
+});
+Object.assign(TEST_HOOK,{ composite:(x,y)=>{ const v=compAt(x,y); return [uR(v),uG(v),uB(v),uA(v)]; } });
+
 /* presets in new modal */
 function buildPresets(){
   const wrap=$('#presets'); const sizes=[16,32,64,256,1024,4096];
@@ -3438,6 +3721,7 @@ const SHORTCUTS=[
   ['Pencil','B'],['Eraser','E'],['Fill / bucket','G'],['Eyedropper','I'],
   ['Line','L'],['Curve (drag, then bend)','C'],['Shapes (last used)','U'],
   ['Rectangle','R'],['Ellipse','O'],['Triangle','T'],['Diamond','D'],['Polygon','P'],['Star','S'],['Heart','H'],['Arrow','A'],
+  ['Spray','Y'],['Shade','K'],
   ['Pan (hold)','Space'],['Brush size','[ / ]'],['Rulers','Shift+R'],
   ['Animation'],
   ['Previous / next frame',', / .'],['Play / pause','Shift+Enter'],['New frame','Shift+N'],['Onion skin','J'],['Pick a range of frames','Shift+click'],
@@ -3778,7 +4062,7 @@ function zoomCenter(f){ const r=vCanvas.getBoundingClientRect(); zoomAt(r.width*
 
 /* keyboard: shortcuts use the physical key (e.code), so they work on any layout, Arabic or AZERTY included */
 function isTyping(){ const a=document.activeElement; return !!a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable); }
-const TOOL_KEYS={KeyB:'pencil',KeyE:'eraser',KeyG:'fill',KeyI:'eyedropper',KeyL:'line',KeyC:'curve',KeyU:'shape',KeyM:'select',KeyQ:'lasso',KeyW:'wand',KeyV:'move'};
+const TOOL_KEYS={KeyB:'pencil',KeyE:'eraser',KeyG:'fill',KeyI:'eyedropper',KeyL:'line',KeyC:'curve',KeyU:'shape',KeyM:'select',KeyQ:'lasso',KeyW:'wand',KeyV:'move',KeyY:'spray',KeyK:'shade'};
 const SHAPE_KEYS={KeyR:'rect',KeyO:'ellipse',KeyT:'triangle',KeyD:'diamond',KeyP:'polygon',KeyS:'star',KeyH:'heart',KeyA:'arrow'};
 function onKey(e){
   const typing=isTyping();
