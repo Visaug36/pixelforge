@@ -1,7 +1,7 @@
 // Stage O: polish. Command palette, your own shortcuts, the history panel, recent projects and crash restore,
 // motion and focus settings, sounds off by default, and the skip link.
 const { test } = require('@playwright/test');
-const { openApp, dismissStart, cellPoint, pointer, pixel, info, expect } = require('./helpers');
+const { openApp, reopen, dismissStart, cellPoint, pointer, pixel, info, expect } = require('./helpers');
 const PF = (page, fn, arg) => page.evaluate(fn, arg);
 async function dot(page, x, y) { const p = await cellPoint(page, x, y); await pointer(page, 'pointerdown', p.x, p.y); await pointer(page, 'pointerup', p.x, p.y); }
 
@@ -35,7 +35,7 @@ test('your own shortcuts work, win over built-in ones, and are remembered', asyn
   await page.keyboard.press('Escape');
   await PF(page, () => window.PixelForge.setKey('tool.fill', 'B'));
   await page.keyboard.press('b'); expect((await info(page)).tool).toBe('fill');
-  await page.reload(); await dismissStart(page).catch(() => {});
+  page = await reopen(page); await dismissStart(page).catch(() => {});
   expect(await PF(page, () => window.PixelForge.actionKeys('go.library'))).toBe('Shift+P');
 });
 
@@ -61,7 +61,7 @@ test('recent projects are kept, and a damaged autosave offers the last copy', as
   await page.locator('#recentClose').click();
   await page.waitForTimeout(700);
   await page.evaluate(() => { localStorage.setItem('pixelforge:autosave', '{"broken'); });
-  await page.reload();
+  page = await reopen(page);
   await expect(page.locator('#confirmModal')).toHaveClass(/show/, { timeout: 8000 });
   await page.locator('#cfOk').click();
   await expect.poll(async () => (await PF(page, () => window.PixelForge.library())).assets.map(a => a.name)).toContain('Keep me');
