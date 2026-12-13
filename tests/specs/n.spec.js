@@ -5,6 +5,9 @@ const { openApp, NO_FS_PICKER, dismissStart, expect } = require('./helpers');
 const PF = (page, fn, arg) => page.evaluate(fn, arg);
 const latin = a => Buffer.from(a).toString('latin1');
 
+// WebKit's test downloads swap spaces for underscores in the name it reports; the app itself asks for the spaced name.
+const fileName = d => d.suggestedFilename().replace(/_/g, ' ');
+
 test('a lore entry exports as PDF, Markdown, HTML and JSON from its side panel', async ({ page }) => {
   await openApp(page, { init: NO_FS_PICKER }); await dismissStart(page);
   await PF(page, () => window.PixelForge.newWorld('Ardent', 'fantasy'));
@@ -12,7 +15,7 @@ test('a lore entry exports as PDF, Markdown, HTML and JSON from its side panel',
   await PF(page, id => window.PixelForge.openLore(id), hero);
   for (const [fmt, ext] of [['pdf', '.pdf'], ['md', '.md'], ['html', '.html'], ['json', '.pfpack.json'], ['card', ' card.pdf']]) {
     const dl = page.waitForEvent('download'); await page.locator(`#loreSide [data-xp="${fmt}"]`).click(); const f = await dl;
-    expect(f.suggestedFilename()).toBe('Sir Bram' + ext);
+    expect(fileName(f)).toBe('Sir Bram' + ext);
   }
   const pdf = await PF(page, id => window.PixelForge.exportCapture('lore', id, 'pdf', true), hero);
   const t = latin(pdf.bytes); expect(t.startsWith('%PDF-1.4')).toBe(true); expect(t).toContain('/Subtype /Image'); expect(t.trimEnd().endsWith('%%EOF')).toBe(true);
@@ -28,7 +31,7 @@ test('stories export, and character cards print from the Character Studio', asyn
   const story = await PF(page, () => window.PixelForge.library().assets.find(a => a.type === 'story').id);
   await PF(page, id => window.PixelForge.openAsset(id), story);
   await expect(page.locator('#stWrite')).toBeVisible();
-  const dl = page.waitForEvent('download'); await page.locator('#loreSide [data-xp="pdf"]').click(); expect((await dl).suggestedFilename()).toBe('The Bell Thief.pdf');
+  const dl = page.waitForEvent('download'); await page.locator('#loreSide [data-xp="pdf"]').click(); expect(fileName(await dl)).toBe('The Bell Thief.pdf');
   const md = await PF(page, id => window.PixelForge.exportCapture('story', id, 'md', 'text'), story);
   expect(md.text).toContain('## Chapter 1: Silent bells'); expect(md.text).toContain('**@Sir Bram**');
   const ch = await PF(page, () => window.PixelForge.newChar('knight', 32, 'side'));
@@ -41,7 +44,7 @@ test('a world exports as a ZIP, a world book and a wiki, and each comes back in'
   await openApp(page, { init: NO_FS_PICKER }); await dismissStart(page);
   const wid = await PF(page, () => window.PixelForge.newWorld('Ardent', 'fantasy'));
   await PF(page, id => window.PixelForge.openWorlds(id), wid);
-  const dl = page.waitForEvent('download'); await page.locator('[data-wx="zip"]').click(); expect((await dl).suggestedFilename()).toBe('Ardent.zip');
+  const dl = page.waitForEvent('download'); await page.locator('[data-wx="zip"]').click(); expect(fileName(await dl)).toBe('Ardent.zip');
   const zip = await PF(page, id => window.PixelForge.exportCapture('world', id, 'zip', true), wid);
   const names = await PF(page, b => window.PixelForge.zipList(b), zip.bytes);
   for (const n of ['README.md', 'world.pfworld.json', 'wiki.html', 'maps/Brightwater Vale.png', 'maps/Brightwater Vale.json', 'lore/Character/Sir Bram.md', 'stories/The Bell Thief.md', 'characters/Sir Bram.png']) expect(names).toContain(n);
