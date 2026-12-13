@@ -4514,7 +4514,7 @@ function setTileMode(on){
   if(S.tileMode){ fitView(); const r=vCanvas.getBoundingClientRect(), cx=r.width*dpr/2, cy=r.height*dpr/2, k=1/3;
     S.view.ox=Math.round(cx-(cx-S.view.ox)*k); S.view.oy=Math.round(cy-(cy-S.view.oy)*k); S.view.scale*=k; }
   else fitView();
-  scheduleRender(); toast(S.tileMode?'Tile mode on: the drawing repeats, and lines wrap across the edges':'Tile mode off');
+  updateZoomLabel(); scheduleRender(); toast(S.tileMode?'Tile mode on: the drawing repeats, and lines wrap across the edges':'Tile mode off');
 }
 
 /* --- the dialog --- */
