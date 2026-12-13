@@ -633,6 +633,32 @@ button.lo-chip:hover{box-shadow:inset 0 0 0 2px var(--accent)}
 .wd-res button:hover{box-shadow:inset 0 0 0 2px var(--accent)}.wd-res small{color:var(--faint); margin-left:auto}.wd-res .wd-snip{color:var(--muted); font-size:12px}
 .lib-world{display:flex; gap:6px; align-items:center}
 @media (max-width:760px){ .wd-ov,.wd-head{grid-template-columns:1fr} .wd-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))} .wd-body{padding:12px} }
+/* ---- Stage O: polish ---- */
+.cmd-scrim{align-items:flex-start; padding-top:12vh}.modal.cmd{width:min(640px,100%); padding:10px; gap:8px; display:flex; flex-direction:column}
+#cmdInput{width:100%; font-size:16px; height:44px}
+.cmd-list{max-height:52vh; overflow:auto; display:flex; flex-direction:column; gap:2px}
+.cmd-it{display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:9px; text-align:left; color:var(--text); background:transparent; width:100%}
+.cmd-it.on{background:rgba(var(--accent-rgb),.16); box-shadow:inset 0 0 0 2px var(--accent)}.cmd-it .cg{font:600 10.5px var(--mono); color:var(--faint); min-width:74px; text-transform:uppercase; letter-spacing:.05em}
+.cmd-it kbd{margin-left:auto}.cmd-foot{display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12px}
+.keys-list{max-height:52vh; overflow:auto; display:flex; flex-direction:column; gap:2px; margin:10px 0}
+.key-row{display:grid; grid-template-columns:1fr auto auto auto; gap:6px; align-items:center; padding:5px 8px; border-radius:8px}.key-row:nth-child(odd){background:var(--raise)}
+.key-row.listening kbd{outline:2px solid var(--accent)}.key-row small{color:var(--faint)}
+.hist-panel[hidden]{display:none}
+.hist-panel{position:fixed; right:12px; top:64px; z-index:60; width:270px; max-height:min(70vh,560px); display:flex; flex-direction:column; border-radius:14px; background:var(--panel); box-shadow:0 10px 30px rgba(0,0,0,.35), inset 0 0 0 2px var(--stroke)}
+.hp-head{display:flex; align-items:center; gap:8px; padding:10px 12px; border-bottom:2px solid var(--stroke)}.hp-head .lo-x{margin-left:auto}
+.hp-list{overflow:auto; padding:6px; display:flex; flex-direction:column; gap:2px}
+.hp-it{display:flex; gap:8px; align-items:center; padding:6px 8px; border-radius:8px; text-align:left; color:var(--text); background:transparent; width:100%; font-size:13px}
+.hp-it:hover{background:var(--raise)}.hp-it.cur{background:rgba(var(--accent-rgb),.16); box-shadow:inset 0 0 0 2px var(--accent)}.hp-it.future{opacity:.5}.hp-it small{margin-left:auto; color:var(--faint); font:600 10.5px var(--mono)}
+.rp-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:10px; margin:12px 0; max-height:55vh; overflow:auto}
+.rp-it{display:flex; flex-direction:column; gap:4px; padding:10px; border-radius:12px; background:var(--raise); box-shadow:inset 0 0 0 1px var(--stroke); color:var(--text); text-align:left; position:relative}
+.rp-it:hover,.rp-it:focus-visible{box-shadow:inset 0 0 0 2px var(--accent)}.rp-it img{width:100%; height:96px; object-fit:contain; image-rendering:pixelated; background:var(--bg); border-radius:8px}.rp-it small{color:var(--faint)}
+.rp-it .lo-x{position:absolute; right:6px; top:6px}
+.buddy-say{position:fixed; z-index:70; padding:6px 10px; border-radius:10px; background:var(--panel); color:var(--text); font:700 12.5px system-ui; box-shadow:0 6px 18px rgba(0,0,0,.3), inset 0 0 0 2px var(--accent); pointer-events:none; animation:say 1.8s ease forwards}
+@keyframes say{0%{opacity:0; transform:translateY(6px)} 12%{opacity:1; transform:none} 80%{opacity:1} 100%{opacity:0}}
+html[data-motion="reduce"] *,html[data-motion="reduce"] *::before,html[data-motion="reduce"] *::after{animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; scroll-behavior:auto!important}
+html[data-focus="strong"] :focus-visible{outline:3px solid var(--accent-text)!important; outline-offset:3px}
+.skip-link{position:fixed; left:8px; top:-60px; z-index:100; padding:8px 12px; border-radius:8px; background:var(--accent); color:var(--bg); font-weight:800}.skip-link:focus{top:8px}
+@media (max-width:760px){ .hist-panel{left:8px; right:8px; width:auto; top:auto; bottom:8px} .cmd-it .cg{display:none} }
 </style>
 </head>
 <body>
@@ -656,6 +682,8 @@ button.lo-chip:hover{box-shadow:inset 0 0 0 2px var(--accent)}
   <symbol id="i-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7a2 2 0 012-2h4l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H6a2 2 0 01-2-2z"/></symbol>
   <symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7"/><rect x="8" y="13" width="8" height="5"/></symbol>
   <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.8 3.8 5.8 3.8 9s-1.2 6.2-3.8 9c-2.6-2.8-3.8-5.8-3.8-9s1.2-6.2 3.8-9z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
   <symbol id="i-lib" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="16" rx="1"/><path d="M17.5 5.5l3 .8-3.6 13.6-3-.8"/></symbol>
   <symbol id="i-export" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="M8.5 7.5L12 4l3.5 3.5"/><path d="M5 14v4a2 2 0 002 2h10a2 2 0 002-2v-4"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M8.5 11.5L12 15l3.5-3.5"/><path d="M5 19h14"/></symbol>
@@ -1186,7 +1214,23 @@ button.lo-chip:hover{box-shadow:inset 0 0 0 2px var(--accent)}
   <div class="wd-tpls" id="wdTpls" role="radiogroup" aria-label="Template"></div>
   <div class="modal-acts"><button class="tbtn ghost" id="wdTplCancel">Cancel</button><button class="tbtn primary" id="wdTplOk">Make it</button></div></div></div>
 
-<aside class="lib-panel" id="libPanel" aria-label="Asset library">
+<!-- ============ STAGE O: COMMAND PALETTE, SHORTCUTS, HISTORY, RECENT PROJECTS ============ -->
+<div class="scrim cmd-scrim" id="cmdModal"><div class="modal cmd" role="dialog" aria-modal="true" aria-label="Command palette">
+  <input class="inp" id="cmdInput" type="search" placeholder="Type a command or the name of anything" aria-label="Command" autocomplete="off" aria-controls="cmdList" aria-activedescendant="">
+  <div class="cmd-list" id="cmdList" role="listbox" aria-label="Commands"></div>
+  <div class="cmd-foot faint"><span>↑ ↓ to move · Enter to run · Esc to close</span><button class="tbtn ghost sm" id="cmdKeys">Change shortcuts…</button></div></div></div>
+<div class="scrim" id="keysModal"><div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="keysTitle">
+  <h3 id="keysTitle">Shortcuts</h3><div class="desc">Press <b>Set</b>, then the keys you want. Your own shortcuts win over the built-in ones. Esc cancels.</div>
+  <input class="inp" id="keysSearch" type="search" placeholder="Find a command" aria-label="Find a command" style="width:100%">
+  <div class="keys-list" id="keysList"></div>
+  <div class="modal-acts"><button class="tbtn ghost" id="keysReset">Reset all</button><button class="tbtn primary" id="keysDone">Done</button></div></div></div>
+<aside class="hist-panel" id="histPanel" aria-label="History" hidden><div class="hp-head"><b>History</b><span class="faint" id="histCount"></span><button class="lo-x" id="histClose" aria-label="Close history">×</button></div><div class="hp-list" id="histList" role="listbox" aria-label="Steps"></div></aside>
+<div class="scrim" id="recentModal"><div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="recentTitle">
+  <h3 id="recentTitle">Recent projects</h3><div class="desc">PixelForge keeps copies of your last projects on this device, so you can go back to one or recover after a crash. Save to a file to keep a project for good.</div>
+  <div class="rp-grid" id="recentList"></div>
+  <div class="modal-acts"><button class="tbtn primary" id="recentClose">Close</button></div></div></div>
+
+<aside class="lib-panel" id="libPanel" aria-label="Asset library" inert>
   <div class="lib-head"><svg class="ic"><use href="#i-lib"/></svg><span class="lib-title">Library</span><span class="faint" id="libCount"></span><span class="spacer"></span>
     <button class="tbtn ghost icon" id="libClose" aria-label="Close the library"><svg><use href="#i-clear"/></svg></button></div>
   <div class="lib-tools"><button class="tbtn primary sm" id="libNewSprite">New sprite</button><button class="tbtn sm" id="libNewFolder">New folder</button><button class="tbtn sm" id="mapNewBtn">New map</button><button class="tbtn sm" id="charNewBtn">New character</button><button class="tbtn sm" id="bldNewBtn">New building</button><button class="tbtn sm" id="propsNewBtn">New prop</button><button class="tbtn sm" id="vxNewBtn">New voxel model</button><button class="tbtn sm" id="libImport">Add files…</button><button class="tbtn sm" id="libExportAll">Save these as a pack</button></div>
@@ -1483,7 +1527,7 @@ const S = {
 };
 const FORMAT_VERSION = 5;   // 5: a library of assets beside the active sprite
 const SETTINGS_KEY = 'pixelforge:settings', AUTOSAVE_KEY = 'pixelforge:autosave', TOUR_KEY = 'pixelforge:tourDone';
-const DEFAULT_SETTINGS = {theme:'ember', followSystem:false, mascot:'emby', buddyReacts:true, keyLabels:'auto'};
+const DEFAULT_SETTINGS = {theme:'ember', followSystem:false, mascot:'emby', buddyReacts:true, keyLabels:'auto', sounds:false, motion:'auto', strongFocus:false, pwa:false};
 let SETTINGS = Object.assign({}, DEFAULT_SETTINGS);
 
 const DEFAULT_PALETTE = [
@@ -2513,7 +2557,7 @@ function endStroke(){
   pending=null;
 }
 function pushHistory(e){
-  undoStack.push(e);
+  e.t=e.t||Date.now(); undoStack.push(e);
   let total=undoStack.reduce((n,u)=>n+(u.bytes||0),0);
   while(undoStack.length>HISTORY_MAX || (total>HISTORY_BYTES && undoStack.length>1)){ total-=undoStack[0].bytes||0; undoStack.shift(); }
   redoStack.length=0; updateUndoUI(); autosave();
@@ -2557,17 +2601,18 @@ function applyChunks(entry, useNew){
   scheduleRender(); animChanged();
   refreshLayerThumb(S.layers.indexOf(L));
 }
+let quietUndo=false;
 function undo(){
-  const e=undoStack.pop(); if(!e) return;
+  const e=undoStack.pop(); if(!e) return; if(!quietUndo && typeof playSound==='function') playSound('undo');
   if(e.type==='chunks') applyChunks(e,false); else restore(e.before);
   redoStack.push(e); updateUndoUI(); autosave();
 }
 function redo(){
-  const e=redoStack.pop(); if(!e) return;
+  const e=redoStack.pop(); if(!e) return; if(!quietUndo && typeof playSound==='function') playSound('redo');
   if(e.type==='chunks') applyChunks(e,true); else restore(e.after);
   undoStack.push(e); updateUndoUI(); autosave();
 }
-function updateUndoUI(){ $('#undoBtn').disabled=!undoStack.length; $('#redoBtn').disabled=!redoStack.length; }
+function updateUndoUI(){ $('#undoBtn').disabled=!undoStack.length; $('#redoBtn').disabled=!redoStack.length; if(typeof histOpen==='function' && histOpen()) renderHistory(); }
 
 /* ============================ COLOR ============================ */
 /* conversions */
@@ -3070,7 +3115,7 @@ function autosaveFailed(){
 }
 function writeAutosave(){
   if(autosaveHold){ clearTimeout(saveTimer); saveTimer=setTimeout(writeAutosave, 400); return; }
-  const json=JSON.stringify(serialize());
+  const json=JSON.stringify(serialize()); if(typeof noteRecent==='function') noteRecent(json);
   try{ localStorage.setItem(AUTOSAVE_KEY, json); autosaveWorked(); return; }
   catch(_){ }
   idbPut(json).then(()=>{
@@ -3084,6 +3129,7 @@ function openAutosaveText(raw){
     // keep the unreadable copy aside so nothing is lost, then start fresh
     try{ localStorage.setItem(AUTOSAVE_KEY+':unreadable', raw); }catch(_){ }
     setTimeout(()=>toast('Your last autosave could not be opened, so a fresh canvas was started. The old copy is kept on this device.', true, 7000), 600);
+    setTimeout(()=>{ if(typeof offerCrashCopy==='function') offerCrashCopy(); }, 1600);
     return false;
   }
 }
@@ -3266,7 +3312,8 @@ function toast(msg, err, ms){
 function celebrate(){
   if(!SETTINGS.buddyReacts) return;
   const m=$('#brandMark'); m.classList.remove('cheer'); void m.offsetWidth; m.classList.add('cheer');
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if(typeof playSound==='function') playSound('cheer');
+  if(typeof reduceMotion==='function'?reduceMotion():matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const r=m.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
   for(let i=0;i<8;i++){ const sp=document.createElement('i'); sp.className='spark';
     const a=i/8*Math.PI*2; sp.style.left=cx+'px'; sp.style.top=cy+'px';
@@ -3352,7 +3399,7 @@ function syncToolOpts(){
   $('#shapeParamWrap').style.display = id==='shape' && opt ? 'flex' : 'none';
   if(opt){ $('#shapeParamLbl').textContent=opt.label; const inp=$('#shapeParam'); inp.min=opt.min; inp.max=opt.max; inp.value=S[opt.k]; }
 }
-function setTool(id){
+function setTool(id){ if(typeof playSound==='function' && S.tool!==id) playSound('click');
   if(id!=='curve') curveState=null;
   S.tool=id; preview=null;
   document.querySelectorAll('.tool').forEach(b=>{ const on=b.dataset.tool===id; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on?'true':'false'); });
@@ -4823,7 +4870,7 @@ Object.assign(TEST_HOOK,{
 /* One project holds many assets (sprites, tilesets, palettes, and later maps, characters, buildings,
    voxel models and lore). The pixel editor edits the active sprite; every studio reads assets from here,
    so changing a sprite updates everything that uses it. */
-const LIB={assets:[], folders:[], activeId:null, worlds:[], world:null};   // Stage M: worlds group assets
+const LIB={assets:[], folders:[], activeId:null, worlds:[], world:null, projectId:null};   // Stage M: worlds group assets
 const ASSET_TYPES={};          // type -> {label, icon, open(asset), thumb(asset) -> canvas|null}
 const LIB_LISTENERS=[];         // fn(id) called when an asset changes
 function libChanged(id){ LIB_LISTENERS.forEach(f=>{ try{ f(id); }catch(e){} }); if(libOpen) scheduleLibRender(); }
@@ -4862,7 +4909,7 @@ function nextName(base){ const names=new Set(LIB.assets.map(a=>a.name)); let i=1
 
 /* --- project format: the active sprite at the top level (as before), the rest under "library" --- */
 function libExport(){
-  return {folders:LIB.folders.slice(), activeId:LIB.activeId, worlds:LIB.worlds.map(w=>Object.assign({},w,{tags:w.tags.slice()})), world:LIB.world,
+  return {projectId:LIB.projectId, folders:LIB.folders.slice(), activeId:LIB.activeId, worlds:LIB.worlds.map(w=>Object.assign({},w,{tags:w.tags.slice()})), world:LIB.world,
     assets:LIB.assets.map(a=>Object.assign({},a, a.id===LIB.activeId && a.type==='sprite' ? {data:null, active:true} : {}))}; }
 function loadLibrary(lib, doc){
   LIB.assets=[]; LIB.folders=[]; LIB.activeId=null; LIB.worlds=[]; LIB.world=null;
@@ -4871,7 +4918,7 @@ function loadLibrary(lib, doc){
       LIB.assets.push({id:a.id.slice(0,40), type:String(a.type||'sprite').slice(0,20), name:String(a.name||'Untitled').slice(0,80), folder:String(a.folder||'').slice(0,200),
         tags:Array.isArray(a.tags)?a.tags.map(t=>String(t).slice(0,30)).slice(0,30):[], fav:!!a.fav, created:+a.created||Date.now(), updated:+a.updated||Date.now(), ver:+a.ver||1,
         meta:a.meta&&typeof a.meta==='object'?a.meta:{}, thumb:typeof a.thumb==='string'&&a.thumb.startsWith('data:image/')?a.thumb:null, data:a.data||null, world:typeof a.world==='string'?a.world.slice(0,40):null}); }
-    LIB.worlds=cleanWorlds(lib.worlds); LIB.world=typeof lib.world==='string'?lib.world:null;
+    LIB.worlds=cleanWorlds(lib.worlds); LIB.world=typeof lib.world==='string'?lib.world:null; LIB.projectId=typeof lib.projectId==='string'?lib.projectId.slice(0,40):null;
     LIB.folders=Array.isArray(lib.folders)?lib.folders.map(f=>String(f).slice(0,200)):[];
     LIB.activeId=LIB.assets.some(a=>a.id===lib.activeId)?lib.activeId:null;
   }
@@ -5008,7 +5055,8 @@ function deleteAsset(id){ const i=LIB.assets.findIndex(a=>a.id===id); if(i<0) re
   const wasActive=id===LIB.activeId; LIB.assets.splice(i,1); docCache.delete(id);
   if(wasActive){ const next=LIB.assets.find(a=>a.type==='sprite'); LIB.activeId=null; if(next){ LIB.activeId=next.id; if(next.data) deserializeDoc(next.data); else newBoardRaw(32,32,false); } else { const a=addAsset({type:'sprite',name:'Sprite 1'}); LIB.activeId=a.id; newBoardRaw(32,32,false); } }
   libChanged(id); autosave(); toast('Asset deleted'); }
-function openLibrary(on){ libOpen=on==null?!libOpen:!!on; $('#libPanel').classList.toggle('show',libOpen); $('#libBtn').setAttribute('aria-expanded',libOpen?'true':'false'); if(libOpen){ syncActive(); renderLib(); $('#libSearch').focus(); } }
+function openLibrary(on){ libOpen=on==null?!libOpen:!!on; const pnl=$('#libPanel'); pnl.classList.toggle('show',libOpen); pnl.inert=!libOpen; $('#libBtn').setAttribute('aria-expanded',libOpen?'true':'false'); if(libOpen){ syncActive(); renderLib(); $('#libSearch').focus(); }
+  else if(pnl.contains(document.activeElement)) document.activeElement.blur(); /* keys go back to the canvas once the panel is closed */ }
 function closeStudios(){ openLibrary(false); if(typeof loreFlush==='function') loreFlush(); if(typeof hideMention==='function') hideMention(); if(typeof MS!=='undefined' && MS.dirty){ clearTimeout(mapSaveT); saveMap(); } if(typeof charPending!=='undefined' && charPending) saveChar(); document.querySelectorAll('.studio.show').forEach(s=>s.classList.remove('show')); }
 
 INIT_HOOKS.push(()=>{
@@ -5026,7 +5074,7 @@ INIT_HOOKS.push(()=>{
   const pnl=$('#libPanel'); pnl.addEventListener('dragover',e=>{ if([...(e.dataTransfer&&e.dataTransfer.items)||[]].some(i=>i.kind==='file')){ e.preventDefault(); e.stopPropagation(); } });
   pnl.addEventListener('drop',async e=>{ const files=[...(e.dataTransfer&&e.dataTransfer.files)||[]]; if(!files.length) return; e.preventDefault(); e.stopPropagation(); for(const f of files){ try{ await importIntoLibrary(f); }catch(err){ toast(err.message||'That file could not be added', true); } } renderLib(); });
 });
-KEY_HOOKS.push((e,mod,typing)=>{ if(typing) return false; if(mod && e.shiftKey && e.code==='KeyL'){ e.preventDefault(); openLibrary(); return true; } if(e.code==='Escape' && libOpen){ openLibrary(false); return true; } return false; });
+KEY_HOOKS.push((e,mod,typing)=>{ if(e.code==='Escape' && libOpen && typing && $('#libPanel').contains(document.activeElement) && !document.querySelector('.scrim.show')){ openLibrary(false); return true; } /* Esc in the library search closes the library */ if(typing) return false; if(mod && e.shiftKey && e.code==='KeyL'){ e.preventDefault(); openLibrary(); return true; } if(e.code==='Escape' && libOpen){ openLibrary(false); return true; } return false; });
 Object.assign(TEST_HOOK,{ library:()=>({activeId:LIB.activeId, folders:LIB.folders.slice(), assets:LIB.assets.map(a=>({id:a.id, type:a.type, name:a.name, folder:a.folder, tags:a.tags.slice(), fav:a.fav, ver:a.ver, tile:a.meta.tile||0, hasThumb:!!a.thumb}))}),
   newSprite:(name,w,h)=>newSprite(name,w,h).id, openAsset:id=>openAsset(id), spritePixel:(id,x,y,f)=>{ const p=spritePixels(id); if(!p) return null; const v=p.frames[f||0][y*p.w+x]; return [v&255,(v>>>8)&255,(v>>>16)&255,v>>>24]; },
   packOf:ids=>packOf(ids), importPack:o=>importPack(o), deleteAsset:id=>deleteAsset(id), setAsset:(id,patch)=>{ const a=assetById(id); Object.assign(a,patch); if(a.folder && !LIB.folders.includes(a.folder)) LIB.folders.push(a.folder); touchAsset(a); } });
@@ -6849,7 +6897,7 @@ function buildWorldTemplate(tid){
 }
 function makeWorld(name, tid){ syncActive(); const w=newWorldRec(name); LIB.worlds.push(w); const keep=LIB.world; LIB.world=w.id; let res={};
   try{ res=buildWorldTemplate(tid)||{}; }catch(e){ console.error(e); toast('Part of the template could not be made',true); } finally{ LIB.world=keep; }
-  if(res.cover) w.cover=res.cover; if(res.desc) w.desc=res.desc; if(res.tags) w.tags=res.tags; w.updated=Date.now(); setWorld(w.id); libChanged(null); autosave(); return w; }
+  if(res.cover) w.cover=res.cover; if(res.desc) w.desc=res.desc; if(res.tags) w.tags=res.tags; w.updated=Date.now(); setWorld(w.id); libChanged(null); autosave(); if(typeof mascotCheer==='function') mascotCheer('world'); return w; }
 
 /* --- backup, restore, duplicate --- */
 function worldBackup(id){ const w=worldById(id); const ids=worldAssets(id).map(a=>a.id); return {app:'PixelForge', format:'pixelforge-world', version:1, savedWith:'PixelForge 2.0',
@@ -7158,7 +7206,7 @@ function pdfCards(doc, list, first){ const M=30, G=14, CW=(doc.W-M*2-G)/2, CH=(d
 
 /* --- one thing at a time --- */
 let exportCapture=null;   // tests read exports here instead of downloading them
-async function saveOut(bytes, name, mime, desc, ext){ const blob=bytes instanceof Blob?bytes:new Blob([bytes],{type:mime}); if(exportCapture){ exportCapture.push({name, blob}); return true; } const r=await saveBlobAs(blob,name,[{description:desc,accept:{[mime]:[ext]}}]); if(r) toast(`Saved ${name}`); if(typeof mascotCheer==='function') mascotCheer(); return r; }
+async function saveOut(bytes, name, mime, desc, ext){ const blob=bytes instanceof Blob?bytes:new Blob([bytes],{type:mime}); if(exportCapture){ exportCapture.push({name, blob}); return true; } const r=await saveBlobAs(blob,name,[{description:desc,accept:{[mime]:[ext]}}]); if(r) toast(`Saved ${name}`); if(r && typeof mascotCheer==='function') mascotCheer('export'); return r; }
 async function exportLore(a, fmt){ const base=safeName(a.name);
   if(fmt==='json') return saveOut(JSON.stringify(packWithDeps([a.id])), base+'.pfpack.json','application/json','PixelForge pack','.json');
   const data=packWithDeps([a.id]);
@@ -7262,6 +7310,193 @@ async function exportWorld(wid, what){ const w=worldById(wid), base=safeName(w.n
   if(what==='wiki') return saveOut(worldWiki(wid), base+' wiki.html','text/html','Web page','.html');
   if(what==='cards') return exportCharCards(worldContents(wid).chars.map(a=>a.id), w.name); }
 
+/* ============================ STAGE O: POLISH ============================ */
+/* Command palette (Ctrl/⌘+K), shortcuts you can change, a history panel, recent projects kept in IndexedDB
+   (with a way back after a crash), reduced motion and stronger focus rings, buddy reactions, sounds (off by
+   default), and an optional installable app when PixelForge is hosted on a website. */
+const ACTIONS=[];
+function act(id, group, label, run, o){ ACTIONS.push(Object.assign({id, group, label, run}, o||{})); }
+const clickId=id=>()=>{ const b=document.getElementById(id); if(b) b.click(); };
+function inStudio(){ return !!document.querySelector('.studio.show'); }
+function leaveStudios(){ document.querySelectorAll('.studio.show').forEach(s=>s.classList.remove('show')); }
+function buildActions(){ ACTIONS.length=0;
+  for(const t of TOOLS) if(t.id!=='sep' && t.id!=='pan') act('tool.'+t.id,'Tool',t.name,()=>{ leaveStudios(); setTool(t.id); },{keys:t.key&&t.key.length===1?t.key:''});
+  for(const s of SHAPES) act('shape.'+s.id,'Shape',s.name,()=>{ leaveStudios(); setShape(s.id); },{keys:s.key||''});
+  act('edit.undo','Edit','Undo',()=>undo(),{keys:'Mod+Z'}); act('edit.redo','Edit','Redo',()=>redo(),{keys:'Mod+Shift+Z'}); act('edit.history','Edit','History panel',()=>toggleHistory());
+  act('file.new','File','New canvas…',clickId('newBtn')); act('file.open','File','Open a file…',()=>openProject(),{keys:'Mod+O'}); act('file.save','File','Save project',()=>saveProjectFile(false),{keys:'Mod+S'});
+  act('file.saveas','File','Save project as…',()=>saveProjectFile(true),{keys:'Mod+Shift+S'}); act('file.export','File','Export image',()=>exportImage(),{keys:'Mod+E'}); act('file.recent','File','Recent projects…',()=>openRecent());
+  act('view.fit','View','Fit to screen',()=>fitView(),{keys:'0'}); act('view.zoomin','View','Zoom in',()=>zoomCenter(1.25),{keys:'Mod+='}); act('view.zoomout','View','Zoom out',()=>zoomCenter(.8),{keys:'Mod+-'});
+  act('view.grid','View','Toggle grid',clickId('gridToggle')); act('view.rulers','View','Toggle rulers',()=>{ setRulers(!S.rulers); autosave(); },{keys:'Shift+R'}); act('view.timeline','View','Animation timeline',clickId('timelineBtn'));
+  act('view.guides','View','Rulers, guides and perspective',clickId('guidesBtn')); act('view.panels','View','Colours, layers and export',clickId('panelsBtn'));
+  act('go.draw','Go to','Drawing',()=>{ closeStudios(); }); act('go.library','Go to','Library',()=>openLibrary(),{keys:'Mod+Shift+L'}); act('go.worlds','Go to','Worlds',()=>openWorlds(null)); act('go.world','Go to','This world’s overview',()=>openWorlds(LIB.world));
+  act('go.lore','Go to','Lore entries',()=>openLoreStudio('entry')); act('go.web','Go to','Relationship web',()=>openLoreStudio('web')); act('go.tree','Go to','Family tree',()=>openLoreStudio('tree'));
+  act('go.time','Go to','Timeline',()=>openLoreStudio('time')); act('go.pins','Go to','Map pins',()=>openLoreStudio('map')); act('go.stories','Go to','Stories',()=>openLoreStudio('story'));
+  act('new.sprite','New','New sprite',()=>{ openLibrary(true); $('#libNewSprite').click(); }); act('new.map','New','New map',clickId('mapNewBtn')); act('new.char','New','New character',clickId('charNewBtn'));
+  act('new.building','New','New building',clickId('bldNewBtn')); act('new.prop','New','New prop',clickId('propsNewBtn')); act('new.voxel','New','New voxel model',clickId('vxNewBtn'));
+  act('new.lore','New','New lore entry',()=>{ openLoreStudio('entry'); LS.cur=null; renderLoreMain(); renderLoreNav(); }); act('new.story','New','New story',()=>{ openLoreStudio('story'); newStory(); });
+  act('new.world','New','New world…',()=>{ openWorlds(null); $('#wdNew').click(); });
+  act('app.settings','App','Settings',()=>{ renderSettingsUI(); openModal('#settingsModal'); },{keys:'Mod+,'}); act('app.help','App','Keyboard shortcuts',()=>openModal('#helpModal'),{keys:'?'});
+  act('app.keys','App','Change shortcuts…',()=>openKeys()); act('app.tour','App','Show the quick tour',()=>startTour());
+  act('app.sounds','App','Sounds on or off',()=>{ SETTINGS.sounds=!SETTINGS.sounds; saveSettings(); toast(SETTINGS.sounds?'Sounds on':'Sounds off'); playSound('pop'); });
+  act('app.motion','App','Reduce motion on or off',()=>{ SETTINGS.motion=reduceMotion()?'full':'reduce'; saveSettings(); applyMotion(); toast(reduceMotion()?'Less motion':'Full motion'); });
+  for(const t of THEMES) act('theme.'+t.id,'Style','Style: '+t.name,()=>{ SETTINGS.theme=t.id; SETTINGS.followSystem=false; saveSettings(); applySettings(); });
+}
+// "Mod+Shift+K" from a key event; codes become readable letters and numbers
+function comboOf(e){ let k=e.code||''; if(/^Key[A-Z]$/.test(k)) k=k.slice(3); else if(/^Digit\d$/.test(k)) k=k.slice(5); else if(/^Numpad\d$/.test(k)) k='Num'+k.slice(6);
+  else k=({Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']',Comma:',',Period:'.',Slash:'/',Semicolon:';',Quote:"'",Backquote:'`',Backslash:'\\'})[k]||k;
+  if(['ShiftLeft','ShiftRight','ControlLeft','ControlRight','AltLeft','AltRight','MetaLeft','MetaRight','Shift','Control','Alt','Meta'].includes(e.code)) return null;
+  return [(e.ctrlKey||e.metaKey)?'Mod':'', e.altKey?'Alt':'', e.shiftKey?'Shift':'', k].filter(Boolean).join('+'); }
+function customKeys(){ const m=new Map(); for(const [id,c] of Object.entries(SETTINGS.keys||{})) if(c) m.set(c,id); return m; }
+function actionKeys(a){ const c=(SETTINGS.keys||{})[a.id]; return c===''?'':c||a.keys||''; }
+function runAction(id){ const a=ACTIONS.find(x=>x.id===id); if(!a) return false; try{ a.run(); }catch(e){ console.error(e); toast('That did not work here',true); } recordUse(id); return true; }
+function recordUse(id){ try{ const r=JSON.parse(localStorage.getItem('pixelforge:cmdRecent')||'[]').filter(x=>x!==id); r.unshift(id); localStorage.setItem('pixelforge:cmdRecent',JSON.stringify(r.slice(0,8))); }catch(e){} }
+function recentUses(){ try{ return JSON.parse(localStorage.getItem('pixelforge:cmdRecent')||'[]'); }catch(e){ return []; } }
+
+/* --- command palette --- */
+const CMD={sel:0, items:[]};
+function fuzzy(q, s){ q=q.toLowerCase(); s=s.toLowerCase(); if(!q) return 1; const i=s.indexOf(q); if(i>=0) return 100-i+(i===0||s[i-1]===' '?50:0); let k=0, score=0, last=-1;
+  for(let j=0;j<s.length&&k<q.length;j++) if(s[j]===q[k]){ score+=j===last+1?3:1; last=j; k++; } return k===q.length?score:0; }
+function openCmd(){ if(!ACTIONS.length) buildActions(); hideMention&&hideMention(); $('#cmdInput').value=''; CMD.sel=0; renderCmd(); openModal('#cmdModal'); setTimeout(()=>$('#cmdInput').focus(),20); }
+function renderCmd(){ const q=$('#cmdInput').value.trim(), list=$('#cmdList'); let items;
+  if(!q){ const rec=recentUses().map(id=>ACTIONS.find(a=>a.id===id)).filter(Boolean); items=[...rec.map(a=>Object.assign({},a,{group:'Recent'})), ...ACTIONS.filter(a=>!rec.includes(a))]; }
+  else { items=ACTIONS.map(a=>({a, s:Math.max(fuzzy(q,a.label), fuzzy(q,a.group+' '+a.label)*.8)})).filter(x=>x.s>0).sort((x,y)=>y.s-x.s).map(x=>x.a);
+    const assets=LIB.assets.map(a=>({a, s:fuzzy(q,a.name)})).filter(x=>x.s>0).sort((x,y)=>y.s-x.s).slice(0,8).map(({a})=>({id:'open:'+a.id, group:'Open', label:a.name, sub:typeLabel(a)+(worldById(a.world)&&LIB.worlds.length>1?' · '+worldById(a.world).name:''), run:()=>{ if(a.world&&a.world!==LIB.world) setWorld(a.world); leaveStudios(); openAsset(a.id); }}));
+    const worlds=LIB.worlds.filter(w=>fuzzy(q,w.name)>0).slice(0,4).map(w=>({id:'world:'+w.id, group:'World', label:w.name, run:()=>openWorlds(w.id)}));
+    items=items.concat(assets, worlds); }
+  CMD.items=items.slice(0,80); CMD.sel=clamp(CMD.sel,0,Math.max(0,CMD.items.length-1)); list.innerHTML='';
+  if(!CMD.items.length){ list.innerHTML='<div class="faint" style="padding:10px">Nothing matches. Try another word.</div>'; return; }
+  CMD.items.forEach((a,i)=>{ const b=document.createElement('button'); b.type='button'; b.className='cmd-it'+(i===CMD.sel?' on':''); b.id='cmd-'+i; b.setAttribute('role','option'); b.setAttribute('aria-selected',i===CMD.sel?'true':'false');
+    const k=a.keys!=null||a.id&&!a.id.includes(':')?actionKeys(a):''; b.innerHTML=`<span class="cg"></span><span class="cl"></span>${a.sub?'<small class="faint"></small>':''}${k?`<kbd>${escH(keyLabel(k))}</kbd>`:''}`;
+    b.querySelector('.cg').textContent=a.group; b.querySelector('.cl').textContent=a.label; if(a.sub) b.querySelector('small').textContent=a.sub;
+    b.addEventListener('pointerdown',e=>e.preventDefault()); b.addEventListener('click',()=>runCmd(i)); list.appendChild(b); });
+  $('#cmdInput').setAttribute('aria-activedescendant','cmd-'+CMD.sel); const on=list.querySelector('.on'); if(on&&on.scrollIntoView) on.scrollIntoView({block:'nearest'}); }
+function runCmd(i){ const a=CMD.items[i]; if(!a) return; closeModals(); if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); setTimeout(()=>{ if(a.id&&!a.id.includes(':')) runAction(a.id); else a.run(); },0); }
+
+/* --- change shortcuts --- */
+let keysListen=null;
+function openKeys(){ if(!ACTIONS.length) buildActions(); $('#keysSearch').value=''; renderKeys(); openModal('#keysModal'); }
+function renderKeys(){ const q=$('#keysSearch').value.trim().toLowerCase(), box=$('#keysList'); box.innerHTML=''; const used=new Map();
+  for(const a of ACTIONS){ const k=actionKeys(a); if(k) used.set(k,(used.get(k)||[]).concat(a.label)); }
+  for(const a of ACTIONS.filter(a=>!q||(a.group+' '+a.label).toLowerCase().includes(q))){ const k=actionKeys(a), custom=SETTINGS.keys&&a.id in SETTINGS.keys, clash=k&&used.get(k).length>1;
+    const r=document.createElement('div'); r.className='key-row'+(keysListen===a.id?' listening':''); r.innerHTML=`<span><span class="faint">${escH(a.group)}</span> ${escH(a.label)}${clash?' <small>(shared)</small>':''}</span><kbd>${keysListen===a.id?'Press keys…':k?escH(keyLabel(k)):'—'}</kbd><button class="tbtn sm" data-kset>Set</button><button class="tbtn ghost sm" data-kclr ${custom?'':'hidden'}>Reset</button>`;
+    r.querySelector('[data-kset]').addEventListener('click',()=>{ keysListen=a.id; renderKeys(); });
+    r.querySelector('[data-kclr]').addEventListener('click',()=>{ delete SETTINGS.keys[a.id]; saveSettings(); renderKeys(); refreshTips&&refreshTips(); });
+    box.appendChild(r); } }
+function setActionKey(id, combo){ SETTINGS.keys=SETTINGS.keys||{}; for(const [k,v] of Object.entries(SETTINGS.keys)) if(v===combo && k!==id) SETTINGS.keys[k]=''; SETTINGS.keys[id]=combo; saveSettings(); }
+
+/* --- history panel: click a step to go back (or forward) to it --- */
+function histLabel(e){ if(e.label) return e.label; if(e.type==='chunks'){ const L=layerById(e.layerId); return 'Drawing'+(L?' on '+L.name:''); }
+  const b=e.before, a=e.after; if(!b||!a) return 'Change'; if(a.layers.length>b.layers.length) return 'Add layer'; if(a.layers.length<b.layers.length) return 'Delete layer';
+  if(a.frames.length>b.frames.length) return 'Add frame'; if(a.frames.length<b.frames.length) return 'Delete frame'; if(a.W!==b.W||a.H!==b.H||a.infinite!==b.infinite) return 'Resize canvas';
+  if(a.layers.some((l,i)=>b.layers[i]&&l.name!==b.layers[i].name)) return 'Rename layer'; if(a.layers.some((l,i)=>b.layers[i]&&(l.visible!==b.layers[i].visible||l.opacity!==b.layers[i].opacity||l.blend!==b.layers[i].blend))) return 'Layer settings'; return 'Edit'; }
+function histOpen(){ return !$('#histPanel').hidden; }
+function toggleHistory(on){ const p=$('#histPanel'); p.hidden=on==null?!p.hidden:!on; if(!p.hidden){ renderHistory(); const c=p.querySelector('.hp-it.cur'); if(c) c.focus(); } }
+function renderHistory(){ if(!histOpen()) return; const list=$('#histList'); list.innerHTML=''; const now=Date.now(), ago=t=>{ if(!t) return ''; const s=Math.round((now-t)/1000); return s<60?s+'s':s<3600?Math.round(s/60)+'m':Math.round(s/3600)+'h'; };
+  const rows=[{label:'Start', t:0, n:0}].concat(undoStack.map((e,i)=>({label:histLabel(e), t:e.t, n:i+1})), redoStack.slice().reverse().map((e,i)=>({label:histLabel(e), t:e.t, n:undoStack.length+i+1, future:true})));
+  $('#histCount').textContent=`${undoStack.length} step${undoStack.length===1?'':'s'}`;
+  for(const r of rows){ const b=document.createElement('button'); b.type='button'; b.className='hp-it'+(r.n===undoStack.length?' cur':'')+(r.future?' future':''); b.setAttribute('role','option'); b.setAttribute('aria-selected',r.n===undoStack.length?'true':'false');
+    b.innerHTML='<span></span><small></small>'; b.firstChild.textContent=r.label; b.lastChild.textContent=ago(r.t); b.addEventListener('click',()=>histJump(r.n)); list.appendChild(b); }
+  const cur=list.querySelector('.cur'); if(cur&&cur.scrollIntoView) cur.scrollIntoView({block:'nearest'}); }
+function histJump(n){ let guard=1000; quietUndo=true; while(undoStack.length>n && guard--) undo(); while(undoStack.length<n && redoStack.length && guard--) redo(); quietUndo=false; renderHistory(); playSound('undo'); }
+
+/* --- recent projects in IndexedDB --- */
+const RECENT_DB='pixelforge-recent', RECENT_MAX=10;
+function rdb(){ return new Promise((res,rej)=>{ if(!window.indexedDB) return rej(new Error('no IndexedDB')); const r=indexedDB.open(RECENT_DB,1); r.onupgradeneeded=()=>r.result.createObjectStore('projects',{keyPath:'id'}); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
+async function rTx(mode, fn){ const db=await rdb(); return new Promise((res,rej)=>{ const t=db.transaction('projects',mode), st=t.objectStore('projects'); let out; const r=fn(st); if(r) r.onsuccess=()=>{ out=r.result; }; t.oncomplete=()=>{ db.close(); res(out); }; t.onerror=()=>{ db.close(); rej(t.error); }; }); }
+async function recentList(){ try{ const all=await rTx('readonly',st=>st.getAll()); return (all||[]).sort((a,b)=>b.updated-a.updated); }catch(e){ return []; } }
+function projectName(){ const ws=LIB.worlds||[]; const a=activeAsset(); return ws.length>1?ws.slice(0,2).map(w=>w.name).join(', ')+(ws.length>2?` +${ws.length-2}`:''):(ws[0]&&ws[0].name!=='My world'?ws[0].name:(a?a.name:'Untitled')); }
+let recentT=0, recentLast=0;
+function noteRecent(json){ clearTimeout(recentT); const wait=Math.max(0,8000-(Date.now()-recentLast)); recentT=setTimeout(()=>saveRecent(json),wait); }
+async function saveRecent(json){ recentLast=Date.now(); try{ if(!LIB.projectId) LIB.projectId=newId('p');
+    const rec={id:LIB.projectId, name:projectName(), updated:Date.now(), size:json.length, assets:LIB.assets.length, thumb:spriteThumb(), json};
+    await rTx('readwrite',st=>st.put(rec)); const all=await recentList(); for(const old of all.slice(RECENT_MAX)) await rTx('readwrite',st=>st.delete(old.id)); }catch(e){ /* storage full or private mode: autosave still works */ } }
+async function openRecent(){ const box=$('#recentList'); box.innerHTML='<div class="faint">Loading…</div>'; openModal('#recentModal'); const all=await recentList(); box.innerHTML='';
+  if(!all.length){ box.innerHTML='<div class="faint">No copies yet. They appear as you work.</div>'; return; }
+  for(const r of all){ const b=document.createElement('div'); b.className='rp-it'; b.tabIndex=0; b.setAttribute('role','button'); b.innerHTML=`${r.thumb?`<img src="${r.thumb}" alt="">`:''}<b></b><small></small><button class="lo-x" aria-label="Forget this copy">×</button>`;
+    b.querySelector('b').textContent=r.name+(r.id===LIB.projectId?' (open now)':''); b.querySelector('small').textContent=`${new Date(r.updated).toLocaleString()} · ${r.assets||1} things · ${Math.max(1,Math.round(r.size/1024)).toLocaleString()} KB`;
+    const open=()=>{ if(r.id===LIB.projectId){ closeModals(); return; } confirmDialog('Open this project?', `“${r.name}” replaces what's open now. What's open now is kept in Recent projects.`, async()=>{ await saveRecent(JSON.stringify(serialize())); const full=await rTx('readonly',st=>st.get(r.id)); if(full && openProjectText(full.json)){ LIB.projectId=r.id; closeModals(); } }); };
+    b.addEventListener('click',e=>{ if(e.target.closest('.lo-x')) return; open(); }); b.addEventListener('keydown',e=>{ if(e.key==='Enter') open(); });
+    b.querySelector('.lo-x').addEventListener('click',async e=>{ e.stopPropagation(); await rTx('readwrite',st=>st.delete(r.id)); openRecent(); });
+    box.appendChild(b); } }
+// After a crash or a damaged autosave, offer the newest saved copy.
+async function offerCrashCopy(){ const all=await recentList(); /* the newest copy saved before this start, never the fresh canvas we just opened */ const r=all.find(x=>x.id!==LIB.projectId); if(!r) return;
+  confirmDialog('Open your last saved copy?', `Your autosave could not be opened. PixelForge kept a copy of “${r.name}” from ${new Date(r.updated).toLocaleString()}.`, ()=>{ if(openProjectText(r.json)) LIB.projectId=r.id; }); }
+
+/* --- motion, focus, buddy, sounds --- */
+function reduceMotion(){ const m=SETTINGS.motion||'auto'; return m==='reduce' || m==='auto' && !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
+function applyMotion(){ document.documentElement.dataset.motion=reduceMotion()?'reduce':'full'; document.documentElement.dataset.focus=SETTINGS.strongFocus?'strong':'normal'; }
+const BUDDY_LINES={export:['Nice export!','Shipped it!','Looking sharp!','Ooh, shiny!'], save:['Saved!','Safe and sound.','All tucked in.'], world:['A whole new world!','Let’s explore!'], milestone:['You’re on a roll!','Great progress!']};
+function buddySay(kind){ if(!SETTINGS.buddyReacts) return; const m=$('#brandMark'); if(!m) return; const r=m.getBoundingClientRect(); const lines=BUDDY_LINES[kind]||BUDDY_LINES.export;
+  const s=document.createElement('div'); s.className='buddy-say'; s.setAttribute('role','status'); s.textContent=lines[Math.floor(Math.random()*lines.length)]; s.style.left=Math.max(6,r.right+6)+'px'; s.style.top=Math.max(6,r.top+4)+'px'; document.body.appendChild(s); setTimeout(()=>s.remove(),1900); }
+function mascotCheer(kind){ celebrate(); buddySay(kind||'export'); }
+let audioCx=null;
+function playSound(kind){ if(!SETTINGS.sounds) return; try{ audioCx=audioCx||new (window.AudioContext||window.webkitAudioContext)(); if(audioCx.state==='suspended') audioCx.resume();
+  const seq={click:[[880,.03]], pop:[[520,.05],[780,.06]], cheer:[[523,.07],[659,.07],[784,.07],[1047,.12]], undo:[[392,.05]], redo:[[523,.05]], error:[[196,.14]]}[kind]||[[600,.04]]; let at=audioCx.currentTime+.01;
+  for(const [f,d] of seq){ const o=audioCx.createOscillator(), g=audioCx.createGain(); o.type='square'; o.frequency.value=f; g.gain.setValueAtTime(.045,at); g.gain.exponentialRampToValueAtTime(.0001,at+d); o.connect(g); g.connect(audioCx.destination); o.start(at); o.stop(at+d+.02); at+=d*.85; } }catch(e){} }
+
+/* --- installable app (only when hosted on https; the double-click file keeps working as is) --- */
+function hostFilesZip(){ const name='PixelForge', icon=s=>{ const c=document.createElement('canvas'); c.width=c.height=s; const x=c.getContext('2d'); x.fillStyle='#1c1714'; x.fillRect(0,0,s,s); x.fillStyle='#ff9a4a'; const u=s/8;
+    [[2,1],[3,1],[4,1],[5,1],[1,2],[6,2],[1,3],[3,3],[4,3],[6,3],[1,4],[6,4],[2,5],[5,5],[3,6],[4,6]].forEach(([a,b])=>x.fillRect(a*u,b*u,u,u)); return c; };
+  const manifest={name, short_name:name, start_url:'./index.html', scope:'./', display:'standalone', background_color:'#1c1714', theme_color:'#1c1714', description:'Pixel art, maps, characters, voxels and stories. Works offline.', icons:[{src:'pixelforge-192.png',sizes:'192x192',type:'image/png'},{src:'pixelforge-512.png',sizes:'512x512',type:'image/png',purpose:'any maskable'}]};
+  const sw=`// PixelForge offline cache. Put this file next to index.html on your website.
+const CACHE='pixelforge-v1', FILES=['./','./index.html','./manifest.webmanifest','./pixelforge-192.png','./pixelforge-512.png'];
+self.addEventListener('install',e=>{ e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())); });
+self.addEventListener('activate',e=>{ e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim())); });
+self.addEventListener('fetch',e=>{ if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin) return;
+  e.respondWith(fetch(e.request).then(r=>{ const copy=r.clone(); caches.open(CACHE).then(c=>c.put(e.request,copy)); return r; }).catch(()=>caches.match(e.request).then(r=>r||caches.match('./index.html')))); });
+`;
+  return Promise.all([canvasPNG(icon(192)),canvasPNG(icon(512))]).then(([a,b])=>makeZip([{name:'manifest.webmanifest',data:utf8(JSON.stringify(manifest,null,2))},{name:'pixelforge-sw.js',data:utf8(sw)},{name:'pixelforge-192.png',data:a},{name:'pixelforge-512.png',data:b},
+    {name:'README.txt',data:utf8('Put these files in the same folder as index.html on an https website, then turn on "Installable app" in PixelForge settings. Browsers then offer to install PixelForge, and it opens offline.\n\nDouble-clicking index.html on your computer keeps working without these files.\n')}])); }
+function setupPWA(){ if(!SETTINGS.pwa || !/^https?:$/.test(location.protocol)) return; if(!document.querySelector('link[rel=manifest]')){ const l=document.createElement('link'); l.rel='manifest'; l.href='manifest.webmanifest'; document.head.appendChild(l); }
+  if('serviceWorker' in navigator) navigator.serviceWorker.register('pixelforge-sw.js').catch(()=>toast('Installable app: the helper files are not next to index.html yet',true,5000)); }
+
+INIT_HOOKS.push(()=>{
+  SETTINGS.keys=SETTINGS.keys&&typeof SETTINGS.keys==='object'?SETTINGS.keys:{}; applyMotion(); buildActions();
+  if(window.matchMedia){ const mq=matchMedia('(prefers-reduced-motion: reduce)'); if(mq.addEventListener) mq.addEventListener('change',applyMotion); }
+  const skip=document.createElement('a'); skip.className='skip-link'; skip.href='#'; skip.textContent='Skip to the canvas'; skip.addEventListener('click',e=>{ e.preventDefault(); const c=$('#stage')||$('#board'); if(c){ c.tabIndex=-1; c.focus(); } }); document.body.prepend(skip);
+  // header: command palette and history buttons
+  const rb=$('#redoBtn'); if(rb){ const h=document.createElement('button'); h.className='tbtn ghost icon tip-down'; h.id='histBtn'; h.dataset.tipname='History'; h.setAttribute('aria-label','History'); h.innerHTML='<svg><use href="#i-clock"/></svg>'; rb.parentNode.insertBefore(h,rb.nextSibling); h.addEventListener('click',()=>toggleHistory()); }
+  const hb=$('#helpBtn'); if(hb){ const c=document.createElement('button'); c.className='tbtn ghost icon tip-down'; c.id='cmdBtn'; c.dataset.tipname='Commands'; c.dataset.combo='Mod+K'; c.setAttribute('aria-label','Command palette'); c.innerHTML='<svg><use href="#i-search"/></svg>'; hb.parentNode.insertBefore(c,hb); c.addEventListener('click',openCmd); }
+  const so=$('#startOpen'); if(so){ const b=document.createElement('button'); b.className='tbtn'; b.id='startRecent'; b.innerHTML='<svg><use href="#i-clock"/></svg>Recent'; so.parentNode.insertBefore(b,so.nextSibling); b.addEventListener('click',()=>openRecent()); }
+  $('#histClose').addEventListener('click',()=>toggleHistory(false));
+  $('#histList').addEventListener('keydown',e=>{ if(e.key==='ArrowUp'&&undoStack.length){ e.preventDefault(); undo(); renderHistory(); $('#histList .cur').focus(); } else if(e.key==='ArrowDown'&&redoStack.length){ e.preventDefault(); redo(); renderHistory(); $('#histList .cur').focus(); } });
+  $('#cmdInput').addEventListener('input',()=>{ CMD.sel=0; renderCmd(); });
+  $('#cmdInput').addEventListener('keydown',e=>{ if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); CMD.sel=clamp(CMD.sel+(e.key==='ArrowDown'?1:-1),0,CMD.items.length-1); renderCmd(); } else if(e.key==='Enter'){ e.preventDefault(); runCmd(CMD.sel); } else if(e.key==='Escape'){ e.preventDefault(); closeModals(); } });
+  $('#cmdKeys').addEventListener('click',()=>{ closeModals(); openKeys(); });
+  $('#keysSearch').addEventListener('input',renderKeys); $('#keysDone').addEventListener('click',()=>{ keysListen=null; closeModals(); refreshTips&&refreshTips(); buildHelp&&buildHelp(); });
+  $('#keysReset').addEventListener('click',()=>{ SETTINGS.keys={}; saveSettings(); keysListen=null; renderKeys(); toast('Shortcuts reset'); });
+  $('#recentClose').addEventListener('click',closeModals);
+  // settings: sounds, motion, focus, installable app, shortcuts and recent projects
+  const acts=$('#settingsModal .modal-acts'); if(acts){ const sec=document.createElement('div'); sec.className='set-sec'; sec.innerHTML=`<h4>Comfort</h4>
+      <label class="set-row"><button class="switch" id="setSounds" role="switch" aria-checked="false" aria-label="Sounds"></button>Little sounds (off by default)</label>
+      <label class="set-row"><select class="sel" id="setMotion" style="flex:0 0 auto"><option value="auto">Motion: follow my system</option><option value="reduce">Motion: less</option><option value="full">Motion: full</option></select></label>
+      <label class="set-row"><button class="switch" id="setFocus" role="switch" aria-checked="false" aria-label="Strong focus rings"></button>Extra-strong focus rings for keyboard use</label>
+      <div class="row wrap" style="gap:6px"><button class="tbtn sm" id="setKeys">Change shortcuts…</button><button class="tbtn sm" id="setRecent">Recent projects…</button></div>
+      <h4>Installable app</h4><div class="faint">When PixelForge is on an https website, it can be installed like an app and open offline. That needs four small files next to index.html; download them here. Double-clicking index.html keeps working without them.</div>
+      <label class="set-row"><button class="switch" id="setPwa" role="switch" aria-checked="false" aria-label="Installable app"></button>Installable app when hosted (uses the files next to index.html)</label>
+      <div class="row wrap" style="gap:6px"><button class="tbtn sm" id="setHostFiles">Download the hosting files</button></div>`; acts.parentNode.insertBefore(sec,acts);
+    const sync=()=>{ setSwitch($('#setSounds'),!!SETTINGS.sounds); $('#setMotion').value=SETTINGS.motion||'auto'; setSwitch($('#setFocus'),!!SETTINGS.strongFocus); setSwitch($('#setPwa'),!!SETTINGS.pwa); };
+    $('#settingsBtn').addEventListener('click',sync); sync();
+    $('#setSounds').addEventListener('click',()=>{ SETTINGS.sounds=!SETTINGS.sounds; saveSettings(); sync(); playSound('pop'); });
+    $('#setMotion').addEventListener('change',e=>{ SETTINGS.motion=e.target.value; saveSettings(); applyMotion(); });
+    $('#setFocus').addEventListener('click',()=>{ SETTINGS.strongFocus=!SETTINGS.strongFocus; saveSettings(); applyMotion(); sync(); });
+    $('#setPwa').addEventListener('click',()=>{ SETTINGS.pwa=!SETTINGS.pwa; saveSettings(); sync(); if(SETTINGS.pwa){ if(/^https?:$/.test(location.protocol)) setupPWA(); else toast('This turns on when PixelForge is opened from a website',false,4000); } });
+    $('#setKeys').addEventListener('click',()=>{ closeModals(); openKeys(); }); $('#setRecent').addEventListener('click',()=>{ closeModals(); openRecent(); });
+    $('#setHostFiles').addEventListener('click',async()=>{ const z=await hostFilesZip(); download(new Blob([z],{type:'application/zip'}),'pixelforge-app-files.zip'); toast('Saved the hosting files'); }); }
+  setupPWA();
+});
+Object.assign(TEST_HOOK,{ cmdItems:q=>{ if(!ACTIONS.length) buildActions(); $('#cmdInput').value=q||''; renderCmd(); return CMD.items.map(a=>a.group+': '+a.label); }, runAction:id=>runAction(id), setKey:(id,c)=>setActionKey(id,c), actionKeys:id=>actionKeys(ACTIONS.find(a=>a.id===id)),
+  history:()=>({steps:undoStack.map(histLabel), redo:redoStack.length}), histJump:n=>histJump(n), recentNames:async()=>(await recentList()).map(r=>r.name), saveRecentNow:()=>saveRecent(JSON.stringify(serialize())), projectId:()=>LIB.projectId,
+  settings:()=>JSON.parse(JSON.stringify(SETTINGS)), motion:()=>document.documentElement.dataset.motion });
+// Ctrl/⌘+K anywhere; your own shortcuts before the built-in ones; the shortcut editor listens first of all.
+KEY_HOOKS.unshift((e,mod,typing)=>{
+  if(keysListen && $('#keysModal').classList.contains('show')){ e.preventDefault(); e.stopPropagation(); if(e.key==='Escape'){ keysListen=null; renderKeys(); return true; } const c=comboOf(e); if(!c) return true; setActionKey(keysListen,c); keysListen=null; renderKeys(); return true; }
+  if(mod && e.code==='KeyK' && !e.shiftKey && !e.altKey){ e.preventDefault(); if($('#cmdModal').classList.contains('show')) closeModals(); else openCmd(); return true; }
+  if(e.key==='Escape' && histOpen() && !document.querySelector('.scrim.show')){ toggleHistory(false); return true; }
+  if(typing || document.querySelector('.scrim.show')) return false;
+  const c=comboOf(e); const id=c&&customKeys().get(c); if(id){ e.preventDefault(); runAction(id); return true; }
+  return false; });
+
 /* presets in new modal */
 function buildPresets(){
   const wrap=$('#presets'); const sizes=[16,32,64,256,1024,4096];
@@ -7327,6 +7562,7 @@ const SHORTCUTS=[
   ['Add to / take from selection','Shift / Alt'],
   ['Project'],
   ['Asset library','Mod+Shift+L'],
+  ['Command palette (find any tool or action)','Mod+K'],
   ['Voxel Studio'],['Add / remove / paint / fill','B / E / P / G'],['Box / line / pick / orbit','U / L / I / O'],['Orbit / pan / zoom','Right-drag / Shift+drag / wheel'],
   ['Map Studio'],['Tile brush / random / rectangle / fill','B / N / R / G'],['Eraser / pick a tile / objects / pan','E / I / O / H'],['Back to drawing','Esc'],
   ['Undo','Mod+Z'],['Redo','Mod+Shift+Z'],['Save project','Mod+S'],['Save as','Mod+Shift+S'],['Open project','Mod+O'],['Export image','Mod+E'],
