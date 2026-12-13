@@ -167,6 +167,7 @@ svg.pxi{shape-rendering:crispEdges}
   display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:12px; padding:8px 12px; border-radius:14px;
   background:var(--panel); box-shadow:var(--card-shadow);
 }
+.tool-opts.under-welcome{visibility:hidden}
 .tool-opts .grp{display:flex; align-items:center; gap:8px; font-size:12px; color:var(--muted); font-weight:650}
 .tool-opts .grp b{color:var(--text); font:700 12px var(--mono); min-width:14px; text-align:center}
 .brush-dots{display:flex; gap:4px; align-items:center}
@@ -229,20 +230,21 @@ svg.pxi{shape-rendering:crispEdges}
 .card > .body{padding:0 15px 16px; display:flex; flex-direction:column; gap:13px}
 .card.collapsed > .body{display:none}
 
-.wheel-wrap{display:flex; gap:14px; align-items:flex-start}
+.wheel-wrap{display:flex; gap:14px; align-items:stretch}
 #wheel{width:160px; height:160px; touch-action:none; cursor:crosshair; flex:none}
 .color-side{flex:1; display:flex; flex-direction:column; gap:10px; min-width:0}
 .checks{background-image:linear-gradient(45deg,var(--check-b) 25%,transparent 25%),linear-gradient(-45deg,var(--check-b) 25%,transparent 25%),linear-gradient(45deg,transparent 75%,var(--check-b) 75%),linear-gradient(-45deg,transparent 75%,var(--check-b) 75%); background-color:var(--check-a); background-size:12px 12px; background-position:0 0,0 6px,6px -6px,-6px 0}
-.swatch-big{height:54px; border-radius:11px; position:relative; overflow:hidden; box-shadow:inset 0 0 0 2px var(--stroke-2)}
+.swatch-big{flex:1; min-height:54px; border-radius:11px; position:relative; overflow:hidden; box-shadow:inset 0 0 0 2px var(--stroke-2)}
 .swatch-big .fill{position:absolute; inset:0}
 .swatch-big .hexlbl{position:absolute; left:0; right:0; bottom:0; padding:4px 8px; font:650 11px var(--mono); color:#fff; background:linear-gradient(transparent, rgba(0,0,0,.5)); text-shadow:0 1px 2px #000}
-.field{display:flex; align-items:center; gap:8px}
+.field{display:flex; align-items:center; gap:8px; min-width:0}
+.field .inp{width:0}   /* let inputs shrink to their row instead of their default size */
 .field label{font:700 10px var(--mono); color:var(--faint); width:30px}
 .inp{flex:1; min-width:0; height:32px; padding:0 9px; border-radius:8px; color:var(--text); background:var(--input); border:2px solid var(--stroke); font:600 12px var(--mono)}
 .inp:focus{outline:none; border-color:var(--accent)}
 .inp.hex{letter-spacing:1px; text-transform:uppercase}
 .triple{display:flex; gap:7px}
-.triple .field{flex:1} .triple .field label{width:auto}
+.triple .field{flex:1 1 0} .triple .field label{width:auto}
 .triple .inp{padding:0 6px; text-align:center}
 .alpha-row{display:flex; align-items:center; gap:10px}
 .alpha-row > label{font:700 10px var(--mono); color:var(--faint); width:30px}
@@ -502,7 +504,7 @@ kbd{font:700 11px var(--mono); padding:4px 8px; border-radius:7px; color:var(--t
     <section class="stage" id="stage">
       <canvas id="board" aria-label="Drawing canvas"></canvas>
 
-      <div class="tool-opts" id="toolOpts">
+      <div class="tool-opts under-welcome" id="toolOpts">
         <div class="grp">
           <button class="opt-ic tip-down" id="flipH" data-tipname="Flip horizontal" aria-label="Flip horizontal"><svg><use href="#i-fliph"/></svg></button>
           <button class="opt-ic tip-down" id="flipV" data-tipname="Flip vertical" aria-label="Flip vertical"><svg><use href="#i-flipv"/></svg></button>
@@ -546,9 +548,9 @@ kbd{font:700 11px var(--mono); padding:4px 8px; border-radius:7px; color:var(--t
             <canvas id="wheel" width="336" height="336" aria-label="Colour wheel"></canvas>
             <div class="color-side">
               <div class="swatch-big checks"><div class="fill" id="bigSwatch"></div><div class="hexlbl" id="bigHex">#FFFFFF</div></div>
-              <div class="field"><label for="hexIn">HEX</label><input class="inp hex" id="hexIn" maxlength="32" value="#FF5A3C" spellcheck="false" placeholder="hex · rgb() · name"><button class="opt-ic tip-down" id="screenPick" data-tipname="Pick from screen" aria-label="Pick a colour from anywhere on screen"><svg><use href="#i-dropper"/></svg></button></div>
             </div>
           </div>
+          <div class="field hex-row"><label for="hexIn">HEX</label><input class="inp hex" id="hexIn" maxlength="32" value="#FF5A3C" spellcheck="false" placeholder="hex · rgb() · name"><button class="opt-ic tip-down" id="screenPick" data-tipname="Pick from screen" aria-label="Pick a colour from anywhere on screen"><svg><use href="#i-dropper"/></svg></button></div>
           <div class="channels">
             <div class="chan"><label>R</label><input type="range" class="range chan-sl" id="rRange" min="0" max="255" aria-label="Red"><input class="inp num" id="rIn" inputmode="numeric" aria-label="Red value"></div>
             <div class="chan"><label>G</label><input type="range" class="range chan-sl" id="gRange" min="0" max="255" aria-label="Green"><input class="inp num" id="gIn" inputmode="numeric" aria-label="Green value"></div>
@@ -1897,8 +1899,9 @@ const PIXEL_CURSOR = (()=>{ const d='M7 0h2v5H7zM7 11h2v5H7zM0 7h5v2H0zM11 7h5v2
 function updateCursor(){
   vCanvas.style.cursor = spaceDown ? 'grab' : (S.tool==='pan' ? 'grab' : PIXEL_CURSOR);
 }
-function showWelcome(){ $('#welcome').classList.remove('hidden'); }
-function hideWelcome(){ $('#welcome').classList.add('hidden'); }
+function syncWelcome(){ $('#toolOpts').classList.toggle('under-welcome', !$('#welcome').classList.contains('hidden')); }
+function showWelcome(){ $('#welcome').classList.remove('hidden'); syncWelcome(); }
+function hideWelcome(){ $('#welcome').classList.add('hidden'); syncWelcome(); }
 
 /* confirm modal */
 function confirmDialog(title, text, onOk){
