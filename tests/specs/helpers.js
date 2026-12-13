@@ -37,6 +37,13 @@ async function pointer(page, type, x, y, o = {}) {
   }, [type, x, y, o]);
 }
 
+// Several pointer events in one go, so quick gestures (taps) stay quick in slower engines.
+async function pointers(page, list) {
+  await page.evaluate(list => { for (const [type, x, y, o] of list) { const target = type === 'pointerdown' ? document.getElementById('board') : window;
+    target.dispatchEvent(new PointerEvent(type, Object.assign({ clientX: x, clientY: y, bubbles: true, cancelable: true,
+      pointerId: 1, pointerType: 'mouse', button: 0, buttons: type === 'pointerup' ? 0 : 1, isPrimary: true }, o || {}))); } }, list);
+}
+
 async function dismissStart(page) {
   const btn = page.locator('#startDraw');
   if (await btn.isVisible()) await btn.click();
@@ -44,7 +51,15 @@ async function dismissStart(page) {
   if (await skip.isVisible()) await skip.click();
 }
 
+// A fresh page on the same app (shares localStorage and IndexedDB), in place of page.reload(), which now and
+// then never hands its page back to the test in WebKit.
+async function reopen(page, opts = {}) {
+  const p = await page.context().newPage(); await openApp(p, opts); await page.close(); return p;
+}
+// Init script that hides the File System Access pickers, so saves become plain downloads tests can catch.
+const NO_FS_PICKER = 'try{ Object.defineProperty(window,"showSaveFilePicker",{value:undefined,configurable:true}); Object.defineProperty(window,"showOpenFilePicker",{value:undefined,configurable:true}); }catch(e){}';
+
 const pixel = (page, x, y) => page.evaluate(([x, y]) => window.PixelForge.pixel(x, y), [x, y]);
 const info = page => page.evaluate(() => window.PixelForge.info());
 
-module.exports = { APP, SHOTS, openApp, cellPoint, pointer, dismissStart, pixel, info, expect };
+module.exports = { APP, SHOTS, openApp, reopen, NO_FS_PICKER, cellPoint, pointer, pointers, dismissStart, pixel, info, expect };
