@@ -49,7 +49,7 @@ test('an infinite canvas draws anywhere, including left of and above the start',
   expect((await pixel(page, 70, 3))[3]).toBe(255);
   const s = await page.evaluate(() => window.PixelForge.serialize());
   expect(s.infinite).toBe(true);
-  expect(s.layers[0].chunks.length).toBe(2);
+  expect(s.layers[0].cels[0].chunks.length).toBe(2);
 });
 
 test('every shape draws, with outline thickness and fill', async ({ page }) => {
