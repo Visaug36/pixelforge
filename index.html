@@ -4759,7 +4759,7 @@ function deleteAsset(id){ const i=LIB.assets.findIndex(a=>a.id===id); if(i<0) re
   if(wasActive){ const next=LIB.assets.find(a=>a.type==='sprite'); LIB.activeId=null; if(next){ LIB.activeId=next.id; if(next.data) deserializeDoc(next.data); else newBoardRaw(32,32,false); } else { const a=addAsset({type:'sprite',name:'Sprite 1'}); LIB.activeId=a.id; newBoardRaw(32,32,false); } }
   libChanged(id); autosave(); toast('Asset deleted'); }
 function openLibrary(on){ libOpen=on==null?!libOpen:!!on; $('#libPanel').classList.toggle('show',libOpen); $('#libBtn').setAttribute('aria-expanded',libOpen?'true':'false'); if(libOpen){ syncActive(); renderLib(); $('#libSearch').focus(); } }
-function closeStudios(){ openLibrary(false); document.querySelectorAll('.studio.show').forEach(s=>s.classList.remove('show')); }
+function closeStudios(){ openLibrary(false); if(typeof MS!=='undefined' && MS.dirty){ clearTimeout(mapSaveT); saveMap(); } document.querySelectorAll('.studio.show').forEach(s=>s.classList.remove('show')); }
 
 INIT_HOOKS.push(()=>{
   if(!LIB.assets.length) loadLibrary(null,null);
@@ -5167,7 +5167,7 @@ async function mapExport(kind){
 
 /* --- opening, creating and closing maps --- */
 function openMap(a){
-  if(MS.asset && MS.asset!==a && MS.dirty) saveMap();
+  if(MS.asset && MS.dirty){ clearTimeout(mapSaveT); saveMap(); }   // keep unsaved strokes, even when reopening the same map
   syncActive(); MS.asset=a; MS.m=unpackMap(a.data); MS.undo=[]; MS.redo=[]; MS.obj=null; MS.terrain=-1; MS.layer=Math.max(0,MS.m.layers.findIndex(L=>L.kind==='tiles')); MS.ts=0; MS.sel={x:0,y:0,w:1,h:1};
   closeStudios(); $('#mapStudio').classList.add('show'); $('#mapName').textContent=a.name;
   fillObjAssets(); requestAnimationFrame(()=>{ mapFit(); renderMapSide(); drawMini(); startMapTick(); });
