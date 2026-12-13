@@ -813,13 +813,15 @@ function refreshTips(){
 
 /* ============================ STATE ============================ */
 const HISTORY_MAX = 100;
-const MAX_DIM = 900, MIN_DIM = 3;
+const MAX_DIM = 8192, MIN_DIM = 3, BIG_DIM = 4096;   // boards past BIG_DIM get a memory warning
+const INF_LIMIT = 1<<20;        // an infinite canvas reaches ±1,048,576 cells each way
 const GRID_MIN_PX = 9;          // show grid only when a cell is at least this many CSS px
-const GRID_MAX_CELLS = 200000;  // never draw grid lines past this many cells
+const GRID_MAX_CELLS = 200000;  // never draw grid lines past this many visible cells
 
 const S = {
   W:32, H:32,
-  layers:[],            // {id, name, visible, opacity(0..1), data:Uint32Array}
+  infinite:false,       // true: no edges, the board grows wherever you draw
+  layers:[],            // {id, name, visible, opacity(0..1), chunks:Map<chunkKey, Uint32Array(CH*CH)>}
   active:0,
   hsv:{h:14, s:.76, v:1},
   color:{r:255,g:90,b:60,a:255},
@@ -833,7 +835,7 @@ const S = {
   palette:[],
   recent:[],
 };
-const FORMAT_VERSION = 2;
+const FORMAT_VERSION = 3;
 const SETTINGS_KEY = 'pixelforge:settings', AUTOSAVE_KEY = 'pixelforge:autosave', TOUR_KEY = 'pixelforge:tourDone';
 const DEFAULT_SETTINGS = {theme:'ember', followSystem:false, mascot:'emby', buddyReacts:true, keyLabels:'auto'};
 let SETTINGS = Object.assign({}, DEFAULT_SETTINGS);
@@ -845,65 +847,162 @@ const DEFAULT_PALETTE = [
 ];
 
 /* rendering globals */
-let off, offCtx, imgData, comp;        // offscreen 1:1 + Uint32 view (comp)
 let vCanvas, vctx, dpr=1;
-let checker=null, raf=0, imgDirty=false;
-let dr={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9}; // dirty rect for putImageData
+let checker=null, raf=0;
 
 /* history */
 let undoStack=[], redoStack=[], pending=null;
 
 let uid=1;
 
-/* ============================ ENGINE ============================ */
-function makeLayer(name, data){
-  return {id:uid++, name:name||('Layer '+uid), visible:true, opacity:1,
-          data:data||new Uint32Array(S.W*S.H)};
+/* ============================ ENGINE ============================
+   Chunked storage: every layer is a sparse map of 64×64 tiles ("chunks"), created only where something is drawn.
+   Empty space costs no memory, so boards can be thousands of cells wide, or have no edges at all.
+   Each chunk is a Uint32Array of packed RGBA. A matching composite chunk holds the visible result and its own
+   small canvas, so a stroke only re-uploads the chunks it touched. A downscaled overview canvas draws the whole
+   board quickly when zoomed far out. Undo snapshots share chunk arrays (copy-on-write), so they cost almost nothing. */
+const CH = 64, CH_SHIFT = 6, CH_MASK = 63, CH_N = CH*CH;
+const CK_OFF = 1<<15, CK_SPAN = 1<<16;                     // chunk key = (cy+OFF)*SPAN + (cx+OFF)
+const ckey = (cx,cy)=> (cy+CK_OFF)*CK_SPAN + (cx+CK_OFF);
+const kcx = k=> (k % CK_SPAN) - CK_OFF, kcy = k=> Math.floor(k / CK_SPAN) - CK_OFF;
+const SHARED = new WeakSet();                              // chunk arrays also held by an undo snapshot
+
+function makeLayer(name, chunks){
+  return {id:uid++, name:name||('Layer '+uid), visible:true, opacity:1, chunks:chunks||new Map()};
 }
 function layerById(id){ return S.layers.find(l=>l.id===id); }
+function shareChunks(map){ const m=new Map(map); m.forEach(a=>SHARED.add(a)); return m; }
 
-function allocBuffers(){
-  off = document.createElement('canvas'); off.width=S.W; off.height=S.H;
-  offCtx = off.getContext('2d');
-  imgData = offCtx.createImageData(S.W, S.H);
-  comp = new Uint32Array(imgData.data.buffer);
+function getPx(L,x,y){ const a=L.chunks.get(ckey(x>>CH_SHIFT, y>>CH_SHIFT)); return a ? a[((y&CH_MASK)<<CH_SHIFT)|(x&CH_MASK)] : 0; }
+// A chunk that is safe to write: remembers it for undo (whole chunks, not single cells), then creates or un-shares it.
+function writableChunk(L,k){
+  let a=L.chunks.get(k);
+  if(pending && pending.layerId===L.id && !pending.before.has(k)){ pending.before.set(k, a||null); if(a) SHARED.add(a); }
+  if(!a){ a=new Uint32Array(CH_N); L.chunks.set(k,a); }
+  else if(SHARED.has(a)){ a=a.slice(); L.chunks.set(k,a); }
+  return a;
+}
+function writePx(L,x,y,v){
+  const k=ckey(x>>CH_SHIFT, y>>CH_SHIFT);
+  if(v===0 && !L.chunks.has(k)) return;
+  writableChunk(L,k)[((y&CH_MASK)<<CH_SHIFT)|(x&CH_MASK)]=v;
+}
+function layerIsEmpty(L){ for(const a of L.chunks.values()) for(let i=0;i<CH_N;i++) if(a[i]) return false; return true; }
+// Drop chunks that are completely empty (after erasing), so saves and memory stay small.
+function pruneLayer(L){ L.chunks.forEach((a,k)=>{ for(let i=0;i<CH_N;i++) if(a[i]) return; L.chunks.delete(k); }); }
+
+// Bounding box of everything drawn on visible layers (null when empty).
+function contentBounds(onlyVisible){
+  let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+  for(const L of S.layers){ if(onlyVisible && !L.visible) continue;
+    L.chunks.forEach((a,k)=>{ const bx=kcx(k)*CH, by=kcy(k)*CH;
+      for(let j=0;j<CH;j++){ const row=j<<CH_SHIFT; for(let i=0;i<CH;i++) if(a[row|i]){
+        const x=bx+i, y=by+j; if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; } } }); }
+  return x0===Infinity ? null : {x:x0, y:y0, w:x1-x0+1, h:y1-y0+1};
+}
+// The area that exports, code and "fit" work on: the board, or on an infinite canvas the drawing itself.
+function boardRect(){
+  if(!S.infinite) return {x:0,y:0,w:S.W,h:S.H};
+  return contentBounds(true) || {x:0,y:0,w:32,h:32};
 }
 
-// Composite all visible layers at one pixel into the flat buffer (straight alpha over).
-function recompose(idx){
-  let oR=0,oG=0,oB=0,oA=0;          // oA in 0..255
+/* --- composite (what you see): one chunk per 64×64 area, each with its own little canvas --- */
+let compChunks=new Map();      // key -> {u32, img, cv, cx, dirty:{x0,y0,x1,y1}|null}
+let dirtyComp=new Set();       // keys waiting to be uploaded on the next frame
+let overview=null;             // {f, cv, ctx} downscaled board for far zoom (bounded boards only)
+
+function compChunk(k, create){
+  let c=compChunks.get(k);
+  if(!c && create){
+    const cv=document.createElement('canvas'); cv.width=cv.height=CH;
+    const cx=cv.getContext('2d'); const img=cx.createImageData(CH,CH);
+    c={u32:new Uint32Array(img.data.buffer), img, cv, ctx:cx, dirty:null};
+    compChunks.set(k,c);
+  }
+  return c;
+}
+function markComp(k,c,i,j){
+  const d=c.dirty; if(!d) c.dirty={x0:i,y0:j,x1:i,y1:j};
+  else { if(i<d.x0)d.x0=i; if(i>d.x1)d.x1=i; if(j<d.y0)d.y0=j; if(j>d.y1)d.y1=j; }
+  dirtyComp.add(k);
+}
+// Straight-alpha "over" of every visible layer for one cell.
+function blendAt(x,y){
+  let oR=0,oG=0,oB=0,oA=0;
   const layers=S.layers, n=layers.length;
   for(let li=0; li<n; li++){
     const L=layers[li]; if(!L.visible) continue;
-    const v=L.data[idx]; const a0=uA(v); if(a0===0) continue;
+    const v=getPx(L,x,y); const a0=v>>>24; if(a0===0) continue;
     const sa=(a0/255)*L.opacity; if(sa<=0) continue;
     const da=oA/255, inv=1-sa, na=sa+da*inv;
-    if(na<=0){ continue; }
-    oR=(uR(v)*sa + oR*da*inv)/na;
-    oG=(uG(v)*sa + oG*da*inv)/na;
-    oB=(uB(v)*sa + oB*da*inv)/na;
-    oA=na*255;
+    oR=((v&255)*sa + oR*da*inv)/na; oG=(((v>>>8)&255)*sa + oG*da*inv)/na; oB=(((v>>>16)&255)*sa + oB*da*inv)/na; oA=na*255;
   }
-  comp[idx]=pack(oR+0.5|0, oG+0.5|0, oB+0.5|0, oA+0.5|0);
+  return pack(oR+0.5|0, oG+0.5|0, oB+0.5|0, oA+0.5|0);
+}
+function recomposeAt(x,y){
+  const k=ckey(x>>CH_SHIFT, y>>CH_SHIFT), v=blendAt(x,y);
+  const c=compChunk(k, v!==0); if(!c) return;
+  const i=x&CH_MASK, j=y&CH_MASK, idx=(j<<CH_SHIFT)|i;
+  if(c.u32[idx]===v) return;
+  c.u32[idx]=v; markComp(k,c,i,j); scheduleRender();
+}
+// Rebuild one composite chunk from all layers (fast path: one array per layer).
+function recomposeChunk(k){
+  const vis=S.layers.filter(L=>L.visible && L.opacity>0), arrs=[], ops=[];
+  for(const L of vis){ const a=L.chunks.get(k); if(a){ arrs.push(a); ops.push(L.opacity); } }
+  if(!arrs.length){ const c=compChunks.get(k); if(c){ c.u32.fill(0); c.dirty={x0:0,y0:0,x1:CH-1,y1:CH-1}; dirtyComp.add(k); } return; }
+  const c=compChunk(k,true), out=c.u32, n=arrs.length;
+  if(n===1 && ops[0]===1){ out.set(arrs[0]); }
+  else for(let p=0;p<CH_N;p++){
+    let oR=0,oG=0,oB=0,oA=0;
+    for(let li=0;li<n;li++){ const v=arrs[li][p], a0=v>>>24; if(!a0) continue;
+      const sa=(a0/255)*ops[li], da=oA/255, inv=1-sa, na=sa+da*inv;
+      oR=((v&255)*sa + oR*da*inv)/na; oG=(((v>>>8)&255)*sa + oG*da*inv)/na; oB=(((v>>>16)&255)*sa + oB*da*inv)/na; oA=na*255; }
+    out[p]=pack(oR+0.5|0, oG+0.5|0, oB+0.5|0, oA+0.5|0);
+  }
+  c.dirty={x0:0,y0:0,x1:CH-1,y1:CH-1}; dirtyComp.add(k);
 }
 function recomposeAll(){
-  const n=S.W*S.H; for(let i=0;i<n;i++) recompose(i);
-  dr={x0:0,y0:0,x1:S.W-1,y1:S.H-1}; imgDirty=true; scheduleRender();
+  const keys=new Set();
+  for(const L of S.layers) if(L.visible) L.chunks.forEach((_,k)=>keys.add(k));
+  compChunks.forEach((_,k)=>{ if(!keys.has(k)) compChunks.delete(k); });
+  dirtyComp=new Set();
+  buildOverview();
+  keys.forEach(recomposeChunk);
+  scheduleRender();
 }
-function expandDirty(x,y){
-  if(x<dr.x0)dr.x0=x; if(y<dr.y0)dr.y0=y; if(x>dr.x1)dr.x1=x; if(y>dr.y1)dr.y1=y;
-  imgDirty=true; scheduleRender();
+function compAt(x,y){ const c=compChunks.get(ckey(x>>CH_SHIFT, y>>CH_SHIFT)); return c ? c.u32[((y&CH_MASK)<<CH_SHIFT)|(x&CH_MASK)] : 0; }
+
+// Overview: the whole (bounded) board at 1/f size, refreshed chunk by chunk as you draw.
+function buildOverview(){
+  overview=null;
+  if(S.infinite) return;
+  let f=1; while(Math.max(S.W,S.H)/f>1024) f*=2;
+  if(f===1) return;
+  const cv=document.createElement('canvas'); cv.width=Math.ceil(S.W/f); cv.height=Math.ceil(S.H/f);
+  overview={f, cv, ctx:cv.getContext('2d')};
+}
+function overviewChunk(k,c){
+  if(!overview) return;
+  const f=overview.f, x=kcx(k)*CH/f, y=kcy(k)*CH/f, s=CH/f, o=overview.ctx;
+  o.clearRect(x,y,s,s); o.imageSmoothingEnabled=true; o.drawImage(c.cv, x,y,s,s);
+}
+function flushComp(){
+  if(!dirtyComp.size) return;
+  dirtyComp.forEach(k=>{ const c=compChunks.get(k); if(!c||!c.dirty) return; const d=c.dirty;
+    c.ctx.putImageData(c.img,0,0, d.x0,d.y0, d.x1-d.x0+1, d.y1-d.y0+1); c.dirty=null; overviewChunk(k,c); });
+  dirtyComp.clear();
 }
 
 // Write one cell to the active layer (records undo diff + recomposites that pixel).
+function inside(x,y){ return S.infinite ? (x>-INF_LIMIT && y>-INF_LIMIT && x<INF_LIMIT && y<INF_LIMIT) : (x>=0&&y>=0&&x<S.W&&y<S.H); }
 function putCell(x,y,val){
-  if(x<0||y<0||x>=S.W||y>=S.H) return;
+  if(!inside(x,y)) return;
   const L=S.layers[S.active]; if(!L.visible) return;
-  const idx=y*S.W+x; const old=L.data[idx];
+  const old=getPx(L,x,y);
   if(old===val) return;
-  if(pending && !pending.map.has(idx)) pending.map.set(idx, old);
-  L.data[idx]=val;
-  recompose(idx); expandDirty(x,y);
+  writePx(L,x,y,val);
+  recomposeAt(x,y);
   if(!S.touched){ S.touched=true; hideWelcome(); }
 }
 
@@ -928,39 +1027,55 @@ function readCanvasColors(){
 
 function render(){
   if(!vctx) return;
-  const {scale,ox,oy}=S.view;
+  flushComp();
+  const {scale,ox,oy}=S.view, VW=vCanvas.width, VH=vCanvas.height;
   vctx.setTransform(1,0,0,1,0,0);
-  vctx.clearRect(0,0,vCanvas.width,vCanvas.height);
-  const bw=S.W*scale, bh=S.H*scale;
+  vctx.clearRect(0,0,VW,VH);
+  const cssScale=scale/dpr;
+  // visible cell range
+  const vx0=Math.floor(-ox/scale), vy0=Math.floor(-oy/scale), vx1=Math.ceil((VW-ox)/scale), vy1=Math.ceil((VH-oy)/scale);
 
-  // soft drop shadow behind the board
-  vctx.save();
-  vctx.shadowColor='rgba(0,0,0,.45)'; vctx.shadowBlur=40*dpr; vctx.shadowOffsetY=12*dpr;
-  vctx.fillStyle='#000'; vctx.fillRect(ox,oy,bw,bh);
-  vctx.restore();
-
-  // checkerboard transparency
-  vctx.save(); vctx.beginPath(); vctx.rect(ox,oy,bw,bh); vctx.clip();
-  vctx.fillStyle=checker; vctx.fillRect(ox,oy,bw,bh); vctx.restore();
-
-  // upload changed pixels, then blit whole offscreen scaled
-  if(imgDirty){
-    if(dr.x1>=dr.x0) offCtx.putImageData(imgData,0,0, dr.x0,dr.y0, dr.x1-dr.x0+1, dr.y1-dr.y0+1);
-    dr={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9}; imgDirty=false;
+  if(S.infinite){
+    // no edges: the checkerboard fills the whole view
+    vctx.fillStyle=checker; vctx.fillRect(0,0,VW,VH);
+  } else {
+    const bw=S.W*scale, bh=S.H*scale;
+    vctx.save();
+    vctx.shadowColor='rgba(0,0,0,.45)'; vctx.shadowBlur=40*dpr; vctx.shadowOffsetY=12*dpr;
+    vctx.fillStyle='#000'; vctx.fillRect(ox,oy,bw,bh);
+    vctx.restore();
+    vctx.save(); vctx.beginPath(); vctx.rect(ox,oy,bw,bh); vctx.clip();
+    vctx.fillStyle=checker; vctx.fillRect(ox,oy,bw,bh); vctx.restore();
   }
+
   vctx.imageSmoothingEnabled=false;
-  vctx.drawImage(off, 0,0,S.W,S.H, ox,oy,bw,bh);
+  if(overview && overview.f*scale<=2){
+    // far zoom on a big board: one downscaled image instead of thousands of chunks
+    vctx.imageSmoothingEnabled=true;
+    vctx.drawImage(overview.cv, 0,0,overview.cv.width,overview.cv.height, ox,oy, overview.cv.width*overview.f*scale, overview.cv.height*overview.f*scale);
+    vctx.imageSmoothingEnabled=false;
+  } else {
+    const cx0=vx0>>CH_SHIFT, cy0=vy0>>CH_SHIFT, cx1=vx1>>CH_SHIFT, cy1=vy1>>CH_SHIFT;
+    const s=CH*scale;
+    const drawOne=(k,c)=>{ const px=ox+kcx(k)*s, py=oy+kcy(k)*s;
+      // snap chunk edges to whole device pixels so neighbouring chunks never show a seam
+      const x0=Math.round(px), y0=Math.round(py); vctx.drawImage(c.cv, x0,y0, Math.round(px+s)-x0, Math.round(py+s)-y0); };
+    if((cx1-cx0+1)*(cy1-cy0+1) < compChunks.size){
+      for(let cy=cy0;cy<=cy1;cy++) for(let cx=cx0;cx<=cx1;cx++){ const k=ckey(cx,cy), c=compChunks.get(k); if(c) drawOne(k,c); }
+    } else compChunks.forEach((c,k)=>{ const cx=kcx(k), cy=kcy(k); if(cx>=cx0&&cx<=cx1&&cy>=cy0&&cy<=cy1) drawOne(k,c); });
+  }
 
   // grid overlay (only when usefully zoomed in)
-  const cssScale=scale/dpr;
-  if(S.showGrid && cssScale>=GRID_MIN_PX && S.W*S.H<=GRID_MAX_CELLS) drawGrid(ox,oy,bw,bh,scale);
+  if(S.showGrid && cssScale>=GRID_MIN_PX && (vx1-vx0)*(vy1-vy0)<=GRID_MAX_CELLS) drawGrid(vx0,vy0,vx1,vy1,scale);
+
+  if(typeof drawGuides==='function') drawGuides(vx0,vy0,vx1,vy1);
 
   // shape / line preview
   if(preview) drawPreview();
 
   // brush hover outline — shows exactly which cell(s) you'll paint
   if(hoverCell && !panning && cssScale>=2){
-    const n=(S.tool==='pencil'||S.tool==='eraser')?S.brush:1, o=(n-1)>>1;
+    const n=brushSpan(), o=(n-1)>>1;
     const hx=ox+(hoverCell.x-o)*scale, hy=oy+(hoverCell.y-o)*scale, sz=n*scale;
     vctx.lineWidth=Math.max(1.5,1.5*dpr);
     vctx.strokeStyle='rgba(0,0,0,.45)'; vctx.strokeRect(Math.round(hx)+.5,Math.round(hy)+.5,Math.round(sz),Math.round(sz));
@@ -968,17 +1083,21 @@ function render(){
   }
 
   // board border
-  vctx.strokeStyle=CANVAS_COLORS.edge; vctx.lineWidth=Math.max(1,dpr);
-  vctx.strokeRect(ox+.5,oy+.5,bw-1,bh-1);
+  if(!S.infinite){
+    vctx.strokeStyle=CANVAS_COLORS.edge; vctx.lineWidth=Math.max(1,dpr);
+    vctx.strokeRect(ox+.5,oy+.5,S.W*scale-1,S.H*scale-1);
+  }
+  if(typeof drawRulers==='function') drawRulers();
 }
 
-function drawGrid(ox,oy,bw,bh,scale){
-  const W=vCanvas.width, H=vCanvas.height;
-  const x0=Math.max(0, Math.floor((-ox)/scale)), x1=Math.min(S.W, Math.ceil((W-ox)/scale));
-  const y0=Math.max(0, Math.floor((-oy)/scale)), y1=Math.min(S.H, Math.ceil((H-oy)/scale));
+function drawGrid(vx0,vy0,vx1,vy1,scale){
+  const {ox,oy}=S.view, W=vCanvas.width, H=vCanvas.height;
+  let x0=vx0, x1=vx1, y0=vy0, y1=vy1;
+  if(!S.infinite){ x0=Math.max(0,x0); y0=Math.max(0,y0); x1=Math.min(S.W,x1); y1=Math.min(S.H,y1); }
+  const top=Math.max(oy+y0*scale,0), bot=Math.min(oy+y1*scale,H), lef=Math.max(ox+x0*scale,0), rig=Math.min(ox+x1*scale,W);
   vctx.strokeStyle=CANVAS_COLORS.grid; vctx.lineWidth=1; vctx.beginPath();
-  for(let x=x0;x<=x1;x++){ const px=Math.round(ox+x*scale)+.5; vctx.moveTo(px, Math.max(oy,0)); vctx.lineTo(px, Math.min(oy+bh,H)); }
-  for(let y=y0;y<=y1;y++){ const py=Math.round(oy+y*scale)+.5; vctx.moveTo(Math.max(ox,0), py); vctx.lineTo(Math.min(ox+bw,W), py); }
+  for(let x=x0;x<=x1;x++){ const px=Math.round(ox+x*scale)+.5; vctx.moveTo(px, top); vctx.lineTo(px, bot); }
+  for(let y=y0;y<=y1;y++){ const py=Math.round(oy+y*scale)+.5; vctx.moveTo(lef, py); vctx.lineTo(rig, py); }
   vctx.stroke();
 }
 
@@ -992,21 +1111,25 @@ function fitView(){
   const r=vCanvas.getBoundingClientRect();
   const vw=r.width*dpr, vh=r.height*dpr;
   const pad=70*dpr;
-  const s=Math.max(1, Math.min((vw-pad)/S.W, (vh-pad)/S.H));
+  const b=S.infinite ? (contentBounds(true)||{x:0,y:0,w:64,h:64}) : {x:0,y:0,w:S.W,h:S.H};
+  const fit=Math.min((vw-pad)/b.w, (vh-pad)/b.h);
+  const s=Math.max(Math.min(1, fit), Math.min(fit, 80*dpr));       // big boards may fit below 1 device px per cell
   S.view.scale=s;
-  S.view.ox=Math.round((vw-S.W*s)/2);
-  S.view.oy=Math.round((vh-S.H*s)/2);
+  S.view.ox=Math.round((vw-b.w*s)/2 - b.x*s);
+  S.view.oy=Math.round((vh-b.h*s)/2 - b.y*s);
   updateZoomLabel(); scheduleRender();
 }
 function zoomAt(dx,dy,factor){
-  const v=S.view; const min=Math.max(.25*dpr, dpr*0.5/Math.max(S.W,S.H)*10), max=80*dpr;
+  const v=S.view;
+  const span=S.infinite?256:Math.max(S.W,S.H);
+  const min=Math.min(.25*dpr, dpr*200/span/4), max=80*dpr;    // zoom out until about 200 css px hold the whole board
   const ns=clamp(v.scale*factor, min, max);
   const cx=(dx-v.ox)/v.scale, cy=(dy-v.oy)/v.scale;
   v.ox=dx-cx*ns; v.oy=dy-cy*ns; v.scale=ns;
   updateZoomLabel(); scheduleRender();
 }
 function updateZoomLabel(){
-  const pct=Math.round(S.view.scale/dpr*100);
+  const p=S.view.scale/dpr*100, pct=p>=10?Math.round(p):Math.round(p*10)/10;
   $('#zoomLabel').textContent=pct+'%'; $('#stZoom').textContent=pct+'%';
 }
 
@@ -1016,6 +1139,7 @@ let shapeStart=null, preview=null, hoverCell=null, lastPaintCell=null, rightEras
 
 function curPacked(){ const c=S.color; return pack(c.r,c.g,c.b,c.a); }
 
+function brushSpan(){ return (S.tool==='pencil'||S.tool==='eraser')?S.brush:1; }
 // stamp the brush (square of side = brush) centered on a cell
 function stamp(x,y,val){
   const n=S.brush; if(n<=1){ putCell(x,y,val); return; }
@@ -1105,41 +1229,61 @@ function drawPreview(){
   const {scale,ox,oy}=S.view; const c=S.color;
   vctx.fillStyle=`rgba(${c.r},${c.g},${c.b},${Math.max(.55,c.a/255)})`;
   for(const [x,y] of preview){
-    if(x<0||y<0||x>=S.W||y>=S.H) continue;
+    if(!inside(x,y)) continue;
     vctx.fillRect(Math.round(ox+x*scale), Math.round(oy+y*scale), Math.ceil(scale), Math.ceil(scale));
   }
 }
 
-// Scanline flood fill — iterative, stack-based, handles a full 900×900 board.
-function floodFill(sx,sy){
+// The area a fill may spread over: the board, or on an infinite canvas the drawing plus what is on screen.
+function fillBounds(){
+  if(!S.infinite) return {x0:0,y0:0,x1:S.W-1,y1:S.H-1};
+  const {scale,ox,oy}=S.view;
+  let x0=Math.floor(-ox/scale), y0=Math.floor(-oy/scale), x1=Math.ceil((vCanvas.width-ox)/scale), y1=Math.ceil((vCanvas.height-oy)/scale);
+  const b=contentBounds(false);
+  if(b){ x0=Math.min(x0,b.x-1); y0=Math.min(y0,b.y-1); x1=Math.max(x1,b.x+b.w); y1=Math.max(y1,b.y+b.h); }
+  return {x0,y0,x1,y1};
+}
+// Scanline flood fill — iterative and stack-based, reading and writing whole chunk rows at a time.
+// `paint(x,y)` gives the colour for each cell (solid when left out; pattern, texture or gradient fills pass one).
+function floodFill(sx,sy, paint){
   const L=S.layers[S.active]; if(!L.visible) return;
-  const W=S.W,H=S.H, data=L.data;
-  const target=data[sy*W+sx], rep=curPacked();
-  if(target===rep) return;
+  const B=fillBounds(); if(sx<B.x0||sy<B.y0||sx>B.x1||sy>B.y1) return;
+  const target=getPx(L,sx,sy), rep=curPacked();
+  if(!paint && target===rep) return;
   beginStroke();
-  const stack=[[sx,sy]];
-  let minx=sx,miny=sy,maxx=sx,maxy=sy;
-  while(stack.length){
-    let [x,y]=stack.pop();
-    let xl=x; while(xl>=0 && data[y*W+xl]===target) xl--; xl++;
-    let xr=x; while(xr<W && data[y*W+xr]===target) xr++; xr--;
-    for(let cx=xl;cx<=xr;cx++){
-      const i=y*W+cx;
-      if(!pending.map.has(i)) pending.map.set(i, data[i]);
-      data[i]=rep; recompose(i);
-      if(cx<minx)minx=cx; if(cx>maxx)maxx=cx;
+  const visited = paint ? new Map() : null;           // a pattern can repeat the target colour, so remember filled cells
+  let ck=-1, ca=null, cv=null;                         // one-chunk read cache
+  const look=(x,y)=>{ const k=ckey(x>>CH_SHIFT,y>>CH_SHIFT); if(k!==ck){ ck=k; ca=L.chunks.get(k)||null; cv=visited?visited.get(k)||null:null; } };
+  const isT=(x,y)=>{ look(x,y); const i=((y&CH_MASK)<<CH_SHIFT)|(x&CH_MASK);
+    if((ca?ca[i]:0)!==target) return false; return !(cv && cv[i]); };
+  const fillRun=(xl,xr,y)=>{
+    for(let x=xl; x<=xr; ){
+      const k=ckey(x>>CH_SHIFT,y>>CH_SHIFT), a=writableChunk(L,k), row=(y&CH_MASK)<<CH_SHIFT;
+      const end=Math.min(xr, (x|CH_MASK));
+      if(paint){ let vm=visited.get(k); if(!vm){ vm=new Uint8Array(CH_N); visited.set(k,vm); }
+        for(let xx=x; xx<=end; xx++){ const i=row|(xx&CH_MASK); a[i]=paint(xx,y); vm[i]=1; } }
+      else a.fill(rep, row|(x&CH_MASK), (row|(end&CH_MASK))+1);
+      x=end+1;
     }
-    if(y<miny)miny=y; if(y>maxy)maxy=y;
-    for(const ny of [y-1,y+1]){
-      if(ny<0||ny>=H) continue;
-      let inside=false;
+    ck=-1;                                             // chunks may have been created or un-shared
+  };
+  const stack=[sx,sy];
+  while(stack.length){
+    const y=stack.pop(), x=stack.pop();
+    if(!isT(x,y)) continue;
+    let xl=x; while(xl>B.x0 && isT(xl-1,y)) xl--;
+    let xr=x; while(xr<B.x1 && isT(xr+1,y)) xr++;
+    fillRun(xl,xr,y);
+    for(let ny=y-1; ny<=y+1; ny+=2){
+      if(ny<B.y0||ny>B.y1) continue;
+      let open=false;
       for(let cx=xl;cx<=xr;cx++){
-        if(data[ny*W+cx]===target){ if(!inside){ stack.push([cx,ny]); inside=true; } }
-        else inside=false;
+        if(isT(cx,ny)){ if(!open){ stack.push(cx,ny); open=true; } }
+        else open=false;
       }
     }
   }
-  dr={x0:minx,y0:miny,x1:maxx,y1:maxy}; imgDirty=true;
+  pending.before.forEach((_,k)=>recomposeChunk(k));    // recomposite the touched chunks in one pass
   if(!S.touched){S.touched=true; hideWelcome();}
   endStroke(); scheduleRender(); refreshLayerThumb(S.active);
 }
@@ -1198,11 +1342,7 @@ function endTool(){
 }
 // Throw away the stroke in progress without touching history.
 function cancelTool(){
-  if(pending){
-    const L=layerById(pending.layerId);
-    if(L){ pending.map.forEach((old,idx)=>{ L.data[idx]=old; recompose(idx); }); dr={x0:0,y0:0,x1:S.W-1,y1:S.H-1}; imgDirty=true; }
-    pending=null;
-  }
+  revertPending();
   shapeStart=null; preview=null; drawing=false; lastCell=null; activePointer=null; strokeTool=null; scheduleRender();
 }
 
@@ -1302,7 +1442,6 @@ function longPress(id){
   const c=eventCell({clientX:t.x, clientY:t.y}); pickAt(c.x,c.y);
   if(navigator.vibrate){ try{ navigator.vibrate(12); }catch(_){ } }
 }
-function inside(x,y){ return x>=0&&y>=0&&x<S.W&&y<S.H; }
 
 function startPan(e){ panning=true; panStart={x:e.clientX,y:e.clientY,ox:S.view.ox,oy:S.view.oy}; vCanvas.style.cursor='grabbing'; }
 function doPan(e){ S.view.ox=panStart.ox+(e.clientX-panStart.x)*dpr; S.view.oy=panStart.oy+(e.clientY-panStart.y)*dpr; scheduleRender(); }
@@ -1310,59 +1449,71 @@ function endPan(){ panning=false; updateCursor(); }
 
 function pickAt(x,y){
   if(!inside(x,y)) return;
-  const v=comp[y*S.W+x];
+  const v=compAt(x,y);
   if(uA(v)===0) return;                  // nothing to pick on an empty cell
   setRGBA(uR(v),uG(v),uB(v), uA(v), 'pick'); addRecent();
 }
 
 /* ============================ HISTORY ============================ */
-function beginStroke(){ pending={layerId:S.layers[S.active].id, map:new Map()}; }
+// A stroke remembers each chunk it touches as it was before (see writableChunk). Undo swaps whole chunks back,
+// so even a fill across a 8192 × 8192 board undoes instantly. Old steps are dropped past a memory budget.
+const HISTORY_BYTES = 512*1024*1024;
+function beginStroke(){ pending={layerId:S.layers[S.active].id, before:new Map()}; }
 function endStroke(){
   if(!pending){ return; }
-  if(pending.map.size){
+  if(pending.before.size){
     const L=layerById(pending.layerId); const entries=[];
-    pending.map.forEach((old,idx)=>entries.push([idx, old, L.data[idx]]));
-    undoStack.push({type:'pixels', layerId:pending.layerId, entries});
-    if(undoStack.length>HISTORY_MAX) undoStack.shift();
-    redoStack.length=0; updateUndoUI(); autosave();
+    pending.before.forEach((before,k)=>{ const after=L.chunks.get(k)||null; if(after) SHARED.add(after); entries.push([k, before, after]); });
+    pushHistory({type:'chunks', layerId:pending.layerId, entries, bytes:entries.length*CH_N*8});
   }
   pending=null;
 }
+function pushHistory(e){
+  undoStack.push(e);
+  let total=undoStack.reduce((n,u)=>n+(u.bytes||0),0);
+  while(undoStack.length>HISTORY_MAX || (total>HISTORY_BYTES && undoStack.length>1)){ total-=undoStack[0].bytes||0; undoStack.shift(); }
+  redoStack.length=0; updateUndoUI(); autosave();
+}
+// Put the chunks a stroke touched back the way they were (used by Esc / a second finger landing).
+function revertPending(){
+  if(!pending) return;
+  const L=layerById(pending.layerId);
+  if(L) pending.before.forEach((before,k)=>{ if(before) L.chunks.set(k,before); else L.chunks.delete(k); recomposeChunk(k); });
+  pending=null;
+}
 function snapshot(){
-  return {W:S.W,H:S.H,active:S.active,
-    layers:S.layers.map(l=>({id:l.id,name:l.name,visible:l.visible,opacity:l.opacity,data:l.data.slice()}))};
+  return {W:S.W,H:S.H,infinite:S.infinite,active:S.active,
+    layers:S.layers.map(l=>({id:l.id,name:l.name,visible:l.visible,opacity:l.opacity,chunks:shareChunks(l.chunks)}))};
 }
 function restore(s){
-  const dimChange = s.W!==S.W || s.H!==S.H;
-  S.W=s.W; S.H=s.H; S.active=Math.min(s.active, s.layers.length-1);
-  S.layers=s.layers.map(l=>({id:l.id,name:l.name,visible:l.visible,opacity:l.opacity,data:l.data.slice()}));
-  if(dimChange){ allocBuffers(); fitView(); updateBoardLabels(); }
+  const dimChange = s.W!==S.W || s.H!==S.H || s.infinite!==S.infinite;
+  S.W=s.W; S.H=s.H; S.infinite=s.infinite; S.active=Math.min(s.active, s.layers.length-1);
+  S.layers=s.layers.map(l=>({id:l.id,name:l.name,visible:l.visible,opacity:l.opacity,chunks:shareChunks(l.chunks)}));
+  if(dimChange){ fitView(); updateBoardLabels(); }
   recomposeAll(); renderLayers(); refreshAllThumbs();
 }
 function structural(fn){
   const before=snapshot(); fn(); const after=snapshot();
-  undoStack.push({type:'full',before,after});
-  if(undoStack.length>HISTORY_MAX) undoStack.shift();
-  redoStack.length=0; updateUndoUI(); autosave();
+  pushHistory({type:'full',before,after});
 }
-function applyPixels(entry, useNew){
+function applyChunks(entry, useNew){
   const L=layerById(entry.layerId); if(!L) return;
-  let minx=1e9,miny=1e9,maxx=-1e9,maxy=-1e9;
-  for(const [idx,old,nw] of entry.entries){
-    L.data[idx]= useNew?nw:old; recompose(idx);
-    const x=idx%S.W, y=(idx/S.W)|0; if(x<minx)minx=x; if(x>maxx)maxx=x; if(y<miny)miny=y; if(y>maxy)maxy=y;
+  for(const [k,before,after] of entry.entries){
+    const a=useNew?after:before;
+    if(a){ SHARED.add(a); L.chunks.set(k,a); } else L.chunks.delete(k);
+    recomposeChunk(k);
   }
-  dr={x0:minx,y0:miny,x1:maxx,y1:maxy}; imgDirty=true; scheduleRender();
+  scheduleRender();
   refreshLayerThumb(S.layers.indexOf(L));
 }
 function undo(){
   const e=undoStack.pop(); if(!e) return;
-  if(e.type==='pixels') applyPixels(e,false); else restore(e.before);
+  if(e.type==='chunks') applyChunks(e,false); else restore(e.before);
   redoStack.push(e); updateUndoUI(); autosave();
 }
 function redo(){
   const e=redoStack.pop(); if(!e) return;
-  if(e.type==='pixels') applyPixels(e,true); else restore(e.after);
+  if(e.type==='chunks') applyChunks(e,true); else restore(e.after);
   undoStack.push(e); updateUndoUI(); autosave();
 }
 function updateUndoUI(){ $('#undoBtn').disabled=!undoStack.length; $('#redoBtn').disabled=!redoStack.length; }
@@ -1574,7 +1725,7 @@ function renderLayers(){
   S.layers.forEach((L,i)=>{
     const el=document.createElement('div');
     el.className='layer'+(i===S.active?' active':'')+(L.visible?'':' hidden-l');
-    const cv=document.createElement('canvas'); cv.width=S.W; cv.height=S.H; cv.className='thumb';
+    const cv=document.createElement('canvas'); cv.className='thumb';
     el.innerHTML=`<div class="vis" data-tip="${L.visible?'Hide':'Show'}"><svg><use href="#${L.visible?'i-eye':'i-eyeoff'}"/></svg></div>`;
     el.appendChild(cv);
     const nm=document.createElement('input'); nm.className='nm'; nm.value=L.name; nm.spellcheck=false;
@@ -1593,11 +1744,24 @@ function renderLayers(){
   $('#downLayer').disabled=S.active<=0;
   updateLayerOpacityUI();
 }
+// Layer thumbnails: drawn from the layer's chunks at up to 96 cells across, refreshed a moment after you stop drawing.
+let thumbTemp=null, thumbTimers=new Map();
 function drawThumb(cv,L){
-  const ix=cv.getContext('2d'); const id=ix.createImageData(S.W,S.H);
-  new Uint32Array(id.data.buffer).set(L.data); ix.putImageData(id,0,0);
+  const b=boardRect(), f=Math.max(1, Math.max(b.w,b.h)/96);
+  const tw=Math.max(1,Math.round(b.w/f)), th=Math.max(1,Math.round(b.h/f));
+  if(cv.width!==tw) cv.width=tw; if(cv.height!==th) cv.height=th;
+  const ix=cv.getContext('2d'); ix.clearRect(0,0,tw,th); ix.imageSmoothingEnabled=f>1;
+  if(!thumbTemp){ thumbTemp=document.createElement('canvas'); thumbTemp.width=thumbTemp.height=CH; thumbTemp.img=thumbTemp.getContext('2d').createImageData(CH,CH); thumbTemp.u32=new Uint32Array(thumbTemp.img.data.buffer); }
+  const tc=thumbTemp.getContext('2d');
+  L.chunks.forEach((a,k)=>{ const x=kcx(k)*CH-b.x, y=kcy(k)*CH-b.y;
+    if(x+CH<=0||y+CH<=0||x>=b.w||y>=b.h) return;
+    thumbTemp.u32.set(a); tc.putImageData(thumbTemp.img,0,0);
+    ix.drawImage(thumbTemp, x/f, y/f, CH/f, CH/f); });
 }
-function refreshLayerThumb(i){ const el=$('#layerList').children[i]; if(el){ const cv=el.querySelector('.thumb'); if(cv) drawThumb(cv,S.layers[i]); } }
+function refreshLayerThumb(i){
+  clearTimeout(thumbTimers.get(i));
+  thumbTimers.set(i, setTimeout(()=>{ const el=$('#layerList').children[i]; if(el){ const cv=el.querySelector('.thumb'); if(cv && S.layers[i]) drawThumb(cv,S.layers[i]); } }, 120));
+}
 function refreshAllThumbs(){ S.layers.forEach((_,i)=>refreshLayerThumb(i)); }
 function updateLayerOpacityUI(){
   const L=S.layers[S.active]; if(!L) return;
@@ -1606,51 +1770,55 @@ function updateLayerOpacityUI(){
 }
 
 /* ============================ BOARD OPS ============================ */
-function newBoard(w,h){
-  S.W=w; S.H=h; S.layers=[makeLayer('Layer 1')]; S.active=0;
-  allocBuffers(); recomposeAll(); fitView(); updateBoardLabels(); renderLayers();
+function newBoard(w,h,infinite){
+  S.W=w; S.H=h; S.infinite=!!infinite; S.layers=[makeLayer('Layer 1')]; S.active=0;
+  recomposeAll(); fitView(); updateBoardLabels(); renderLayers();
   undoStack=[]; redoStack=[]; updateUndoUI();
   S.touched=false; showWelcome(); autosave();
 }
+// Copy every drawn cell of a layer through fn(x,y) -> [nx,ny] (or null to drop it).
+function remapLayer(L, fn){
+  const out=new Map(), dst={chunks:out};
+  L.chunks.forEach((a,k)=>{ const bx=kcx(k)*CH, by=kcy(k)*CH;
+    for(let p=0;p<CH_N;p++){ const v=a[p]; if(!v) continue;
+      const r=fn(bx+(p&CH_MASK), by+(p>>CH_SHIFT)); if(r) writePx(dst, r[0], r[1], v); } });
+  L.chunks=out;
+}
 function resizeBoard(w,h){
   structural(()=>{
-    const oldW=S.W, oldH=S.H;
-    S.layers.forEach(L=>{ const nd=new Uint32Array(w*h); const cw=Math.min(oldW,w), ch=Math.min(oldH,h);
-      for(let y=0;y<ch;y++) for(let x=0;x<cw;x++) nd[y*w+x]=L.data[y*oldW+x]; L.data=nd; });
-    S.W=w; S.H=h; allocBuffers(); recomposeAll(); fitView(); updateBoardLabels(); renderLayers();
+    S.layers.forEach(L=>remapLayer(L,(x,y)=> x<w&&y<h ? [x,y] : null));
+    S.W=w; S.H=h; S.infinite=false; recomposeAll(); fitView(); updateBoardLabels(); renderLayers();
   });
 }
 function updateBoardLabels(){
+  if(S.infinite){ $('#boardSize').innerHTML='∞ <span style="opacity:.55">infinite</span>'; $('#stSize').textContent='Infinite canvas'; return; }
   $('#boardSize').innerHTML=`${S.W} <span style="opacity:.4">×</span> ${S.H}`;
   $('#stSize').textContent=`${S.W} × ${S.H}`;
 }
-// Flip every layer so the whole artwork mirrors consistently.
+// Flip every layer so the whole artwork mirrors consistently (an infinite canvas flips around its drawing).
 function flipBoard(horizontal){
-  structural(()=>{ const W=S.W,H=S.H;
-    S.layers.forEach(L=>{ const d=L.data, nd=new Uint32Array(W*H);
-      for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const sx=horizontal?W-1-x:x, sy=horizontal?y:H-1-y; nd[y*W+x]=d[sy*W+sx]; }
-      L.data=nd; });
-  });
+  const b=boardRect();
+  structural(()=>{ S.layers.forEach(L=>remapLayer(L,(x,y)=> horizontal ? [2*b.x+b.w-1-x, y] : [x, 2*b.y+b.h-1-y])); });
   recomposeAll(); refreshAllThumbs();
 }
 // Rotate the whole board 90° clockwise (swaps width/height).
 function rotateBoard(){
-  structural(()=>{ const W=S.W,H=S.H, nW=H;
-    S.layers.forEach(L=>{ const d=L.data, nd=new Uint32Array(W*H);
-      for(let y=0;y<H;y++) for(let x=0;x<W;x++){ nd[x*nW+(H-1-y)]=d[y*W+x]; }
-      L.data=nd; });
-    S.W=nW; S.H=W; allocBuffers(); recomposeAll(); fitView(); updateBoardLabels(); renderLayers();
+  const b=boardRect();
+  structural(()=>{
+    S.layers.forEach(L=>remapLayer(L,(x,y)=>[b.x+(b.h-1-(y-b.y)), b.y+(x-b.x)]));
+    if(!S.infinite){ const W=S.W; S.W=S.H; S.H=W; }
+    recomposeAll(); fitView(); updateBoardLabels(); renderLayers();
   });
 }
 function clearLayer(){
   confirmDialog('Clear layer?', 'This erases everything on the active layer. You can undo it.', ()=>{
-    structural(()=>{ S.layers[S.active].data.fill(0); });
+    structural(()=>{ S.layers[S.active].chunks=new Map(); });
     recomposeAll(); refreshLayerThumb(S.active);
   });
 }
 
 /* ============================ PERSISTENCE ============================ */
-/* RLE keeps localStorage / project files small even at 900×900 */
+/* RLE keeps localStorage / project files small */
 function rleEncode(arr){ const out=[]; let p=arr[0],c=1; for(let i=1;i<arr.length;i++){ if(arr[i]===p)c++; else{out.push(p,c);p=arr[i];c=1;} } out.push(p,c); return out; }
 function rleDecode(rle,len){
   if(!Array.isArray(rle)) throw new Error('A layer is missing its pixels.');
@@ -1661,17 +1829,33 @@ function rleDecode(rle,len){
   if(i!==len) throw new Error('A layer has fewer pixels than the canvas.');
   return a;
 }
+// Split a flat W×H array (v1/v2 files) into chunks, skipping empty ones.
+function chunksFromFlat(flat, W, H){
+  const m=new Map();
+  for(let cy=0; cy*CH<H; cy++) for(let cx=0; cx*CH<W; cx++){
+    let a=null;
+    for(let j=0;j<CH;j++){ const y=cy*CH+j; if(y>=H) break;
+      for(let i=0;i<CH;i++){ const x=cx*CH+i; if(x>=W) break; const v=flat[y*W+x];
+        if(v){ if(!a) a=new Uint32Array(CH_N); a[(j<<CH_SHIFT)|i]=v; } } }
+    if(a) m.set(ckey(cx,cy), a);
+  }
+  return m;
+}
+const MAX_CHUNKS = 40000;      // about 650 MB of pixels: more than any phone or most laptops can hold
 
 /* Project format
    v1 (PixelForge 1.x): {app:'PixelForge', version:1, width, height, active, palette, recent, color, hsv, layers:[{name,visible,opacity,rle}]}
-   v2 (PixelForge 2.0): the same fields plus {format:'pixelforge-project', version:2, savedWith}. Pixel data is unchanged,
-   so a v1 file migrates by validating it and stamping the new version; later stages add fields (frames, assets…) to v2+. */
+   v2 (Stage A): the same plus {format:'pixelforge-project', version:2, savedWith}.
+   v3 (Stage A2): layers store only the 64×64 chunks that hold pixels: layers:[{name,visible,opacity,chunks:[{x,y,rle}]}],
+       plus chunkSize:64 and infinite:true|false. v1 and v2 files are split into chunks when they open. */
 function serialize(){
-  return {app:'PixelForge', format:'pixelforge-project', version:FORMAT_VERSION, savedWith:'PixelForge 2.0 (Stage A)',
-    width:S.W, height:S.H, active:S.active,
+  return {app:'PixelForge', format:'pixelforge-project', version:FORMAT_VERSION, savedWith:'PixelForge 2.0 (Stage A2)',
+    width:S.W, height:S.H, infinite:S.infinite, chunkSize:CH, active:S.active,
     palette:S.palette.slice(), recent:S.recent.slice(),
     color:S.color, hsv:S.hsv,
-    layers:S.layers.map(L=>({name:L.name,visible:L.visible,opacity:L.opacity,rle:rleEncode(L.data)}))};
+    layers:S.layers.map(L=>{ const chunks=[];
+      L.chunks.forEach((a,k)=>{ for(let i=0;i<CH_N;i++) if(a[i]){ chunks.push({x:kcx(k), y:kcy(k), rle:rleEncode(a)}); return; } });
+      return {name:L.name, visible:L.visible, opacity:L.opacity, chunks}; })};
 }
 // Validate + migrate a parsed project into a plain description, WITHOUT touching the live state.
 function migrateProject(o){
@@ -1680,14 +1864,37 @@ function migrateProject(o){
   const v=o.version==null?1:+o.version;
   if(!(v>=1)) throw new Error('This project has an unknown version.');
   if(v>FORMAT_VERSION) throw new Error('This project was saved by a newer PixelForge. Please update.');
+  const infinite = v>=3 && o.infinite===true;
   const W=o.width|0, H=o.height|0;
-  if(!(W>=MIN_DIM && H>=MIN_DIM)) throw new Error('This project has no valid size.');
-  if(W>MAX_DIM || H>MAX_DIM) throw new Error(`This project is ${W}×${H}, larger than the ${MAX_DIM}×${MAX_DIM} this version supports.`);
+  if(!infinite){
+    if(!(W>=MIN_DIM && H>=MIN_DIM)) throw new Error('This project has no valid size.');
+    if(W>MAX_DIM || H>MAX_DIM) throw new Error(`This project is ${W}×${H}, larger than the ${MAX_DIM}×${MAX_DIM} this version supports.`);
+  }
   const src=Array.isArray(o.layers)?o.layers:[];
-  const layers=src.map((L,i)=>({name:String((L&&L.name)||('Layer '+(i+1))).slice(0,80), visible:!L||L.visible!==false,
-    opacity:L&&L.opacity!=null?clamp(+L.opacity||0,0,1):1, data:rleDecode(L&&L.rle, W*H)}));
+  let total=0;
+  const layers=src.map((L,i)=>{
+    const base={name:String((L&&L.name)||('Layer '+(i+1))).slice(0,80), visible:!L||L.visible!==false,
+      opacity:L&&L.opacity!=null?clamp(+L.opacity||0,0,1):1};
+    if(v<3){ base.chunks=chunksFromFlat(rleDecode(L&&L.rle, W*H), W, H); }
+    else {
+      if((o.chunkSize|0)!==CH) throw new Error('This project uses a chunk size this version cannot read.');
+      if(!L || !Array.isArray(L.chunks)) throw new Error('A layer is missing its pixels.');
+      const m=new Map(), lim=infinite ? INF_LIMIT/CH : 0;
+      for(const c of L.chunks){
+        const cx=c&&c.x, cy=c&&c.y;
+        if(!Number.isInteger(cx)||!Number.isInteger(cy)) throw new Error('A layer has a damaged piece.');
+        const ok = infinite ? (Math.abs(cx)<lim && Math.abs(cy)<lim) : (cx>=0 && cy>=0 && cx*CH<W && cy*CH<H);
+        if(!ok) throw new Error('A layer has pixels outside the canvas.');
+        m.set(ckey(cx,cy), rleDecode(c.rle, CH_N));
+      }
+      base.chunks=m;
+    }
+    total+=base.chunks.size;
+    if(total>MAX_CHUNKS) throw new Error('This project is too big to open on this device.');
+    return base;
+  });
   const hexOk=h=>typeof h==='string' && /^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$/.test(h);
-  return {W,H, fromVersion:v, layers,
+  return {W:infinite?64:W, H:infinite?64:H, infinite, fromVersion:v, layers,
     active: clamp(o.active|0, 0, Math.max(0,layers.length-1)),
     palette: Array.isArray(o.palette)&&o.palette.length ? o.palette.filter(hexOk) : null,
     recent: Array.isArray(o.recent) ? o.recent.filter(hexOk).slice(0,8) : [],
@@ -1695,21 +1902,23 @@ function migrateProject(o){
 }
 function deserialize(o){
   const p=migrateProject(o);           // throws before anything changes, so a bad file can't break the app
-  S.W=p.W; S.H=p.H;
-  S.layers=p.layers.map(L=>{ const m=makeLayer(L.name, L.data); m.visible=L.visible; m.opacity=L.opacity; return m; });
+  S.W=p.W; S.H=p.H; S.infinite=p.infinite;
+  S.layers=p.layers.map(L=>{ const m=makeLayer(L.name, L.chunks); m.visible=L.visible; m.opacity=L.opacity; return m; });
   if(!S.layers.length) S.layers=[makeLayer('Layer 1')];
   S.active=clamp(p.active,0,S.layers.length-1);
   S.palette=p.palette&&p.palette.length?p.palette:DEFAULT_PALETTE.slice();
   S.recent=p.recent;
-  allocBuffers(); recomposeAll();
+  recomposeAll();
   if(p.color){ setRGBA(p.color.r,p.color.g,p.color.b,p.color.a,'load'); }
   updateBoardLabels(); renderLayers(); renderPalette(); renderRecent(); fitView();
   undoStack=[]; redoStack=[]; updateUndoUI();
-  S.touched = S.layers.some(L=>L.data.some(v=>uA(v)>0));
+  S.touched = S.layers.some(L=>!layerIsEmpty(L));
   if(S.touched) hideWelcome(); else showWelcome();
   return p;
 }
-let saveTimer=0, codeTimer=0, autosaveFull=false;
+/* Autosave: localStorage first (small and instant). Big boards that don't fit there go to IndexedDB on this device,
+   and localStorage keeps a small note saying so. */
+let saveTimer=0, codeTimer=0, autosaveFull=false, autosaveHold=false;   // hold: a big autosave is still loading
 function autosave(){
   clearTimeout(saveTimer);
   saveTimer=setTimeout(writeAutosave, 400);
@@ -1717,20 +1926,28 @@ function autosave(){
   clearTimeout(codeTimer);
   codeTimer=setTimeout(()=>{ if(!$('#cardExport').classList.contains('collapsed') && isPanelVisible()) renderCode(); }, 500);
 }
-function writeAutosave(){
-  try{
-    localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(serialize()));
-    if(autosaveFull){ autosaveFull=false; $('#stSaveWarn').classList.remove('show'); toast('Autosave is working again'); }
-  }catch(err){
-    // storage full (or blocked): tell the user once instead of silently losing work
-    if(!autosaveFull){ autosaveFull=true; $('#stSaveWarn').classList.add('show');
-      toast('Autosave is full on this device. Save your project to a file to keep it safe.', true, 6000); }
-  }
+const IDB_NAME='pixelforge', IDB_STORE='autosave';
+function idb(){ return new Promise((res,rej)=>{ if(!window.indexedDB) return rej(new Error('no IndexedDB'));
+  const r=indexedDB.open(IDB_NAME,1); r.onupgradeneeded=()=>r.result.createObjectStore(IDB_STORE); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
+async function idbPut(val){ const db=await idb(); return new Promise((res,rej)=>{ const t=db.transaction(IDB_STORE,'readwrite'); t.objectStore(IDB_STORE).put(val,'current'); t.oncomplete=()=>{db.close();res();}; t.onerror=()=>{db.close();rej(t.error);}; }); }
+async function idbGet(){ const db=await idb(); return new Promise((res,rej)=>{ const t=db.transaction(IDB_STORE,'readonly'); const g=t.objectStore(IDB_STORE).get('current'); g.onsuccess=()=>{db.close();res(g.result);}; g.onerror=()=>{db.close();rej(g.error);}; }); }
+function autosaveWorked(){ if(autosaveFull){ autosaveFull=false; $('#stSaveWarn').classList.remove('show'); toast('Autosave is working again'); } }
+function autosaveFailed(){
+  // storage full (or blocked): tell the user once instead of silently losing work
+  if(!autosaveFull){ autosaveFull=true; $('#stSaveWarn').classList.add('show');
+    toast('Autosave is full on this device. Save your project to a file to keep it safe.', true, 6000); }
 }
-function loadAutosave(){
-  let raw=null;
-  try{ raw=localStorage.getItem(AUTOSAVE_KEY); }catch(_){ return false; }
-  if(!raw) return false;
+function writeAutosave(){
+  if(autosaveHold){ clearTimeout(saveTimer); saveTimer=setTimeout(writeAutosave, 400); return; }
+  const json=JSON.stringify(serialize());
+  try{ localStorage.setItem(AUTOSAVE_KEY, json); autosaveWorked(); return; }
+  catch(_){ }
+  idbPut(json).then(()=>{
+    try{ localStorage.setItem(AUTOSAVE_KEY, JSON.stringify({app:'PixelForge', autosaveIn:'indexeddb', t:Date.now()})); }catch(_){ }
+    autosaveWorked();
+  }).catch(autosaveFailed);
+}
+function openAutosaveText(raw){
   try{ deserialize(JSON.parse(raw)); return true; }
   catch(err){
     // keep the unreadable copy aside so nothing is lost, then start fresh
@@ -1738,6 +1955,20 @@ function loadAutosave(){
     setTimeout(()=>toast('Your last autosave could not be opened, so a fresh canvas was started. The old copy is kept on this device.', true, 7000), 600);
     return false;
   }
+}
+function loadAutosave(){
+  let raw=null;
+  try{ raw=localStorage.getItem(AUTOSAVE_KEY); }catch(_){ return false; }
+  if(!raw) return false;
+  let note=null; try{ note=JSON.parse(raw); }catch(_){ }
+  if(note && note.autosaveIn==='indexeddb'){
+    // the board was too big for localStorage: open it from IndexedDB once it has loaded
+    autosaveHold=true;
+    idbGet().then(big=>{ autosaveHold=false; if(big && openAutosaveText(big)){ renderPalette(); renderRecent(); renderCode(); } })
+            .catch(()=>{ autosaveHold=false; toast('Your last autosave could not be opened on this device.', true, 6000); });
+    return false;
+  }
+  return openAutosaveText(raw);
 }
 
 /* --- files: the File System Access API where the browser has it, download/upload everywhere else --- */
@@ -1786,71 +2017,90 @@ function openProjectFile(file){
 }
 
 /* ============================ EXPORT ============================ */
+// Largest image the browsers here can make (Safari is the strictest).
+const EXPORT_MAX_SIDE=16384, EXPORT_MAX_AREA=16384*16384/2;
+function maxExportScale(b){ let s=1; while((s*2)*b.w<=EXPORT_MAX_SIDE && (s*2)*b.h<=EXPORT_MAX_SIDE && (s*2)*(s*2)*b.w*b.h<=EXPORT_MAX_AREA) s*=2; return s; }
 function flattenCanvas(scale, bg){
-  offCtx.putImageData(imgData,0,0);
-  const c=document.createElement('canvas'); c.width=S.W*scale; c.height=S.H*scale;
+  flushComp();
+  const b=boardRect();
+  const c=document.createElement('canvas'); c.width=b.w*scale; c.height=b.h*scale;
   const x=c.getContext('2d');
   if(bg){ x.fillStyle=bg; x.fillRect(0,0,c.width,c.height); }
-  x.imageSmoothingEnabled=false; x.drawImage(off,0,0,S.W,S.H,0,0,c.width,c.height);
+  x.imageSmoothingEnabled=false;
+  compChunks.forEach((ch,k)=>{ const px=kcx(k)*CH-b.x, py=kcy(k)*CH-b.y;
+    if(px+CH<=0||py+CH<=0||px>=b.w||py>=b.h) return;
+    x.drawImage(ch.cv, px*scale, py*scale, CH*scale, CH*scale); });
   return c;
 }
 function exportImage(){
-  const fmt=$('#expFmt').value, scale=parseInt($('#expScale').value,10);
+  const fmt=$('#expFmt').value, b=boardRect(), want=parseInt($('#expScale').value,10), most=maxExportScale(b);
+  if(b.w>EXPORT_MAX_SIDE || b.h>EXPORT_MAX_SIDE){ toast('This drawing is too big for one image. Try cropping it first.', true, 5000); return; }
+  const scale=Math.min(want, most);
+  if(scale<want) toast(`Exported at ${scale}× because ${want}× would be bigger than browsers allow.`, false, 5000);
   const c=flattenCanvas(scale, fmt==='jpeg'?'#ffffff':null);
   const mime=fmt==='jpeg'?'image/jpeg':'image/png', ext=fmt==='jpeg'?'jpg':'png';
-  c.toBlob(async b=>{ if(!b){toast('Export failed',true);return;}
-    const res=await saveBlobAs(b, `pixelforge_${S.W}x${S.H}@${scale}x.${ext}`, [{description:ext.toUpperCase()+' image', accept:{[mime]:['.'+ext]}}]);
+  c.toBlob(async blob=>{ if(!blob){toast('Export failed',true);return;}
+    const res=await saveBlobAs(blob, `pixelforge_${b.w}x${b.h}@${scale}x.${ext}`, [{description:ext.toUpperCase()+' image', accept:{[mime]:['.'+ext]}}]);
     if(res){ toast('Image exported'); celebrate(); } }, mime, .92);
 }
 
 function pixelHex(v){ const a=uA(v); if(a===0) return null; return rgb2hex(uR(v),uG(v),uB(v), a<255?a:null); }
 function genJSON(){
-  let s='{\n  "width": '+S.W+',\n  "height": '+S.H+',\n  "palette": '+JSON.stringify(S.palette)+',\n  "pixels": [\n';
+  const B=boardRect();
+  let s='{\n  "width": '+B.w+',\n  "height": '+B.h+',\n  "palette": '+JSON.stringify(S.palette)+',\n  "pixels": [\n';
   const rows=[];
-  for(let y=0;y<S.H;y++){ const row=[]; for(let x=0;x<S.W;x++) row.push(pixelHex(comp[y*S.W+x])); rows.push('    '+JSON.stringify(row)); }
+  for(let y=0;y<B.h;y++){ const row=[]; for(let x=0;x<B.w;x++) row.push(pixelHex(compAt(B.x+x,B.y+y))); rows.push('    '+JSON.stringify(row)); }
   return s+rows.join(',\n')+'\n  ]\n}';
 }
 function genJS(){
+  const B=boardRect();
   let s='// PixelForge export — null = transparent\nconst art = [\n';
-  const rows=[]; for(let y=0;y<S.H;y++){ const row=[]; for(let x=0;x<S.W;x++) row.push(pixelHex(comp[y*S.W+x])); rows.push('  '+JSON.stringify(row)); }
+  const rows=[]; for(let y=0;y<B.h;y++){ const row=[]; for(let x=0;x<B.w;x++) row.push(pixelHex(compAt(B.x+x,B.y+y))); rows.push('  '+JSON.stringify(row)); }
   return s+rows.join(',\n')+'\n];\n';
 }
 function genCSS(){
+  const B=boardRect();
   const SZ=10, shadows=[];
-  for(let y=0;y<S.H;y++) for(let x=0;x<S.W;x++){ const v=comp[y*S.W+x], a=uA(v); if(!a) continue;
+  for(let y=0;y<B.h;y++) for(let x=0;x<B.w;x++){ const v=compAt(B.x+x,B.y+y), a=uA(v); if(!a) continue;
     const col = a<255? `rgba(${uR(v)},${uG(v)},${uB(v)},${(a/255).toFixed(3)})` : rgb2hex(uR(v),uG(v),uB(v));
     shadows.push(`${x*SZ}px ${y*SZ}px 0 0 ${col}`); }
   return `/* PixelForge — pure-CSS pixel art (box-shadow technique).\n   Drop a <div class="pixel-art"></div> inside <div class="pixel-art-wrap"> into your page. */\n`+
-    `.pixel-art-wrap{ width:${S.W*SZ}px; height:${S.H*SZ}px; }\n`+
+    `.pixel-art-wrap{ width:${B.w*SZ}px; height:${B.h*SZ}px; }\n`+
     `.pixel-art{\n  width:${SZ}px; height:${SZ}px; background:transparent;\n  box-shadow:\n    ${shadows.length?shadows.join(',\n    '):'none'};\n}`;
 }
 function genSVG(){
+  const B=boardRect();
   const rects=[];
-  for(let y=0;y<S.H;y++){
+  for(let y=0;y<B.h;y++){
     let x=0;
-    while(x<S.W){
-      const v=comp[y*S.W+x]; if(uA(v)===0){ x++; continue; }
-      let run=1; while(x+run<S.W && comp[y*S.W+x+run]===v) run++;
+    while(x<B.w){
+      const v=compAt(B.x+x,B.y+y); if(uA(v)===0){ x++; continue; }
+      let run=1; while(x+run<B.w && compAt(B.x+x+run,B.y+y)===v) run++;
       const a=uA(v), fill=rgb2hex(uR(v),uG(v),uB(v));
       const op=a<255?` fill-opacity="${(a/255).toFixed(3)}"`:'';
       rects.push(`  <rect x="${x}" y="${y}" width="${run}" height="1" fill="${fill}"${op}/>`);
       x+=run;
     }
   }
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${S.W} ${S.H}" width="${S.W*8}" height="${S.H*8}" shape-rendering="crispEdges">\n${rects.join('\n')}\n</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${B.w} ${B.h}" width="${B.w*8}" height="${B.h*8}" shape-rendering="crispEdges">\n${rects.join('\n')}\n</svg>`;
 }
 function genHTML(){
+  const B=boardRect();
   const svg=genSVG().replace(/width="\d+" height="\d+"/, `width="100%" height="100%"`);
   return `<!DOCTYPE html>\n<html><head><meta charset="utf-8"><title>PixelForge art</title>\n`+
     `<style>body{margin:0;display:grid;place-items:center;min-height:100vh;background:#0c0f15}\n`+
-    `.art{width:min(80vw,${S.W*12}px);aspect-ratio:${S.W}/${S.H};image-rendering:pixelated}</style></head>\n`+
+    `.art{width:min(80vw,${B.w*12}px);aspect-ratio:${B.w}/${B.h};image-rendering:pixelated}</style></head>\n`+
     `<body>\n<div class="art">\n${svg}\n</div>\n</body></html>`;
 }
 let curCode='json';
 const CODE_GEN={json:genJSON, css:genCSS, svg:genSVG, js:genJS, html:genHTML};
+const CODE_MAX=256;   // code exports list every cell, so they stop being useful past this size
 function renderCode(){
-  recomposeAll();   // ensure flat buffer current
-  const txt=CODE_GEN[curCode]();
+  flushComp();
+  const B=boardRect();
+  const txt = B.w>CODE_MAX||B.h>CODE_MAX
+    ? `/* Code export works up to ${CODE_MAX} × ${CODE_MAX}. This drawing is ${B.w} × ${B.h}, so please export it as a PNG instead. */`
+    : CODE_GEN[curCode]();
   const big=txt.length>60000;
   const code=$('#codeBox').firstElementChild;
   code.textContent = big ? txt.slice(0,60000)+'\n\n… ('+txt.length+' chars — use Download for the full file)' : txt;
@@ -2256,7 +2506,7 @@ function init(){
 
   /* layers */
   $('#addLayer').addEventListener('click',()=>{ structural(()=>{ S.layers.splice(S.active+1,0,makeLayer('Layer '+(S.layers.length+1))); S.active++; }); recomposeAll(); renderLayers(); });
-  $('#dupLayer').addEventListener('click',()=>{ structural(()=>{ const L=S.layers[S.active]; const c=makeLayer(L.name+' copy', L.data.slice()); c.opacity=L.opacity; c.visible=L.visible; S.layers.splice(S.active+1,0,c); S.active++; }); recomposeAll(); renderLayers(); });
+  $('#dupLayer').addEventListener('click',()=>{ structural(()=>{ const L=S.layers[S.active]; const c=makeLayer(L.name+' copy', shareChunks(L.chunks)); c.opacity=L.opacity; c.visible=L.visible; S.layers.splice(S.active+1,0,c); S.active++; }); recomposeAll(); renderLayers(); });
   $('#delLayer').addEventListener('click',()=>{ if(S.layers.length<=1) return; structural(()=>{ S.layers.splice(S.active,1); S.active=clamp(S.active,0,S.layers.length-1); }); recomposeAll(); renderLayers(); });
   $('#upLayer').addEventListener('click',()=>moveLayer(1));
   $('#downLayer').addEventListener('click',()=>moveLayer(-1));
@@ -2301,9 +2551,9 @@ function init(){
 
   // small read-only hook for the automated tests (dev-only, no effect on the app)
   window.PixelForge = Object.freeze({
-    version:'2.0.0-stage-a',
-    pixel:(x,y,layer)=>{ const L=S.layers[layer==null?S.active:layer]; const v=L.data[y*S.W+x]; return [uR(v),uG(v),uB(v),uA(v)]; },
-    info:()=>({w:S.W, h:S.H, layers:S.layers.length, tool:S.tool, undo:undoStack.length, redo:redoStack.length,
+    version:'2.0.0-stage-a2',
+    pixel:(x,y,layer)=>{ const L=S.layers[layer==null?S.active:layer]; const v=getPx(L,x,y); return [uR(v),uG(v),uB(v),uA(v)]; },
+    info:()=>({w:S.W, h:S.H, infinite:S.infinite, chunks:S.layers.reduce((n,L)=>n+L.chunks.size,0), layers:S.layers.length, tool:S.tool, undo:undoStack.length, redo:redoStack.length,
       theme:document.documentElement.dataset.theme, mascot:SETTINGS.mascot, isMac:IS_MAC, zoom:S.view.scale/dpr}),
     serialize:()=>serialize(),
     view:()=>({ox:S.view.ox, oy:S.view.oy, scale:S.view.scale, dpr}),
