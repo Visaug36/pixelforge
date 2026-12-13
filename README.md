@@ -6,7 +6,7 @@
 
 PixelForge is one self-contained `index.html`. Download it, double-click it, and it opens in Chrome, Edge, Firefox or Safari on Windows, macOS, Linux, ChromeOS, Android, iPhone or iPad, fully offline. Everything (canvas engine, colour wheel, layers, undo, exports, art, icons and the pixel font) is hand-written vanilla HTML, CSS and JavaScript with **zero dependencies**, and it never makes a network request.
 
-> PixelForge 2.0 is being built in stages. Stage A brought the new look, three styles, eight workshop buddies, touch and pen support and cross-platform shortcuts. Stage A2 added huge and infinite canvases, many more shapes and brushes, and rulers, guides and perspective. Stage B (this version) adds selections and transforms. Later stages add selection, animation, palettes, game-dev export, and the Map, Character, Building, Voxel and Lore studios.
+> PixelForge 2.0 is being built in stages. Stage A brought the new look, three styles, eight workshop buddies, touch and pen support and cross-platform shortcuts. Stage A2 added huge and infinite canvases, many more shapes and brushes, and rulers, guides and perspective. Stage B added selections and transforms. Stage C (this version) adds animation. Later stages add selection, animation, palettes, game-dev export, and the Map, Character, Building, Voxel and Lore studios.
 
 ---
 
@@ -36,6 +36,14 @@ PixelForge is one self-contained `index.html`. Download it, double-click it, and
 - **Copy, cut and paste** inside PixelForge, **paste pictures** from the system clipboard, and paste as a new layer.
 - **Flip**, **rotate 90°**, **scale** (nearest-neighbour, so pixels stay crisp) and **free rotation** with a smooth pixel-art mode in the style of RotSprite (upscale with Scale2x, turn, then shrink back).
 - **Resize the canvas** around any of nine anchor points, **crop to the selection** and **trim** empty edges.
+
+### Animation
+- A **timeline** (the film-strip button) with frames you can add, duplicate, delete and reorder, each with its own duration, or set a speed for all of them in frames per second.
+- **Play / pause** with loop, ping-pong or once, and a floating **preview** window that keeps looping while you draw.
+- **Onion skin**: earlier frames show tinted red and later ones blue, up to 5 each way, with adjustable strength.
+- **Tags** name ranges of frames ("idle", "run", "jump") in one file; click a tag to play only that part, right-click to remove it.
+- **Linked cels**: a layer can share its pixels with the previous frame, so a background drawn once shows in every frame.
+- Undo works across frames and jumps to the frame it changes. A 64×64 animation with 60 frames steps through every frame in well under a second.
 
 ### Touch and pen
 | Gesture | Does |
@@ -85,6 +93,9 @@ PixelForge shows the right labels for your computer (you can override this in Se
 | Eyedropper (hold) | `Alt` | `⌥` |
 | Constrain shape / straight line | `Shift` / `Shift`+click | `⇧` / `⇧`+click |
 | Rulers on / off | `Shift+R` | `⇧R` |
+| Previous / next frame | `,` / `.` | `,` / `.` |
+| Play / pause animation | `Shift+Enter` | `⇧↩` |
+| New frame / onion skin | `Shift+N` / `J` | `⇧N` / `J` |
 | Select all / Deselect | `Ctrl+A` / `Ctrl+D` | `⌘A` / `⌘D` |
 | Invert selection | `Ctrl+Shift+I` | `⌘⇧I` |
 | Copy / Cut / Paste | `Ctrl+C` / `Ctrl+X` / `Ctrl+V` | `⌘C` / `⌘X` / `⌘V` |

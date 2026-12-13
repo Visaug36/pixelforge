@@ -86,7 +86,7 @@ input,select{font-family:inherit; color:inherit}
 svg.pxi{shape-rendering:crispEdges}
 
 /* ============================================================================ layout */
-#app{display:grid; grid-template-rows:auto 1fr auto; height:100%}
+#app{display:grid; grid-template-rows:auto 1fr auto auto; height:100%}
 @supports (height:100dvh){ #app{height:100dvh} }
 
 .topbar{
@@ -177,6 +177,29 @@ svg.pxi{shape-rendering:crispEdges}
 .mini-seg svg{width:12px; height:12px}
 .color-in{width:34px; height:28px; padding:0; border:2px solid var(--stroke); border-radius:8px; background:var(--input); cursor:pointer}
 #shapeGrp{position:relative}
+.timeline{border-top:2px solid var(--edge); background:var(--bg-2); padding:8px 12px 10px; display:flex; flex-direction:column; gap:8px; min-width:0}
+.timeline[hidden]{display:none}
+.tl-bar{display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:12px; color:var(--muted); font-weight:650}
+.tl-bar .opt-ic.accent{background:var(--accent); color:var(--accent-ink,#2a160c)}
+.tl-pos b{color:var(--text); font-family:var(--mono)}
+.tbtn.sm{height:30px; padding:0 10px; font-size:12px}
+.tbtn.sm.on, .tl-tag.on{box-shadow:inset 0 0 0 2px var(--accent); color:var(--accent-text)}
+.tl-f{display:flex; align-items:center; gap:6px}
+.tl-f .inp.num{width:58px; height:30px; flex:none; text-align:center}
+.tl-scroll{overflow-x:auto; padding-bottom:4px}
+.tl-tags{display:grid; gap:6px; min-height:0}
+.tl-tag{height:20px; border-radius:6px; font:700 10px var(--mono); color:var(--text); background:rgba(var(--accent-rgb),.22); padding:0 6px; text-align:left; white-space:nowrap; overflow:hidden; margin-bottom:4px}
+.tl-frames{display:flex; gap:6px}
+.tl-frame{flex:none; width:60px; height:70px; border-radius:10px; background:var(--panel); box-shadow:inset 0 0 0 2px var(--stroke); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; position:relative}
+.tl-frame canvas{image-rendering:pixelated; max-width:48px; max-height:48px; background:var(--check-a)}
+.tl-frame .n{font:700 10px var(--mono); color:var(--muted)}
+.tl-frame.on{box-shadow:inset 0 0 0 2px var(--accent)} .tl-frame.on .n{color:var(--accent-text)}
+.tl-frame.picked{background:rgba(var(--accent-rgb),.16)}
+.preview-win{position:fixed; right:340px; top:90px; z-index:40; background:var(--panel); border-radius:14px; box-shadow:var(--card-shadow); overflow:hidden}
+.preview-win[hidden]{display:none}
+.pv-bar{display:flex; justify-content:space-between; align-items:center; padding:6px 10px; font:700 11px var(--mono); color:var(--muted); cursor:move; touch-action:none; background:var(--raise)}
+.pv-bar button{font-size:16px; color:var(--muted); width:24px}
+#previewCv{display:block; margin:10px; image-rendering:pixelated; background:var(--check-a)}
 .pop-menu{position:fixed; z-index:70; width:270px; display:none; flex-direction:column; gap:10px; padding:14px; border-radius:var(--r-lg); background:var(--panel); box-shadow:var(--card-shadow); color:var(--text)}
 .pop-menu.show{display:flex}
 .pm-row{display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:13px; font-weight:650}
@@ -512,6 +535,7 @@ kbd{font:700 11px var(--mono); padding:4px 8px; border-radius:7px; color:var(--t
       <button id="zoomIn" class="tip-down" data-tipname="Zoom in" data-combo="Mod+=" aria-label="Zoom in"><svg><use href="#i-plus"/></svg></button>
     </div>
     <button class="tbtn ghost icon tip-down" id="gridToggle" data-tipname="Toggle grid" aria-label="Toggle grid" aria-pressed="true"><svg><use href="#i-grid"/></svg></button>
+    <button class="tbtn ghost icon tip-down" id="timelineBtn" data-tipname="Animation timeline" aria-label="Animation timeline" aria-pressed="false"><svg><use href="#i-frames"/></svg></button>
     <button class="tbtn ghost icon tip-down" id="guidesBtn" data-tipname="Rulers, guides and perspective" aria-label="Rulers, guides and perspective" aria-haspopup="true" aria-expanded="false"><svg><use href="#i-ruler"/></svg></button>
     <div class="tb-sep"></div>
     <div class="tb-group">
@@ -712,6 +736,42 @@ kbd{font:700 11px var(--mono); padding:4px 8px; border-radius:7px; color:var(--t
   </div>
 
   <!-- ============ STATUS BAR ============ -->
+  <!-- ============ TIMELINE (animation) ============ -->
+  <section class="timeline" id="timeline" hidden aria-label="Animation frames">
+    <div class="tl-bar">
+      <button class="opt-ic tip-up" id="tlPrev" data-tipname="Previous frame" data-combo="," aria-label="Previous frame"><svg><use href="#i-prev"/></svg></button>
+      <button class="opt-ic tip-up accent" id="tlPlay" data-tipname="Play / pause" data-combo="Shift+Enter" aria-label="Play"><svg><use href="#i-play"/></svg></button>
+      <button class="opt-ic tip-up" id="tlNext" data-tipname="Next frame" data-combo="." aria-label="Next frame"><svg><use href="#i-next"/></svg></button>
+      <span class="tl-pos">Frame <b id="tlIdx">1</b> / <b id="tlCount">1</b></span>
+      <span class="opt-sep"></span>
+      <button class="tbtn ghost sm" id="tlAdd" data-combo="Shift+N" data-tipname="New empty frame">+ Frame</button>
+      <button class="tbtn ghost sm" id="tlDup">Duplicate</button>
+      <button class="tbtn ghost sm" id="tlDel">Delete</button>
+      <button class="opt-ic" id="tlLeft" aria-label="Move frame left"><svg><use href="#i-prev"/></svg></button>
+      <button class="opt-ic" id="tlRight" aria-label="Move frame right"><svg><use href="#i-next"/></svg></button>
+      <button class="tbtn ghost sm" id="tlLink" title="Share this layer's pixels with the previous frame">Link</button>
+      <span class="opt-sep"></span>
+      <label class="tl-f">ms <input class="inp num" id="tlDur" type="number" min="10" max="60000" aria-label="This frame's duration in milliseconds"></label>
+      <label class="tl-f">FPS <input class="inp num" id="tlFps" type="number" min="1" max="60" value="10" aria-label="Frames per second for every frame"></label>
+      <select class="sel" id="tlLoop" aria-label="Playback"><option value="loop">Loop</option><option value="pingpong">Ping-pong</option><option value="once">Once</option></select>
+      <span class="opt-sep"></span>
+      <label class="tl-f">Onion <button class="switch" id="tlOnion" role="switch" aria-checked="false" aria-label="Onion skin"></button></label>
+      <label class="tl-f">± <input class="inp num" id="tlOnionN" type="number" min="1" max="5" value="1" aria-label="Frames shown before and after"></label>
+      <input type="range" class="range" id="tlOnionOp" min="10" max="80" value="35" aria-label="Onion skin strength" style="width:70px">
+      <span class="opt-sep"></span>
+      <button class="tbtn ghost sm" id="tlTag" title="Name the selected frames (Shift-click frames to pick a range)">+ Tag</button>
+      <button class="tbtn ghost sm" id="tlPreview">Preview</button>
+    </div>
+    <div class="tl-scroll">
+      <div class="tl-tags" id="tlTagsRow"></div>
+      <div class="tl-frames" id="tlFrames"></div>
+    </div>
+  </section>
+  <div class="preview-win" id="previewWin" hidden role="dialog" aria-label="Animation preview">
+    <div class="pv-bar" id="previewBar"><span>Preview</span><button id="previewClose" aria-label="Close preview">×</button></div>
+    <canvas id="previewCv" width="160" height="160"></canvas>
+  </div>
+
   <footer class="statusbar">
     <div class="s"><svg><use href="#i-move"/></svg><span id="stCoord">—</span></div>
     <div class="s"><span id="stZoom">100%</span></div>
@@ -878,7 +938,7 @@ function installPixelIcons(){
     triangle:'i-triangle',diamond:'i-diamond',star:'i-star',heart:'i-heart',hand:'i-hand',move:'i-move',undo:'i-undo',redo:'i-redo',
     new:'i-new',open:'i-open',save:'i-save',export:'i-export',gear:'i-gear',help:'i-help',grid:'i-grid',fliph:'i-fliph',flipv:'i-flipv',
     rotate:'i-rotate',clear:'i-clear',layers:'i-layers',mirror:'i-mirror',select:'i-select',frames:'i-frames',
-    curve:'i-curve',rrect:'i-rrect',polygon:'i-polygon',arrow:'i-arrow',bubble:'i-bubble',spiral:'i-spiral',shapes:'i-shapes',ruler:'i-ruler',perspective:'i-perspective',snap:'i-snap',lasso:'i-lasso',wand:'i-wand',invert:'i-invert',crop:'i-crop',trim:'i-trim'};
+    curve:'i-curve',rrect:'i-rrect',polygon:'i-polygon',arrow:'i-arrow',bubble:'i-bubble',spiral:'i-spiral',shapes:'i-shapes',ruler:'i-ruler',perspective:'i-perspective',snap:'i-snap',lasso:'i-lasso',wand:'i-wand',invert:'i-invert',crop:'i-crop',trim:'i-trim',play:'i-play',pause:'i-pause',prev:'i-prev',next:'i-next'};
   const sprite=document.querySelector('svg[aria-hidden="true"]'); const NS='http://www.w3.org/2000/svg';
   Object.keys(map).forEach(k=>{
     const rows=ICON_GRIDS[k]; if(!rows) return;
@@ -908,6 +968,8 @@ function renderPxText(root){ (root||document).querySelectorAll('.px[data-px]').f
 Object.assign(ICON_GRIDS, {"curve":["............","..........aa","..........aX",".........X..","........X...",".......X....","......X.....",".....X......","...XX.......","aXX.........","aa..........","............"],"rrect":["............","............","..XXXXXXXX..",".X........X.",".X........X.",".X........X.",".X........X.",".X........X.",".X........X.","..XXXXXXXX..","............","............"],"polygon":["............","....XXXX....","...XaaaaX...","..XaaaaaaX..",".XaaaaaaaaX.",".XaaaaaaaaX.",".XaaaaaaaaX.",".XaaaaaaaaX.","..XaaaaaaX..","...XaaaaX...","....XXXX....","............"],"arrow":["............","............","......X.....","......XX....","XXXXXXXaX...","XaaaaaaaaX..","XaaaaaaaaX..","XXXXXXXaX...","......XX....","......X.....","............","............"],"bubble":["............","..XXXXXXXX..",".XaaaaaaaaX.","XaaaaaaaaaaX","XaaaaaaaaaaX","XaaaaaaaaaaX",".XaaaaaaaaX.","..XaXXXXXX..","..XX........","..X.........","............","............"],"spiral":["............","..XXXXXXX...",".X.......X..","X..XXXXX..X.","X.X.....X.X.","X.X.aa..X.X.","X.X..a..X.X.","X..X...X..X.",".X..XXX..X..","..X.....X...","...XXXXX....","............"],"shapes":["............",".XXXXX......",".XaaaX......",".XaaaX.XX...",".XaaaXXaaX..",".XXXXXaaaaX.","......XaaX..","..X....XX...",".XaX........",".XaaX.......","XXXXXX......","............"],"ruler":["............","XXXXXXXXXXXX","X.X.X.X.X.XX","X.X.X.X.X.XX","X...X...X..X","X..........X","XXXXXXXXXXXX","............","............","....aa......","....aa......","............"],"perspective":["a..........a",".a........a.","..a......a..","...XXXXXX...","...X.aa.X...","...X.aa.X...","...XXXXXX...","..a......a..",".a........a.","a..........a","............","............"],"snap":["............",".X.....X....",".X.....X....",".XXXXXXXXXX.",".X.....X....",".X..aa.X....",".X..aa.X....",".XXXXXXXXXX.",".X.....X....",".X.....X....","............","............"]});
 
 Object.assign(ICON_GRIDS, {"lasso":["............","...XXXXXX...","..X......X..",".X........X.",".X........X.",".X........X.","..X......X..","...XXXX.X...",".......X....","......aX....",".....aa.....","....aa......"],"wand":["......a.....","....a.a.a...",".....aaa....","....aacaa...",".....aaa....","....XXa.a...","...XXX......","..XXX.......",".XXX........","XXX.........","XX..........","............"],"invert":["XXXXXXXXXXXX","XaaaaaX....X","XaaaaaX....X","XaaaaaX....X","XaaaaaX....X","XaaaaaX....X","XXXXXXXXXXXX","X....XaaaaaX","X....XaaaaaX","X....XaaaaaX","X....XaaaaaX","XXXXXXXXXXXX"],"crop":["..X.........","..X.........","XXXXXXXXXX..","..X......X..","..X.aaaa.X..","..X.aaaa.X..","..X.aaaa.X..","..X.aaaa.X..","..X......X..","..XXXXXXXXXX",".........X..",".........X.."],"trim":["X.X.X.X.X.X.","............","X.XXXXXXX..X","..XaaaaaX...","X.XaaaaaX..X","..XaaaaaX...","X.XaaaaaX..X","..XXXXXXX...","X..........X","............","X.X.X.X.X.X.","............"]});
+
+Object.assign(ICON_GRIDS, {"play":["............","..X.........","..XX........","..XaX.......","..XaaX......","..XaaaX.....","..XaaaX.....","..XaaX......","..XaX.......","..XX........","..X.........","............"],"pause":["............","............","..XXX..XXX..","..XaX..XaX..","..XaX..XaX..","..XaX..XaX..","..XaX..XaX..","..XaX..XaX..","..XaX..XaX..","..XXX..XXX..","............","............"],"prev":["............","............","........X...",".......XX...","......XaX...",".....XaaX...","....XaaaX...",".....XaaX...","......XaX...",".......XX...","........X...","............"],"next":["............","............","...X........","...XX.......","...XaX......","...XaaX.....","...XaaaX....","...XaaX.....","...XaX......","...XX.......","...X........","............"]});
 
 /* ============================ PLATFORM ============================ */
 const DETECTED_MAC = (()=>{ const p=(navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform||'';
@@ -940,6 +1002,9 @@ const GRID_MAX_CELLS = 200000;  // never draw grid lines past this many visible 
 
 const S = {
   W:32, H:32,
+  frames:[{dur:100}],   // one entry per animation frame: {dur} in milliseconds
+  frame:0,              // the frame being edited
+  tags:[],              // named ranges: {name, from, to, dir:'forward'|'reverse'|'pingpong'}
   infinite:false,       // true: no edges, the board grows wherever you draw
   layers:[],            // {id, name, visible, opacity(0..1), chunks:Map<chunkKey, Uint32Array(CH*CH)>}
   active:0,
@@ -955,7 +1020,7 @@ const S = {
   palette:[],
   recent:[],
 };
-const FORMAT_VERSION = 3;
+const FORMAT_VERSION = 4;
 const SETTINGS_KEY = 'pixelforge:settings', AUTOSAVE_KEY = 'pixelforge:autosave', TOUR_KEY = 'pixelforge:tourDone';
 const DEFAULT_SETTINGS = {theme:'ember', followSystem:false, mascot:'emby', buddyReacts:true, keyLabels:'auto'};
 let SETTINGS = Object.assign({}, DEFAULT_SETTINGS);
@@ -989,8 +1054,18 @@ const ckey = (cx,cy)=> (cy+CK_OFF)*CK_SPAN + (cx+CK_OFF);
 const kcx = k=> (k % CK_SPAN) - CK_OFF, kcy = k=> Math.floor(k / CK_SPAN) - CK_OFF;
 const SHARED = new WeakSet();                              // chunk arrays also held by an undo snapshot
 
+/* Animation (Stage C): every layer keeps one chunk map per frame ("cels"). `L.chunks` always means the cel of the
+   current frame, so every tool keeps working unchanged. Two frames can share one map: that is a linked cel. */
+function layerObj(o){
+  const L={id:o.id, name:o.name, visible:o.visible!==false, opacity:o.opacity==null?1:o.opacity, frames:o.frames};
+  Object.defineProperty(L,'chunks',{ enumerable:false,
+    get(){ let m=this.frames[S.frame]; if(!m){ m=new Map(); this.frames[S.frame]=m; } return m; },
+    set(m){ this.frames[S.frame]=m; } });
+  return L;
+}
 function makeLayer(name, chunks){
-  return {id:uid++, name:name||('Layer '+uid), visible:true, opacity:1, chunks:chunks||new Map()};
+  const frames=Array.from({length:S.frames.length}, (_,i)=> i===S.frame ? (chunks||new Map()) : new Map());
+  return layerObj({id:uid++, name:name||('Layer '+uid), frames});
 }
 function layerById(id){ return S.layers.find(l=>l.id===id); }
 function shareChunks(map){ const m=new Map(map); m.forEach(a=>SHARED.add(a)); return m; }
@@ -1943,13 +2018,14 @@ function toggleGuidesMenu(open){ const m=$('#guidesMenu'); open = open==null ? !
 // A stroke remembers each chunk it touches as it was before (see writableChunk). Undo swaps whole chunks back,
 // so even a fill across a 8192 × 8192 board undoes instantly. Old steps are dropped past a memory budget.
 const HISTORY_BYTES = 512*1024*1024;
-function beginStroke(){ pending={layerId:S.layers[S.active].id, before:new Map()}; }
+function beginStroke(){ pending={layerId:S.layers[S.active].id, frame:S.frame, before:new Map()}; }
 function endStroke(){
   if(!pending){ return; }
   if(pending.before.size){
     const L=layerById(pending.layerId); const entries=[];
     pending.before.forEach((before,k)=>{ const after=L.chunks.get(k)||null; if(after) SHARED.add(after); entries.push([k, before, after]); });
-    pushHistory({type:'chunks', layerId:pending.layerId, entries, bytes:entries.length*CH_N*8});
+    pushHistory({type:'chunks', layerId:pending.layerId, frame:pending.frame, entries, bytes:entries.length*CH_N*8});
+    animChanged();
   }
   pending=null;
 }
@@ -1966,14 +2042,18 @@ function revertPending(){
   if(L) pending.before.forEach((before,k)=>{ if(before) L.chunks.set(k,before); else L.chunks.delete(k); recomposeChunk(k); });
   pending=null;
 }
+// Share every cel map (linked cels stay linked: the same map is shared once and reused).
+function shareFrames(frames){ const seen=new Map(); return frames.map(m=>{ if(!m) return new Map(); if(!seen.has(m)) seen.set(m, shareChunks(m)); return seen.get(m); }); }
 function snapshot(){
-  return {W:S.W,H:S.H,infinite:S.infinite,active:S.active,
-    layers:S.layers.map(l=>({id:l.id,name:l.name,visible:l.visible,opacity:l.opacity,chunks:shareChunks(l.chunks)}))};
+  return {W:S.W,H:S.H,infinite:S.infinite,active:S.active, frame:S.frame, frames:S.frames.map(f=>Object.assign({},f)), tags:S.tags.map(t=>Object.assign({},t)),
+    layers:S.layers.map(l=>({id:l.id,name:l.name,visible:l.visible,opacity:l.opacity,frames:shareFrames(l.frames)}))};
 }
 function restore(s){
   const dimChange = s.W!==S.W || s.H!==S.H || s.infinite!==S.infinite;
   S.W=s.W; S.H=s.H; S.infinite=s.infinite; S.active=Math.min(s.active, s.layers.length-1);
-  S.layers=s.layers.map(l=>({id:l.id,name:l.name,visible:l.visible,opacity:l.opacity,chunks:shareChunks(l.chunks)}));
+  S.frames=s.frames.map(f=>Object.assign({},f)); S.tags=s.tags.map(t=>Object.assign({},t)); S.frame=Math.min(s.frame, S.frames.length-1);
+  S.layers=s.layers.map(l=>layerObj({id:l.id,name:l.name,visible:l.visible,opacity:l.opacity,frames:shareFrames(l.frames)}));
+  animChanged();
   if(dimChange){ fitView(); updateBoardLabels(); }
   recomposeAll(); renderLayers(); refreshAllThumbs();
 }
@@ -1983,12 +2063,13 @@ function structural(fn){
 }
 function applyChunks(entry, useNew){
   const L=layerById(entry.layerId); if(!L) return;
+  if(entry.frame!=null && entry.frame!==S.frame && entry.frame<S.frames.length) setFrame(entry.frame);
   for(const [k,before,after] of entry.entries){
     const a=useNew?after:before;
     if(a){ SHARED.add(a); L.chunks.set(k,a); } else L.chunks.delete(k);
     recomposeChunk(k);
   }
-  scheduleRender();
+  scheduleRender(); animChanged();
   refreshLayerThumb(S.layers.indexOf(L));
 }
 function undo(){
@@ -2256,19 +2337,22 @@ function updateLayerOpacityUI(){
 
 /* ============================ BOARD OPS ============================ */
 function newBoard(w,h,infinite){
-  S.W=w; S.H=h; S.infinite=!!infinite; S.layers=[makeLayer('Layer 1')]; S.active=0;
+  stopPlayback(); S.frames=[{dur:100}]; S.frame=0; S.tags=[];
+  S.W=w; S.H=h; S.infinite=!!infinite; S.layers=[makeLayer('Layer 1')]; S.active=0; animChanged();
   recomposeAll(); fitView(); updateBoardLabels(); renderLayers();
   undoStack=[]; redoStack=[]; updateUndoUI();
   S.touched=false; showWelcome(); autosave();
 }
 // Copy every drawn cell of a layer through fn(x,y) -> [nx,ny] (or null to drop it).
-function remapLayer(L, fn){
+function remapMap(m, fn){
   const out=new Map(), dst={chunks:out};
-  L.chunks.forEach((a,k)=>{ const bx=kcx(k)*CH, by=kcy(k)*CH;
+  m.forEach((a,k)=>{ const bx=kcx(k)*CH, by=kcy(k)*CH;
     for(let p=0;p<CH_N;p++){ const v=a[p]; if(!v) continue;
       const r=fn(bx+(p&CH_MASK), by+(p>>CH_SHIFT)); if(r) writePx(dst, r[0], r[1], v); } });
-  L.chunks=out;
+  return out;
 }
+// Board-wide changes (resize, flip, rotate, crop) move the pixels of every frame; linked cels stay linked.
+function remapLayer(L, fn){ const seen=new Map(); L.frames=L.frames.map(m=>{ if(!m) return new Map(); if(!seen.has(m)) seen.set(m, remapMap(m,fn)); return seen.get(m); }); }
 let resizeAnchor=[0,0];
 function resizeBoard(w,h){
   const ax=Math.round((w-S.W)*resizeAnchor[0]), ay=Math.round((h-S.H)*resizeAnchor[1]);
@@ -2338,16 +2422,21 @@ const MAX_CHUNKS = 40000;      // about 650 MB of pixels: more than any phone or
    v1 (PixelForge 1.x): {app:'PixelForge', version:1, width, height, active, palette, recent, color, hsv, layers:[{name,visible,opacity,rle}]}
    v2 (Stage A): the same plus {format:'pixelforge-project', version:2, savedWith}.
    v3 (Stage A2): layers store only the 64×64 chunks that hold pixels: layers:[{name,visible,opacity,chunks:[{x,y,rle}]}],
-       plus chunkSize:64 and infinite:true|false. v1 and v2 files are split into chunks when they open. */
+       plus chunkSize:64 and infinite:true|false. v1 and v2 files are split into chunks when they open.
+   v4 (Stage C): animation. frames:[{dur}], tags:[{name,from,to,dir}], and each layer has cels:[{chunks:[…]} | {link:i}]
+       (one per frame; link points to an earlier frame that shares the same pixels). A v3 file opens as one frame. */
 function serialize(){
   return {app:'PixelForge', format:'pixelforge-project', version:FORMAT_VERSION, savedWith:'PixelForge 2.0 (Stage A2)',
     width:S.W, height:S.H, infinite:S.infinite, chunkSize:CH, active:S.active,
     guides:{x:S.guides.x.slice(), y:S.guides.y.slice()}, rulers:S.rulers, snap:S.snap, perspective:S.persp,
     palette:S.palette.slice(), recent:S.recent.slice(),
     color:S.color, hsv:S.hsv,
-    layers:S.layers.map(L=>{ const chunks=[];
-      L.chunks.forEach((a,k)=>{ for(let i=0;i<CH_N;i++) if(a[i]){ chunks.push({x:kcx(k), y:kcy(k), rle:rleEncode(a)}); return; } });
-      return {name:L.name, visible:L.visible, opacity:L.opacity, chunks}; })};
+    frames:S.frames.map(f=>({dur:f.dur})), frame:S.frame, tags:S.tags.map(t=>Object.assign({},t)),
+    layers:S.layers.map(L=>{
+      const cels=L.frames.map((m,fi)=>{ const j=L.frames.indexOf(m); if(j<fi) return {link:j};
+        const chunks=[]; (m||new Map()).forEach((a,k)=>{ for(let i=0;i<CH_N;i++) if(a[i]){ chunks.push({x:kcx(k), y:kcy(k), rle:rleEncode(a)}); return; } });
+        return {chunks}; });
+      return {name:L.name, visible:L.visible, opacity:L.opacity, cels}; })};
 }
 // Validate + migrate a parsed project into a plain description, WITHOUT touching the live state.
 function migrateProject(o){
@@ -2364,24 +2453,36 @@ function migrateProject(o){
   }
   const src=Array.isArray(o.layers)?o.layers:[];
   let total=0;
+  const frames = v>=4 && Array.isArray(o.frames) && o.frames.length ? o.frames.map(f=>({dur:clamp(Math.round(+(f&&f.dur)||100),10,60000)})) : [{dur:100}];
+  if(frames.length>2000) throw new Error('This project has more frames than PixelForge can open.');
+  const tags = v>=4 && Array.isArray(o.tags) ? o.tags.filter(t=>t&&typeof t.name==='string').map(t=>({name:t.name.slice(0,40),
+    from:clamp(t.from|0,0,frames.length-1), to:clamp(t.to|0,0,frames.length-1), dir:['forward','reverse','pingpong'].includes(t.dir)?t.dir:'forward'})).slice(0,100) : [];
   const layers=src.map((L,i)=>{
     const base={name:String((L&&L.name)||('Layer '+(i+1))).slice(0,80), visible:!L||L.visible!==false,
       opacity:L&&L.opacity!=null?clamp(+L.opacity||0,0,1):1};
     if(v<3){ base.chunks=chunksFromFlat(rleDecode(L&&L.rle, W*H), W, H); }
     else {
       if((o.chunkSize|0)!==CH) throw new Error('This project uses a chunk size this version cannot read.');
-      if(!L || !Array.isArray(L.chunks)) throw new Error('A layer is missing its pixels.');
-      const m=new Map(), lim=infinite ? INF_LIMIT/CH : 0;
-      for(const c of L.chunks){
-        const cx=c&&c.x, cy=c&&c.y;
-        if(!Number.isInteger(cx)||!Number.isInteger(cy)) throw new Error('A layer has a damaged piece.');
-        const ok = infinite ? (Math.abs(cx)<lim && Math.abs(cy)<lim) : (cx>=0 && cy>=0 && cx*CH<W && cy*CH<H);
-        if(!ok) throw new Error('A layer has pixels outside the canvas.');
-        m.set(ckey(cx,cy), rleDecode(c.rle, CH_N));
+      const readChunks=list=>{
+        if(!Array.isArray(list)) throw new Error('A layer is missing its pixels.');
+        const m=new Map(), lim=infinite ? INF_LIMIT/CH : 0;
+        for(const c of list){
+          const cx=c&&c.x, cy=c&&c.y;
+          if(!Number.isInteger(cx)||!Number.isInteger(cy)) throw new Error('A layer has a damaged piece.');
+          const ok = infinite ? (Math.abs(cx)<lim && Math.abs(cy)<lim) : (cx>=0 && cy>=0 && cx*CH<W && cy*CH<H);
+          if(!ok) throw new Error('A layer has pixels outside the canvas.');
+          m.set(ckey(cx,cy), rleDecode(c.rle, CH_N)); total+=1;
+        }
+        return m; };
+      if(v<4){ base.frames=[readChunks(L&&L.chunks)]; }
+      else {
+        if(!L || !Array.isArray(L.cels) || L.cels.length!==frames.length) throw new Error('A layer does not match the number of frames.');
+        base.frames=[];
+        L.cels.forEach((c,fi)=>{ if(c && c.link!=null){ const j=c.link|0; if(j<0||j>=fi) throw new Error('A linked frame points nowhere.'); base.frames.push(base.frames[j]); }
+          else base.frames.push(readChunks(c&&c.chunks)); });
       }
-      base.chunks=m;
     }
-    total+=base.chunks.size;
+    if(v<3){ total+=base.chunks.size; base.frames=[base.chunks]; delete base.chunks; while(base.frames.length<frames.length) base.frames.push(new Map()); }
     if(total>MAX_CHUNKS) throw new Error('This project is too big to open on this device.');
     return base;
   });
@@ -2391,7 +2492,7 @@ function migrateProject(o){
   const pp=o.perspective&&typeof o.perspective==='object' ? o.perspective : {};
   const guides={x:ints(o.guides&&o.guides.x), y:ints(o.guides&&o.guides.y)};
   const persp={mode:['off','one','two','iso'].includes(pp.mode)?pp.mode:'off', a:pt(pp.a), b:pt(pp.b)};
-  return {W:infinite?64:W, H:infinite?64:H, infinite, fromVersion:v, layers, guides, persp, rulers:o.rulers===true, snap:o.snap!==false,
+  return {W:infinite?64:W, H:infinite?64:H, infinite, fromVersion:v, layers, frames, tags, frame:v>=4?clamp(o.frame|0,0,frames.length-1):0, guides, persp, rulers:o.rulers===true, snap:o.snap!==false,
     active: clamp(o.active|0, 0, Math.max(0,layers.length-1)),
     palette: Array.isArray(o.palette)&&o.palette.length ? o.palette.filter(hexOk) : null,
     recent: Array.isArray(o.recent) ? o.recent.filter(hexOk).slice(0,8) : [],
@@ -2399,8 +2500,9 @@ function migrateProject(o){
 }
 function deserialize(o){
   const p=migrateProject(o);           // throws before anything changes, so a bad file can't break the app
-  S.W=p.W; S.H=p.H; S.infinite=p.infinite;
-  S.layers=p.layers.map(L=>{ const m=makeLayer(L.name, L.chunks); m.visible=L.visible; m.opacity=L.opacity; return m; });
+  stopPlayback();
+  S.W=p.W; S.H=p.H; S.infinite=p.infinite; S.frames=p.frames; S.tags=p.tags; S.frame=p.frame;
+  S.layers=p.layers.map(L=>layerObj({id:uid++, name:L.name, visible:L.visible, opacity:L.opacity, frames:L.frames}));
   if(!S.layers.length) S.layers=[makeLayer('Layer 1')];
   S.active=clamp(p.active,0,S.layers.length-1);
   S.guides=p.guides; S.persp=p.persp; setRulers(p.rulers); setSnap(p.snap); setPersp(p.persp.mode);
@@ -2410,7 +2512,8 @@ function deserialize(o){
   if(p.color){ setRGBA(p.color.r,p.color.g,p.color.b,p.color.a,'load'); }
   updateBoardLabels(); renderLayers(); renderPalette(); renderRecent(); fitView();
   undoStack=[]; redoStack=[]; updateUndoUI();
-  S.touched = S.layers.some(L=>!layerIsEmpty(L));
+  S.touched = S.layers.some(L=>L.frames.some(m=>{ for(const a of m.values()) for(let i=0;i<CH_N;i++) if(a[i]) return true; return false; }));
+  animChanged();
   if(S.touched) hideWelcome(); else showWelcome();
   return p;
 }
@@ -3086,6 +3189,200 @@ INIT_HOOKS.push(()=>{
 Object.assign(TEST_HOOK,{ selection:()=> SEL ? {bounds:selBounds(), count:SEL.count, floating:!!FLOAT} : null,
   floating:()=> FLOAT ? {x:FLOAT.x,y:FLOAT.y,w:FLOAT.w,h:FLOAT.h} : null });
 
+/* ============================ ANIMATION (Stage C) ============================
+   Frames timeline, per-frame durations, play / pause with loop, ping-pong or once, onion skin, named tags,
+   linked cels, and a floating preview that keeps looping while you draw. */
+Object.assign(S,{loopMode:'loop', onion:{on:false, before:1, after:1, opacity:.35, tint:true}, playTag:-1});
+let playing=false, playTimer=0, playDir=1, animVer=0, timelineOpen=false;
+const frameCache=new Map();            // frame index -> {ver, cv} composite of all visible layers
+function animChanged(){ animVer++; if(timelineOpen) scheduleTimeline(); schedulePreview(); }
+
+// Composite of one frame, as a canvas the size of the board (small boards only; onion skin and preview use it).
+const ANIM_MAX=1024*1024;
+function frameCanvas(fi){
+  const b=boardRect(); if(b.w*b.h>ANIM_MAX) return null;
+  let c=frameCache.get(fi); if(c && c.ver===animVer && c.w===b.w && c.h===b.h && c.x===b.x && c.y===b.y) return c.cv;
+  const cv=(c&&c.cv&&c.w===b.w&&c.h===b.h)?c.cv:document.createElement('canvas'); cv.width=b.w; cv.height=b.h;
+  const x=cv.getContext('2d'), id=x.createImageData(b.w,b.h), out=new Uint32Array(id.data.buffer);
+  const maps=S.layers.filter(L=>L.visible&&L.opacity>0).map(L=>({m:L.frames[fi]||new Map(), op:L.opacity}));
+  for(let y=0;y<b.h;y++) for(let xx=0;xx<b.w;xx++){
+    const gx=b.x+xx, gy=b.y+y, k=ckey(gx>>CH_SHIFT,gy>>CH_SHIFT), i=((gy&CH_MASK)<<CH_SHIFT)|(gx&CH_MASK);
+    let oR=0,oG=0,oB=0,oA=0;
+    for(const {m,op} of maps){ const a=m.get(k); if(!a) continue; const v=a[i], a0=v>>>24; if(!a0) continue;
+      const sa=(a0/255)*op, da=oA/255, inv=1-sa, na=sa+da*inv;
+      oR=((v&255)*sa+oR*da*inv)/na; oG=(((v>>>8)&255)*sa+oG*da*inv)/na; oB=(((v>>>16)&255)*sa+oB*da*inv)/na; oA=na*255; }
+    out[y*b.w+xx]=pack(oR+.5|0,oG+.5|0,oB+.5|0,oA+.5|0);
+  }
+  x.putImageData(id,0,0);
+  frameCache.set(fi,{ver:animVer, cv, w:b.w, h:b.h, x:b.x, y:b.y});
+  return cv;
+}
+function tinted(cv, color){ const t=document.createElement('canvas'); t.width=cv.width; t.height=cv.height; const x=t.getContext('2d');
+  x.drawImage(cv,0,0); x.globalCompositeOperation='source-atop'; x.globalAlpha=.55; x.fillStyle=color; x.fillRect(0,0,t.width,t.height); return t; }
+// Onion skin: earlier frames tinted red, later frames tinted green-blue, fading with distance.
+function drawOnion(){
+  const o=S.onion; if(!o.on || S.frames.length<2 || playing) return;
+  const b=boardRect(), {scale,ox,oy}=S.view;
+  vctx.save(); vctx.imageSmoothingEnabled=false;
+  const draw=(fi,dist,color)=>{ if(fi<0||fi>=S.frames.length) return; const cv=frameCanvas(fi); if(!cv) return;
+    vctx.globalAlpha=o.opacity/dist; vctx.drawImage(o.tint?tinted(cv,color):cv, ox+b.x*scale, oy+b.y*scale, b.w*scale, b.h*scale); };
+  for(let d=o.before; d>=1; d--) draw(S.frame-d, d, '#ff3a5a');
+  for(let d=o.after; d>=1; d--) draw(S.frame+d, d, '#29c3ff');
+  vctx.restore();
+}
+
+/* --- frames --- */
+function setFrame(i){
+  i=clamp(i,0,S.frames.length-1); if(i===S.frame && !playing) { syncTimeline(); return; }
+  if(typeof FLOAT!=='undefined' && FLOAT) commitFloat();
+  S.frame=i; recomposeAll(); refreshAllThumbs(); syncTimeline();
+}
+function frameOp(fn){ if(typeof FLOAT!=='undefined' && FLOAT) commitFloat(); stopPlayback(); structural(fn); recomposeAll(); renderLayers(); animChanged(); syncTimeline(); }
+function addFrame(dup){ frameOp(()=>{ const at=S.frame+1;
+  S.frames.splice(at,0,{dur:S.frames[S.frame].dur});
+  S.layers.forEach(L=>L.frames.splice(at,0, dup ? shareChunks(L.frames[S.frame]||new Map()) : new Map()));
+  S.tags.forEach(t=>{ if(t.from>=at) t.from++; if(t.to>=at-1 && t.to>=S.frame && t.from<=S.frame) t.to++; else if(t.to>=at) t.to++; });
+  S.frame=at; }); }
+function deleteFrame(){ if(S.frames.length<2){ toast('An animation needs at least one frame'); return; }
+  frameOp(()=>{ const at=S.frame; S.frames.splice(at,1); S.layers.forEach(L=>L.frames.splice(at,1));
+    S.tags=S.tags.filter(t=>!(t.from===at&&t.to===at)).map(t=>({...t, from:t.from>at?t.from-1:t.from, to:t.to>=at?Math.max(t.from>at?t.from-1:t.from,t.to-1):t.to}));
+    S.frame=Math.min(at,S.frames.length-1); }); }
+function moveFrame(dir){ const a=S.frame, b=a+dir; if(b<0||b>=S.frames.length) return;
+  frameOp(()=>{ const sw=arr=>{ const t=arr[a]; arr[a]=arr[b]; arr[b]=t; }; sw(S.frames); S.layers.forEach(L=>sw(L.frames)); S.frame=b; }); }
+// Link the active layer's cel in this frame to the previous frame (same pixels in both), or unlink it.
+function toggleLink(){
+  const L=S.layers[S.active], f=S.frame;
+  if(L.frames[f] && f>0 && L.frames[f]===L.frames[f-1]){ frameOp(()=>{ L.frames[f]=shareChunks(L.frames[f]); }); toast('Unlinked: this frame has its own copy now'); return; }
+  if(f===0){ toast('The first frame has nothing before it to link to'); return; }
+  frameOp(()=>{ L.frames[f]=L.frames[f-1]; }); toast('Linked to the previous frame: drawing on one changes both');
+}
+function isLinked(L,f){ return f>0 && L.frames[f] && L.frames[f]===L.frames[f-1]; }
+
+/* --- playback --- */
+function playRange(){ const t=S.tags[S.playTag]; return t ? {from:Math.min(t.from,t.to), to:Math.max(t.from,t.to), dir:t.dir} : {from:0, to:S.frames.length-1, dir:'forward'}; }
+function startPlayback(){
+  if(S.frames.length<2){ toast('Add a frame to play an animation'); return; }
+  if(typeof FLOAT!=='undefined' && FLOAT) commitFloat();
+  playing=true; const r=playRange(); playDir = r.dir==='reverse' ? -1 : 1;
+  if(S.frame<r.from||S.frame>r.to) S.frame=r.dir==='reverse'?r.to:r.from;
+  syncTimeline(); tick();
+}
+function tick(){
+  if(!playing) return;
+  recomposeAll(); syncTimeline(true);
+  playTimer=setTimeout(()=>{
+    const r=playRange(); let n=S.frame+playDir;
+    const ping = S.loopMode==='pingpong' || r.dir==='pingpong';
+    if(n>r.to||n<r.from){
+      if(S.loopMode==='once'){ stopPlayback(); return; }
+      if(ping){ playDir=-playDir; n=S.frame+playDir; if(n>r.to||n<r.from) n=S.frame; }
+      else n = playDir>0 ? r.from : r.to;
+    }
+    S.frame=n; tick();
+  }, S.frames[S.frame].dur);
+}
+function stopPlayback(){ if(!playing) return; playing=false; clearTimeout(playTimer); recomposeAll(); refreshAllThumbs(); syncTimeline(); }
+function togglePlay(){ playing ? stopPlayback() : startPlayback(); }
+
+/* --- tags --- */
+function addTag(){
+  const from=tlSelect?Math.min(tlSelect.a,tlSelect.b):S.frame, to=tlSelect?Math.max(tlSelect.a,tlSelect.b):S.frame;
+  const name=(prompt('Name this animation (for example idle, run or jump)', ['idle','walk','run','jump','attack'][S.tags.length%5])||'').trim().slice(0,40);
+  if(!name) return;
+  frameOp(()=>{ S.tags.push({name, from, to, dir:'forward'}); }); tlSelect=null;
+}
+
+/* --- timeline UI --- */
+let tlTimer=0, tlSelect=null;
+function scheduleTimeline(){ clearTimeout(tlTimer); tlTimer=setTimeout(buildTimeline, 150); }
+function openTimeline(open){ timelineOpen = open==null ? !timelineOpen : open; $('#timeline').hidden=!timelineOpen; $('#timelineBtn').setAttribute('aria-pressed', timelineOpen?'true':'false');
+  if(timelineOpen) buildTimeline(); resizeCanvas(); }
+function buildTimeline(){
+  if(!timelineOpen) return;
+  const row=$('#tlFrames'); row.innerHTML='';
+  const tagsRow=$('#tlTagsRow'); tagsRow.innerHTML='';
+  const L=S.layers[S.active];
+  S.frames.forEach((f,i)=>{
+    const b=document.createElement('button'); b.className='tl-frame'+(i===S.frame?' on':'')+(tlSelect&&i>=Math.min(tlSelect.a,tlSelect.b)&&i<=Math.max(tlSelect.a,tlSelect.b)?' picked':'');
+    b.setAttribute('aria-label', `Frame ${i+1}, ${f.dur} milliseconds`+(isLinked(L,i)?', linked':''));
+    const cv=frameCanvas(i); const th=document.createElement('canvas'); const bb=boardRect(), sc=Math.min(48/bb.w, 48/bb.h);
+    th.width=Math.max(1,Math.round(bb.w*sc)); th.height=Math.max(1,Math.round(bb.h*sc));
+    if(cv){ const x=th.getContext('2d'); x.imageSmoothingEnabled=false; x.drawImage(cv,0,0,th.width,th.height); }
+    b.appendChild(th);
+    const n=document.createElement('span'); n.className='n'; n.textContent=(i+1)+(isLinked(L,i)?' ⛓':''); b.appendChild(n);
+    b.addEventListener('click',e=>{ if(e.shiftKey){ tlSelect={a:tlSelect?tlSelect.a:S.frame, b:i}; buildTimeline(); return; } tlSelect=null; stopPlayback(); setFrame(i); });
+    row.appendChild(b);
+  });
+  S.tags.forEach((t,ti)=>{ const d=document.createElement('button'); d.className='tl-tag'+(S.playTag===ti?' on':'');
+    d.style.gridColumn=`${Math.min(t.from,t.to)+1} / ${Math.max(t.from,t.to)+2}`; d.textContent=t.name; d.title=`${t.name}: frames ${t.from+1} to ${t.to+1} (${t.dir}). Click to play only this; right-click to remove.`;
+    d.addEventListener('click',()=>{ S.playTag = S.playTag===ti ? -1 : ti; buildTimeline(); });
+    d.addEventListener('contextmenu',e=>{ e.preventDefault(); frameOp(()=>{ S.tags.splice(ti,1); }); S.playTag=-1; });
+    tagsRow.appendChild(d); });
+  tagsRow.style.gridTemplateColumns=`repeat(${S.frames.length}, 60px)`;
+  syncTimeline();
+}
+function syncTimeline(fast){
+  if(!timelineOpen) return;
+  $('#tlIdx').textContent=S.frame+1; $('#tlCount').textContent=S.frames.length;
+  $('#tlPlay').setAttribute('aria-label', playing?'Pause':'Play'); $('#tlPlay').innerHTML=`<svg><use href="#${playing?'i-pause':'i-play'}"/></svg>`;
+  if(document.activeElement!==$('#tlDur')) $('#tlDur').value=S.frames[S.frame].dur;
+  document.querySelectorAll('#tlFrames .tl-frame').forEach((b,i)=>b.classList.toggle('on',i===S.frame));
+  if(!fast){ $('#tlLink').classList.toggle('on', isLinked(S.layers[S.active],S.frame)); setSwitch($('#tlOnion'),S.onion.on); }
+}
+
+/* --- floating preview --- */
+let previewOpen=false, previewTimer=0, previewFrame=0, previewLast=0;
+function schedulePreview(){ if(previewOpen && !previewTimer) previewLoop(); }
+function previewLoop(){
+  if(!previewOpen){ previewTimer=0; return; }
+  const r=playRange(), cv=frameCanvas(previewFrame<r.from||previewFrame>r.to?r.from:previewFrame), pc=$('#previewCv');
+  if(cv){ const sc=Math.max(1,Math.floor(Math.min(160/cv.width,160/cv.height))); pc.width=cv.width*sc; pc.height=cv.height*sc;
+    const x=pc.getContext('2d'); x.imageSmoothingEnabled=false; x.clearRect(0,0,pc.width,pc.height); x.drawImage(cv,0,0,pc.width,pc.height); }
+  const dur=S.frames[clamp(previewFrame,0,S.frames.length-1)].dur;
+  previewTimer=setTimeout(()=>{ previewTimer=0; previewFrame++; if(previewFrame>r.to||previewFrame<r.from) previewFrame=r.from; previewLoop(); }, dur);
+}
+function togglePreview(open){ previewOpen = open==null ? !previewOpen : open; $('#previewWin').hidden=!previewOpen; $('#tlPreview').classList.toggle('on',previewOpen); if(previewOpen) previewLoop(); }
+
+RENDER_HOOKS.unshift(drawOnion);
+KEY_HOOKS.push((e,mod,typing)=>{
+  if(typing || mod) return false;
+  const k=e.code;
+  if(k==='Comma' && !e.shiftKey){ setFrame(S.frame-1); return true; }
+  if(k==='Period' && !e.shiftKey){ setFrame(S.frame+1); return true; }
+  if(k==='Enter' && e.shiftKey){ togglePlay(); return true; }
+  if(k==='KeyN' && e.shiftKey){ addFrame(false); openTimeline(true); return true; }
+  if(k==='KeyJ'){ S.onion.on=!S.onion.on; syncTimeline(); scheduleRender(); return true; }
+  return false;
+});
+INIT_HOOKS.push(()=>{
+  $('#timelineBtn').addEventListener('click',()=>openTimeline());
+  $('#tlPlay').addEventListener('click',togglePlay);
+  $('#tlPrev').addEventListener('click',()=>{ stopPlayback(); setFrame(S.frame-1); });
+  $('#tlNext').addEventListener('click',()=>{ stopPlayback(); setFrame(S.frame+1); });
+  $('#tlAdd').addEventListener('click',()=>addFrame(false));
+  $('#tlDup').addEventListener('click',()=>addFrame(true));
+  $('#tlDel').addEventListener('click',deleteFrame);
+  $('#tlLeft').addEventListener('click',()=>moveFrame(-1));
+  $('#tlRight').addEventListener('click',()=>moveFrame(1));
+  $('#tlLink').addEventListener('click',toggleLink);
+  $('#tlTag').addEventListener('click',addTag);
+  $('#tlPreview').addEventListener('click',()=>togglePreview());
+  $('#previewClose').addEventListener('click',()=>togglePreview(false));
+  $('#tlDur').addEventListener('change',e=>{ const v=clamp(Math.round(+e.target.value||100),10,60000); frameOp(()=>{ S.frames[S.frame].dur=v; }); });
+  $('#tlFps').addEventListener('change',e=>{ const fps=clamp(+e.target.value||12,1,60); e.target.value=fps; frameOp(()=>{ S.frames.forEach(f=>f.dur=Math.round(1000/fps)); }); });
+  $('#tlLoop').addEventListener('change',e=>{ S.loopMode=e.target.value; });
+  $('#tlOnion').addEventListener('click',()=>{ S.onion.on=!S.onion.on; syncTimeline(); scheduleRender(); });
+  $('#tlOnionN').addEventListener('change',e=>{ const n=clamp(+e.target.value||1,1,5); e.target.value=n; S.onion.before=S.onion.after=n; scheduleRender(); });
+  $('#tlOnionOp').addEventListener('input',e=>{ S.onion.opacity=+e.target.value/100; scheduleRender(); });
+  // drag the preview window by its title bar
+  const win=$('#previewWin'), bar=$('#previewBar'); let pd=null;
+  bar.addEventListener('pointerdown',e=>{ pd={x:e.clientX-win.offsetLeft, y:e.clientY-win.offsetTop}; bar.setPointerCapture(e.pointerId); });
+  bar.addEventListener('pointermove',e=>{ if(!pd) return; win.style.left=clamp(e.clientX-pd.x,0,innerWidth-80)+'px'; win.style.top=clamp(e.clientY-pd.y,0,innerHeight-60)+'px'; win.style.right='auto'; });
+  bar.addEventListener('pointerup',()=>{ pd=null; });
+});
+Object.assign(TEST_HOOK,{ anim:()=>({frames:S.frames.length, frame:S.frame, tags:S.tags.map(t=>({...t})), playing, linked:S.layers.map(L=>L.frames.map((m,i)=>isLinked(L,i)))}),
+  setFrame:i=>setFrame(i) });
+
 /* presets in new modal */
 function buildPresets(){
   const wrap=$('#presets'); const sizes=[16,32,64,256,1024,4096];
@@ -3142,6 +3439,8 @@ const SHORTCUTS=[
   ['Line','L'],['Curve (drag, then bend)','C'],['Shapes (last used)','U'],
   ['Rectangle','R'],['Ellipse','O'],['Triangle','T'],['Diamond','D'],['Polygon','P'],['Star','S'],['Heart','H'],['Arrow','A'],
   ['Pan (hold)','Space'],['Brush size','[ / ]'],['Rulers','Shift+R'],
+  ['Animation'],
+  ['Previous / next frame',', / .'],['Play / pause','Shift+Enter'],['New frame','Shift+N'],['Onion skin','J'],['Pick a range of frames','Shift+click'],
   ['Selection'],
   ['Select','M'],['Lasso','Q'],['Magic wand','W'],['Move','V'],['Select all','Mod+A'],['Deselect','Mod+D'],['Invert selection','Mod+Shift+I'],
   ['Copy / cut / paste','Mod+C / Mod+X / Mod+V'],['Paste as new layer','Mod+Shift+V'],['Scale and rotate','Mod+T'],['Delete selected','Delete'],['Nudge (8 with Shift)','Arrows'],['Place moved pixels','Enter'],
@@ -3410,7 +3709,7 @@ function init(){
 
   /* layers */
   $('#addLayer').addEventListener('click',()=>{ structural(()=>{ S.layers.splice(S.active+1,0,makeLayer('Layer '+(S.layers.length+1))); S.active++; }); recomposeAll(); renderLayers(); });
-  $('#dupLayer').addEventListener('click',()=>{ structural(()=>{ const L=S.layers[S.active]; const c=makeLayer(L.name+' copy', shareChunks(L.chunks)); c.opacity=L.opacity; c.visible=L.visible; S.layers.splice(S.active+1,0,c); S.active++; }); recomposeAll(); renderLayers(); });
+  $('#dupLayer').addEventListener('click',()=>{ structural(()=>{ const L=S.layers[S.active]; const c=makeLayer(L.name+' copy'); c.frames=shareFrames(L.frames); c.opacity=L.opacity; c.visible=L.visible; S.layers.splice(S.active+1,0,c); S.active++; }); recomposeAll(); renderLayers(); });
   $('#delLayer').addEventListener('click',()=>{ if(S.layers.length<=1) return; structural(()=>{ S.layers.splice(S.active,1); S.active=clamp(S.active,0,S.layers.length-1); }); recomposeAll(); renderLayers(); });
   $('#upLayer').addEventListener('click',()=>moveLayer(1));
   $('#downLayer').addEventListener('click',()=>moveLayer(-1));
