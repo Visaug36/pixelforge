@@ -39,6 +39,9 @@ jobs:
           export PF_STAGE="$(echo "${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}" | sed -nE 's#^stage-([a-z0-9]+)/.*#\1#p' | tr a-z A-Z)"
           [ -n "$PF_STAGE" ] || export PF_STAGE=A2
           npx playwright test
+      - name: Show what the page looked like when a test failed
+        if: failure()
+        run: for f in test-results/*/error-context.md; do [ -f "$f" ] || continue; echo "=== $f"; head -n 80 "$f"; done
       - name: Keep screenshots
         if: always()
         uses: actions/upload-artifact@v4
