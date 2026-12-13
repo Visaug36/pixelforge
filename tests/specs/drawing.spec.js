@@ -38,7 +38,12 @@ test('a 900 × 900 board fills quickly', async ({ page, isMobile }) => {
   await page.evaluate(() => document.getElementById('newBtn').click());
   await page.fill('#nwW', '900'); await page.fill('#nwH', '900');
   await page.locator('#nwCreate').click();
+  await expect.poll(async () => (await info(page)).w).toBe(900);
+  // make sure the key goes to the page, not to a button inside the closed dialog
+  await page.evaluate(() => document.activeElement && document.activeElement.blur());
   await page.keyboard.press('KeyG');
+  await expect.poll(async () => (await info(page)).tool).toBe('fill');
+  await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
   const p = await cellPoint(page, 450, 450);
   const t0 = Date.now();
   await pointer(page, 'pointerdown', p.x, p.y); await pointer(page, 'pointerup', p.x, p.y);

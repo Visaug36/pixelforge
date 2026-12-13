@@ -1151,7 +1151,7 @@ function floodFill(sx,sy){
 const TOUCH_CANCEL_MS=250, TAP_MS=350, TAP_SLOP=12, LONG_PRESS_MS=480, PEN_GRACE_MS=700;
 let activePointer=null, strokeTool=null, strokeVal=0, strokeStart=0;
 const touches=new Map();
-let gesture=null, tapInfo=null, longTimer=0, longPicked=false, penUntil=0, touchDeferred=null, hiddenWarned=0;
+let gesture=null, tapInfo=null, longTimer=0, longPicked=false, penUntil=0, touchDeferred=null, hiddenWarned=-Infinity;   // -Infinity so the very first warning always shows
 
 function warnHidden(){
   const L=S.layers[S.active]; if(!L||L.visible) return false;
