@@ -110,6 +110,16 @@ PixelForge is one self-contained `index.html`. Download it, double-click it, and
 - **Export** MagicaVoxel `.vox`, `.obj` with an `.mtl` (one material per colour), `.glb` (one node per part, vertex colours) and a PNG render. `.vox` files can be added back through the library.
 - 3D needs WebGL. Browsers without it show a message, and the rest of PixelForge works as usual.
 
+### Lore and stories
+- **Lore & stories** in the library opens one studio for your world's writing. Start an entry from a template: hero, villain, townsfolk, town, dungeon, kingdom, guild, creature, item, event, magic system, technology, language, or a blank one.
+- Every entry has a name, a one-line summary, **rich text** (bold, italic, headings, lists, quotes), **fields** you can rename, add and remove, a **picture** from any studio (sprite, character, building or voxel model), **tags**, and **links** to other entries ("lives in", "parent of", "member of", "enemy of" and more). Make up your own kinds of entry, like "Planet" or "Spell".
+- Type **@** in any text to mention another entry. The mention is a link; the other entry shows it under "Linked from", and you can make a new entry right from the @ list.
+- A character entry can link to a Character Studio character and shows its character sheet. In the Character Studio, **Open its lore entry** makes or opens it.
+- **Web** shows every entry and link as a relationship web you can drag around. **Family tree** is built from parent, child and spouse links. **Timeline** lists every entry with a year, oldest first, with who and where it touches.
+- **Map pins**: pin an entry on any map, and click a pin to open the entry. In the Map Studio, any object can point at a lore entry; it gets a little pin, and **Open its lore** (or double-clicking it with the object tool) opens it.
+- **Stories** are written in chapters, with @mentions, art from the library and **map snapshots** dropped right into the text. **Storyboard pages** lay out comic panels from your art with speech bubbles and captions, and save as a PNG.
+- Lore and stories are library assets, so they go in folders, packs and project files like everything else. Text is stored as plain, cleaned HTML; anything pasted comes in as plain text.
+
 ### Touch and pen
 | Gesture | Does |
 |---|---|

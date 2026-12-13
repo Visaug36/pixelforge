@@ -535,6 +535,75 @@ kbd{font:700 11px var(--mono); padding:4px 8px; border-radius:7px; color:var(--t
   .help-grid{grid-template-columns:1fr}
   .toast-wrap{bottom:84px}
 }
+/* ---- Stage L: Lore & Story Studio ---- */
+#loreStudio .st-body{grid-template-columns:250px 1fr 300px}
+.lo-list{border-right:2px solid var(--stroke); background:var(--panel); overflow:auto; padding:10px; display:flex; flex-direction:column; gap:8px; min-height:0}
+.lo-head{display:flex; flex-direction:column; gap:6px}.lo-items{display:flex; flex-direction:column; gap:2px}
+.lo-item{display:flex; align-items:center; gap:8px; padding:7px 8px; border-radius:9px; text-align:left; color:var(--text); background:transparent; width:100%; min-height:34px}
+.lo-item:hover{background:var(--raise)}.lo-item.on{background:rgba(var(--accent-rgb),.14); box-shadow:inset 0 0 0 2px var(--accent)}
+.lo-item .lo-k{margin-left:auto; font:600 10.5px var(--mono); color:var(--faint)}.lo-item.sub{padding-left:22px; font-size:13px}
+.lo-grp{font:800 10.5px var(--mono); letter-spacing:.08em; text-transform:uppercase; color:var(--faint); margin:8px 4px 2px}
+.lo-dot{width:10px; height:10px; border-radius:50%; flex:0 0 10px}
+.lo-main{overflow:auto; padding:14px 18px; min-width:0; min-height:0}
+.lo-pane{display:flex; flex-direction:column; gap:10px; min-height:100%}
+.lo-name{font-size:20px; font-weight:800; width:100%}
+.lo-bar{display:flex; align-items:center; gap:8px; flex-wrap:wrap}.lo-bar .spacer{flex:1}.lo-bar .lo-name{flex:1 1 200px}
+.lo-tb{display:flex; flex-wrap:wrap; gap:4px}.lo-tb button{min-width:34px; height:32px; padding:0 9px; border-radius:8px; background:var(--raise); color:var(--text); box-shadow:inset 0 0 0 1px var(--stroke); font-weight:700}
+.lo-tb button:hover{box-shadow:inset 0 0 0 2px var(--accent)}
+.lo-rt{min-height:260px; padding:14px 16px; border-radius:12px; background:var(--raise); box-shadow:inset 0 0 0 2px var(--stroke); line-height:1.6; outline:none; overflow-wrap:anywhere}
+.lo-rt:focus{box-shadow:inset 0 0 0 2px var(--accent)}.lo-rt.story{min-height:55vh; font-size:16px}
+.lo-rt h2,.lo-rt h3,.lo-rt h4{margin:.8em 0 .3em}.lo-rt p{margin:.4em 0}.lo-rt blockquote{margin:.5em 0; padding-left:12px; border-left:3px solid var(--accent); color:var(--muted)}
+.lo-rt img{image-rendering:pixelated; max-width:100%; height:auto; vertical-align:middle; border-radius:4px}
+.mention{color:var(--accent-text); background:rgba(var(--accent-rgb),.16); border-radius:6px; padding:0 4px; cursor:pointer; white-space:nowrap}.mention.gone{opacity:.5; text-decoration:line-through}
+.lo-back{display:flex; flex-wrap:wrap; gap:6px; align-items:center}
+.lo-chip{display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:999px; background:var(--raise); box-shadow:inset 0 0 0 1px var(--stroke); color:var(--text); font-size:12.5px}
+button.lo-chip:hover{box-shadow:inset 0 0 0 2px var(--accent)}
+.lo-empty{display:flex; flex-direction:column; gap:12px; align-items:flex-start}.lo-empty h2{margin:0}
+.lo-tpls{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px; width:100%}
+.lo-tpl{padding:12px; border-radius:12px; background:var(--panel); box-shadow:inset 0 0 0 2px var(--stroke); text-align:left; color:var(--text); display:flex; flex-direction:column; gap:4px}
+.lo-tpl:hover{box-shadow:inset 0 0 0 2px var(--accent)}.lo-tpl small{color:var(--faint)}
+.lo-pop{position:fixed; z-index:90; background:var(--panel); border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,.35), inset 0 0 0 2px var(--stroke); padding:4px; min-width:200px; max-width:280px}
+.lo-pop button{display:flex; gap:8px; align-items:center; width:100%; padding:6px 8px; border-radius:7px; text-align:left; color:var(--text); background:transparent}
+.lo-pop button.on{background:rgba(var(--accent-rgb),.18)}
+.lo-pic{display:flex; align-items:center; justify-content:center; min-height:90px; border-radius:10px; background:var(--raise); box-shadow:inset 0 0 0 1px var(--stroke)}
+.lo-pic canvas{image-rendering:pixelated; max-width:100%; max-height:160px}
+.lo-f{display:grid; grid-template-columns:96px 1fr 28px; gap:4px; align-items:center}.lo-f .inp{min-width:0}
+.lo-x{width:28px; height:28px; border-radius:7px; color:var(--muted); background:transparent}.lo-x:hover{color:var(--text); background:var(--raise)}
+.lo-l{display:flex; align-items:center; gap:6px; font-size:13px}.lo-l .faint{flex:0 0 auto}.lo-l button.lo-chip{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.lo-sheet{font-size:12.5px; display:flex; flex-direction:column; gap:3px; padding:8px; border-radius:10px; background:var(--raise)}.lo-sheet b{color:var(--muted)}
+.lo-svgwrap{flex:1; min-height:420px; border-radius:12px; background:var(--raise); box-shadow:inset 0 0 0 2px var(--stroke); overflow:hidden; position:relative}.lo-svgwrap.scroll{overflow:auto}
+.lo-svgwrap svg{display:block; width:100%; height:100%; touch-action:none; user-select:none}.lo-svgwrap.scroll svg{width:auto; height:auto}
+.lw-e{stroke:var(--muted); stroke-width:2}.lw-e.mention{stroke-dasharray:5 5; opacity:.6}.lw-rel{fill:var(--faint); font:600 10px var(--mono)}
+.lw-n{cursor:pointer}.lw-n text{fill:var(--text); font:700 12px system-ui; text-anchor:middle; paint-order:stroke; stroke:var(--raise); stroke-width:4px}
+.lw-n circle{stroke:var(--panel); stroke-width:3}.lw-n.on circle{stroke:var(--accent); stroke-width:4}.lw-n.dim{opacity:.3}
+.lt-n rect{fill:var(--panel); stroke:var(--stroke); stroke-width:2}.lt-n.on rect{stroke:var(--accent)}.lt-n text{fill:var(--text); font:700 12px system-ui}.lt-n{cursor:pointer}
+.lt-line{stroke:var(--muted); stroke-width:2; fill:none}.lt-sp{stroke:var(--accent); stroke-width:3}
+.tl-list{display:flex; flex-direction:column; position:relative; padding-left:4px}
+.tl-row{display:grid; grid-template-columns:110px 18px 1fr; gap:10px; align-items:start; padding:6px 0}
+.tl-when{font:700 12px var(--mono); color:var(--muted); text-align:right; padding-top:10px}
+.tl-dot{width:14px; height:14px; border-radius:50%; margin-top:10px; box-shadow:0 0 0 3px var(--bg)}
+.tl-card{padding:10px 12px; border-radius:12px; background:var(--panel); box-shadow:inset 0 0 0 2px var(--stroke); display:flex; flex-direction:column; gap:5px}
+.tl-card .tl-t{font-weight:800; text-align:left; color:var(--text); background:none; padding:0}.tl-card .tl-t:hover{color:var(--accent-text)}
+.tl-chips{display:flex; flex-wrap:wrap; gap:5px}
+.tl-list::before{content:''; position:absolute; left:126px; top:0; bottom:0; width:2px; background:var(--stroke)}
+.lo-mapwrap{position:relative; align-self:flex-start; max-width:100%; border-radius:10px; overflow:hidden; box-shadow:inset 0 0 0 2px var(--stroke)}
+.lo-mapwrap img{display:block; max-width:100%; height:auto; image-rendering:pixelated}.lo-mapwrap.pinning{cursor:crosshair}
+.lo-pin{position:absolute; transform:translate(-50%,-100%); display:flex; flex-direction:column; align-items:center; background:none; padding:0; color:#fff}
+.lo-pin i{width:18px; height:18px; border-radius:50% 50% 50% 0; transform:rotate(-45deg); background:#e06a8a; box-shadow:0 0 0 2px #2a2130; display:block}
+.lo-pin span{font:700 11px system-ui; background:rgba(20,16,28,.8); padding:1px 6px; border-radius:6px; margin-bottom:3px; white-space:nowrap}
+.lo-pin.on i{background:#ffd54a}.lo-pins{display:flex; flex-wrap:wrap; gap:6px}
+.sb-grid{display:grid; gap:12px}
+.sb-panel{border-radius:12px; padding:8px; background:var(--panel); box-shadow:inset 0 0 0 2px var(--stroke); display:flex; flex-direction:column; gap:6px}
+.sb-art{aspect-ratio:4/3; border-radius:8px; background:#fff; display:flex; align-items:center; justify-content:center; overflow:hidden; color:#666; width:100%}
+.sb-art canvas{image-rendering:pixelated; max-width:100%; max-height:100%}
+.sb-row{display:flex; gap:4px; align-items:center}.sb-row .inp{flex:1; min-width:0}
+.pick-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(110px,1fr)); gap:8px; max-height:52vh; overflow:auto; margin:10px 0}
+.pick-it{display:flex; flex-direction:column; align-items:center; gap:4px; padding:8px; border-radius:10px; background:var(--raise); box-shadow:inset 0 0 0 1px var(--stroke); color:var(--text); font-size:12px}
+.pick-it:hover,.pick-it:focus-visible{box-shadow:inset 0 0 0 2px var(--accent)}
+.pick-it .pk-th{width:64px; height:64px; display:flex; align-items:center; justify-content:center}.pick-it canvas,.pick-it img{image-rendering:pixelated; max-width:64px; max-height:64px}
+.pick-it small{color:var(--faint)}
+@media (max-width:760px){ #loreStudio .st-body{grid-template-columns:1fr; grid-template-rows:auto 1fr auto} #loreStudio .lo-list{max-height:30vh; border-right:0; border-bottom:2px solid var(--stroke)} #loreStudio .st-side{grid-column:auto; max-height:40vh} .lo-views{overflow-x:auto; max-width:100%} .tl-row{grid-template-columns:70px 14px 1fr} .tl-list::before{left:82px} }
+@media (prefers-reduced-motion:reduce){ .lo-pin, .lw-n{transition:none} }
 </style>
 </head>
 <body>
@@ -1024,6 +1093,54 @@ kbd{font:700 11px var(--mono); padding:4px 8px; border-radius:7px; color:var(--t
 </section>
 
 <!-- ============ ASSET LIBRARY ============ -->
+<!-- ============ LORE & STORY STUDIO ============ -->
+<section class="studio" id="loreStudio" aria-label="Lore and Story Studio">
+  <header class="st-head"><button class="tbtn ghost" id="loreBack" aria-label="Back to drawing"><svg><use href="#i-pencil"/></svg><span class="lbl">Draw</span></button>
+    <span class="st-title">Lore</span><span class="st-name" id="loreTitle"></span><span class="spacer"></span>
+    <div class="seg lo-views" role="tablist" aria-label="Lore views"><button data-lview="entry" class="on" role="tab">Entries</button><button data-lview="web" role="tab">Web</button><button data-lview="tree" role="tab">Family tree</button><button data-lview="time" role="tab">Timeline</button><button data-lview="map" role="tab">Map pins</button><button data-lview="story" role="tab">Stories</button></div></header>
+  <div class="st-body lo-body">
+    <nav class="lo-list" id="loreNav" aria-label="Lore entries">
+      <div id="loreListHead" class="lo-head"><input class="inp" id="loreSearch" type="search" placeholder="Search entries" aria-label="Search entries">
+        <select class="sel" id="loreKindF" aria-label="Show this kind"></select><select class="sel" id="loreNew" aria-label="New entry from a template"></select></div>
+      <div id="loreList" class="lo-items"></div>
+      <div id="storyNav" class="lo-items" hidden></div>
+    </nav>
+    <main class="lo-main" id="loreMain">
+      <div class="lo-pane" id="lpEntry">
+        <div class="lo-empty" id="loreEmpty"></div>
+        <div id="loreEd" hidden>
+          <input class="inp lo-name" id="loName" aria-label="Entry name" maxlength="80">
+          <input class="inp" id="loSummary" placeholder="One line about it" aria-label="Summary" maxlength="200">
+          <div class="lo-tb" data-for="loBody"></div>
+          <div class="lo-rt" id="loBody" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Entry text" spellcheck="true"></div>
+          <div class="lo-back" id="loBacklinks"></div>
+        </div>
+      </div>
+      <div class="lo-pane" id="lpWeb" hidden><div class="lo-bar"><span class="faint">Lines are links; dashed lines are @mentions. Drag to arrange, click to see, double-click to open.</span><span class="spacer"></span><button class="tbtn sm" id="lwTidy">Tidy up</button></div><div class="lo-svgwrap" id="lwWrap"></div></div>
+      <div class="lo-pane" id="lpTree" hidden><div class="lo-bar"><span class="faint">Built from "parent of", "child of" and "spouse of" links.</span></div><div class="lo-svgwrap scroll" id="ltWrap"></div></div>
+      <div class="lo-pane" id="lpTime" hidden><div class="lo-bar"><span class="faint">Entries with a year, oldest first. Years below zero are long ago.</span><span class="spacer"></span><button class="tbtn sm" id="ltNewEvent">New event</button></div><div id="ltList" class="tl-list"></div></div>
+      <div class="lo-pane" id="lpMap" hidden><div class="lo-bar"><select class="sel" id="lmMap" aria-label="Map" style="flex:0 1 220px"></select><button class="tbtn sm" id="lmPin" aria-pressed="false">Pin this entry</button><span class="faint" id="lmHint"></span></div><div class="lo-mapwrap" id="lmWrap"></div><div id="lmPins" class="lo-pins"></div></div>
+      <div class="lo-pane" id="lpStory" hidden>
+        <div class="lo-empty" id="stEmpty"></div>
+        <div id="stWrite" hidden><div class="lo-bar"><input class="inp lo-name" id="chTitle" aria-label="Chapter title" maxlength="120"><button class="tbtn sm" id="chUp" aria-label="Move chapter up">↑</button><button class="tbtn sm" id="chDown" aria-label="Move chapter down">↓</button><button class="tbtn sm" id="chDel">Delete chapter</button></div>
+          <div class="lo-tb" data-for="chBody"></div>
+          <div class="lo-rt story" id="chBody" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Chapter text" spellcheck="true"></div><div class="faint" id="chWords"></div></div>
+        <div id="stBoard" hidden><div class="lo-bar"><input class="inp lo-name" id="sbTitle" aria-label="Storyboard page title" maxlength="120">
+            <label class="tl-f">Across <select class="sel" id="sbCols" style="flex:0 0 60px"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
+            <button class="tbtn sm" id="sbAdd">Add panel</button><button class="tbtn primary sm" id="sbPng">Download PNG</button><button class="tbtn sm" id="sbDel">Delete page</button></div>
+          <div class="sb-grid" id="sbGrid"></div></div>
+      </div>
+    </main>
+    <aside class="st-side" id="loreSide" aria-label="Entry details"></aside>
+  </div>
+</section>
+<div class="lo-pop" id="lorePop" role="listbox" aria-label="Mention an entry" hidden></div>
+
+<div class="scrim" id="pickModal"><div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="pickTitle">
+  <h3><span id="pickTitle">Choose</span></h3><input class="inp" id="pickSearch" type="search" placeholder="Search" aria-label="Search" style="width:100%">
+  <div class="pick-grid" id="pickGrid"></div>
+  <div class="modal-acts"><button class="tbtn ghost" id="pickCancel">Cancel</button></div></div></div>
+
 <aside class="lib-panel" id="libPanel" aria-label="Asset library">
   <div class="lib-head"><svg class="ic"><use href="#i-lib"/></svg><span class="lib-title">Library</span><span class="faint" id="libCount"></span><span class="spacer"></span>
     <button class="tbtn ghost icon" id="libClose" aria-label="Close the library"><svg><use href="#i-clear"/></svg></button></div>
@@ -4757,7 +4874,7 @@ function packOf(ids){ syncActive(); const out=[];
 function importPack(o){
   if(!o || o.format!=='pixelforge-pack' || !Array.isArray(o.assets)) throw new Error('That file is not a PixelForge asset pack.');
   const remap=new Map(); o.assets.forEach(a=>{ if(a&&a.id) remap.set(a.id,newId()); });
-  let n=0; const json=s=>JSON.parse(JSON.stringify(s).replace(/"(a[0-9a-z]{8,20})"/g,(m,id)=>remap.has(id)?`"${remap.get(id)}"`:m));
+  let n=0; const json=s=>JSON.parse(JSON.stringify(s).replace(/(\\?")(a[0-9a-z]{8,20})(\\?")/g,(m,p,id,q)=>remap.has(id)?p+remap.get(id)+q:m));
   for(const raw of o.assets.slice(0,5000)){ if(!raw||!raw.id) continue; const a=json(raw);
     if(a.type==='sprite' && a.data){ try{ migrateProject(a.data); }catch(e){ continue; } }
     addAsset({id:remap.get(raw.id), type:String(a.type||'sprite'), name:String(a.name||'Imported').slice(0,80), folder:String(a.folder||'').slice(0,200), tags:Array.isArray(a.tags)?a.tags.slice(0,30):[], meta:a.meta||{}, thumb:typeof a.thumb==='string'&&a.thumb.startsWith('data:image/')?a.thumb:null, data:a.data||null}); n++; }
@@ -4841,7 +4958,7 @@ function deleteAsset(id){ const i=LIB.assets.findIndex(a=>a.id===id); if(i<0) re
   if(wasActive){ const next=LIB.assets.find(a=>a.type==='sprite'); LIB.activeId=null; if(next){ LIB.activeId=next.id; if(next.data) deserializeDoc(next.data); else newBoardRaw(32,32,false); } else { const a=addAsset({type:'sprite',name:'Sprite 1'}); LIB.activeId=a.id; newBoardRaw(32,32,false); } }
   libChanged(id); autosave(); toast('Asset deleted'); }
 function openLibrary(on){ libOpen=on==null?!libOpen:!!on; $('#libPanel').classList.toggle('show',libOpen); $('#libBtn').setAttribute('aria-expanded',libOpen?'true':'false'); if(libOpen){ syncActive(); renderLib(); $('#libSearch').focus(); } }
-function closeStudios(){ openLibrary(false); if(typeof MS!=='undefined' && MS.dirty){ clearTimeout(mapSaveT); saveMap(); } if(typeof charPending!=='undefined' && charPending) saveChar(); document.querySelectorAll('.studio.show').forEach(s=>s.classList.remove('show')); }
+function closeStudios(){ openLibrary(false); if(typeof loreFlush==='function') loreFlush(); if(typeof hideMention==='function') hideMention(); if(typeof MS!=='undefined' && MS.dirty){ clearTimeout(mapSaveT); saveMap(); } if(typeof charPending!=='undefined' && charPending) saveChar(); document.querySelectorAll('.studio.show').forEach(s=>s.classList.remove('show')); }
 
 INIT_HOOKS.push(()=>{
   if(!LIB.assets.length) loadLibrary(null,null);
@@ -5077,6 +5194,7 @@ function drawMapObject(x,o,s){ const m=MS.m, z=MS.view.z, T=m.tile;
   else { x.fillStyle='#ffd54a'; x.beginPath(); x.arc(sx+s/2,sy+s/2,Math.max(4,s/3),0,Math.PI*2); x.fill(); x.fillStyle='#2a2130'; x.font=`700 ${Math.max(9,s/3)|0}px system-ui`; x.textAlign='center'; x.fillText((o.type||'?')[0].toUpperCase(),sx+s/2,sy+s/2+4); }
   if(MS.obj===o.id){ x.strokeStyle='#ffd54a'; x.lineWidth=2; const w=(cv?cv.width:T)*z, h=(cv?cv.height:T)*z; x.strokeRect(sx-(m.view==='iso'&&cv?w/2:0)-2,sy-(m.view==='iso'&&cv?h-s/4:0)-2,w+4,h+4); }
   if(o.name && z>=1){ x.fillStyle='rgba(0,0,0,.6)'; x.font='600 11px system-ui'; x.textAlign='left'; x.fillText(o.name,sx,sy-4); }
+  if(o.lore && assetById(o.lore)){ const px=sx+(m.view==='iso'?0:s/2), py=sy+(m.view==='iso'?-s/4:0), r=Math.max(4,Math.min(9,s/4)); x.fillStyle='#e06a8a'; x.strokeStyle='#2a2130'; x.lineWidth=2; x.beginPath(); x.arc(px,py-r,r,Math.PI*.85,Math.PI*.15); x.lineTo(px,py+r*.6); x.closePath(); x.fill(); x.stroke(); }
 }
 // An object shows the sprite (or a character / building, once those studios exist) it points to.
 function objectCanvas(o){ const a=assetById(o.asset); if(!a) return null; if(a.type==='sprite') return spriteCanvas(a.id,animFrame(a.id)); const t=ASSET_TYPES[a.type]; return t&&t.render?t.render(a):null; }
@@ -5132,7 +5250,8 @@ function renderMapSide(){
   m.terrains.forEach((t,k)=>{ const b=document.createElement('button'); b.className='mt-chip'+(MS.terrain===k?' on':''); b.textContent=t.name; b.addEventListener('click',()=>{ MS.terrain=MS.terrain===k?-1:k; if(MS.terrain>=0 && !['brush','rect','fill'].includes(MS.tool)) setMapTool('brush'); renderMapSide(); }); tl.appendChild(b); });
   // object properties
   const op=$('#mapObjProps'), o=m.objects.find(o=>o.id===MS.obj); op.hidden=!o;
-  if(o){ $('#moName').value=o.name||''; $('#moType').value=o.type||''; $('#moProps').value=Object.entries(o.props||{}).map(([k,v])=>`${k}=${v}`).join('\n'); $('#moLore').hidden=!o.lore; }
+  if(o){ $('#moName').value=o.name||''; $('#moType').value=o.type||''; $('#moProps').value=Object.entries(o.props||{}).map(([k,v])=>`${k}=${v}`).join('\n'); $('#moLore').hidden=!(o.lore&&assetById(o.lore));
+    const ls=$('#moLoreSel'); if(ls){ const es=LIB.assets.filter(a=>a.type==='lore').sort((a,b)=>a.name.localeCompare(b.name)); ls.innerHTML='<option value="">No lore entry</option>'+es.map(a=>`<option value="${a.id}">${escH(a.name)}</option>`).join('')+'<option value="__new">New lore entry…</option>'; ls.value=o.lore&&assetById(o.lore)?o.lore:''; } }
   $('#mapView').value=m.view; $('#mapSizeLbl').textContent=`${m.w} × ${m.h} tiles of ${m.tile}px`;
   document.querySelectorAll('#mapTools [data-mtool]').forEach(b=>b.classList.toggle('on',b.dataset.mtool===MS.tool));
   $('#mapBgRow').hidden=m.view!=='side';
@@ -6105,6 +6224,471 @@ Object.assign(TEST_HOOK,{ newVox:(size,fig)=>{ const d=newVoxData(fig?32:(size||
   voxPick:(sx,sy)=>{ const r=$('#vxCanvas').getBoundingClientRect(); return vxPick(sx-r.left,sy-r.top); }, voxUndo:()=>vxUndoStep(true),
   voxVox:()=>Array.from(writeVox()), voxObj:()=>writeOBJ('m'), voxGlb:()=>Array.from(writeGLB()), voxParse:b=>{ const d=parseVox(new Uint8Array(b)); return {size:d.size, parts:d.parts.length, count:d.parts.reduce((n,p)=>n+p.vox.length/4,0)}; },
   voxSprite:()=>{ const a=vxToSprite(); return a&&a.id; }, voxRenderCount:(N,ang)=>{ const fr=vxRenderSprites(N||32,ang||'iso4',true,0); return fr.map(f=>f.filter(v=>v>>>24).length); }, voxSave:()=>saveVox() });
+
+/* ============================ STAGE L: LORE & STORY STUDIO ============================ */
+/* Lore entries and stories are library assets too ('lore' and 'story'), so they live in folders, get tags, go in
+   packs and get saved with the project. An entry has rich text, fields, a picture from any studio, links to other
+   entries, an optional year for the timeline, and an optional link to a Character Studio character.
+   The studio shows the same entries as a list, a relationship web, a family tree, a timeline and pins on maps. */
+const LORE_KINDS={
+  character:{label:'Character', color:'#e0a13a', fields:['Age','Role','Home','Goal','Fear']},
+  place:{label:'Place', color:'#3f9a5a', fields:['Region','Climate','Population','Ruled by']},
+  faction:{label:'Faction or kingdom', color:'#c04848', fields:['Leader','Base','Goal','Symbol']},
+  creature:{label:'Creature', color:'#8a5cc4', fields:['Habitat','Size','Diet','Danger']},
+  item:{label:'Item', color:'#4aa3d8', fields:['Owner','Made of','Power','Origin']},
+  event:{label:'Event', color:'#e06a8a', fields:['Where','Who','Outcome']},
+  magic:{label:'Magic or tech', color:'#3fb8a8', fields:['Source','Cost','Limits','Who can use it']},
+  language:{label:'Language', color:'#b0963c', fields:['Spoken by','Script','Sound']}};
+const loreF=(...k)=>k.map(x=>[x,'']);
+const LORE_TEMPLATES=[
+  {id:'hero', name:'Hero', kind:'character', fields:[['Age',''],['Role','Hero'],['Home',''],['Goal',''],['Fear','']], html:'<h3>Looks</h3><p></p><h3>Story so far</h3><p></p><h3>Secrets</h3><p></p>'},
+  {id:'villain', name:'Villain', kind:'character', fields:[['Age',''],['Role','Villain'],['Base',''],['Wants',''],['Weakness','']], html:'<h3>What they want</h3><p></p><h3>Why</h3><p></p><h3>How to stop them</h3><p></p>'},
+  {id:'npc', name:'Townsfolk', kind:'character', fields:loreF('Job','Lives in','Likes','Dislikes'), html:'<h3>How they talk</h3><p></p><h3>What they know</h3><p></p>'},
+  {id:'town', name:'Town or city', kind:'place', fields:loreF('Region','Population','Ruled by','Known for'), html:'<h3>What it looks like</h3><p></p><h3>Places to visit</h3><ul><li></li></ul><h3>Trouble</h3><p></p>'},
+  {id:'wild', name:'Dungeon or wild place', kind:'place', fields:loreF('Region','Danger','Treasure'), html:'<h3>Getting there</h3><p></p><h3>Inside</h3><p></p><h3>Who lives here</h3><p></p>'},
+  {id:'kingdom', name:'Kingdom', kind:'faction', fields:loreF('Ruler','Capital','Army','Allies','Enemies'), html:'<h3>History</h3><p></p><h3>Laws and customs</h3><p></p>'},
+  {id:'guild', name:'Guild or group', kind:'faction', fields:loreF('Leader','Base','Goal','Symbol','How to join'), html:'<h3>What they do</h3><p></p><h3>Ranks</h3><ul><li></li></ul>'},
+  {id:'creature', name:'Creature', kind:'creature', fields:loreF('Habitat','Size','Diet','Danger'), html:'<h3>Behaviour</h3><p></p><h3>What it drops</h3><p></p>'},
+  {id:'item', name:'Item or artifact', kind:'item', fields:loreF('Owner','Made of','Power','Origin','Value'), html:'<h3>Legend</h3><p></p>'},
+  {id:'event', name:'Event or battle', kind:'event', fields:loreF('Where','Who','Outcome'), html:'<h3>What happened</h3><p></p><h3>Why it matters</h3><p></p>', date:true},
+  {id:'magic', name:'Magic system', kind:'magic', fields:loreF('Source','Cost','Limits','Who can use it'), html:'<h3>Rules</h3><ul><li></li></ul><h3>Famous spells</h3><p></p>'},
+  {id:'tech', name:'Technology', kind:'magic', fields:loreF('Invented by','Power source','Limits'), html:'<h3>How it works</h3><p></p>'},
+  {id:'language', name:'Language', kind:'language', fields:loreF('Spoken by','Script','Sound'), html:'<h3>Common words</h3><ul><li>hello: </li><li>friend: </li></ul><h3>Grammar notes</h3><p></p>'},
+  {id:'blank', name:'Blank entry', kind:'character', fields:[], html:'<p></p>'}];
+const LORE_RELS=[['parent of','child of'],['child of','parent of'],['spouse of','spouse of'],['sibling of','sibling of'],['friend of','friend of'],['enemy of','enemy of'],['ally of','ally of'],['rival of','rival of'],
+  ['member of','has member'],['leader of','led by'],['lives in','home of'],['located in','contains'],['owner of','owned by'],['creator of','created by'],['part of','includes'],['related to','related to']];
+const relBack=r=>{ const x=LORE_RELS.find(p=>p[0]===r); return x?x[1]:r; };
+const escH=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function hashColor(s){ let h=0; for(const c of String(s)) h=(h*31+c.charCodeAt(0))>>>0; return `hsl(${h%360} 55% 58%)`; }
+function loreKind(k){ return LORE_KINDS[k]||{label:String(k||'Other').charAt(0).toUpperCase()+String(k||'other').slice(1), color:hashColor(k), fields:[]}; }
+const loreEntries=()=>LIB.assets.filter(a=>a.type==='lore');
+const storyAssets=()=>LIB.assets.filter(a=>a.type==='story');
+function loreKindsInUse(){ const s=new Set(Object.keys(LORE_KINDS)); for(const a of loreEntries()) if(a.data&&a.data.kind) s.add(a.data.kind); return [...s]; }
+function newLoreData(t){ t=t||LORE_TEMPLATES[0]; return {kind:t.kind, summary:'', html:t.html||'<p></p>', fields:(t.fields||[]).map(f=>[f[0],f[1]]), image:null, links:[], date:{year:null, end:null, label:''}, char:null}; }
+function fixLore(d){ d=d||{}; d.kind=d.kind||'character'; d.summary=d.summary||''; d.html=d.html||''; d.fields=Array.isArray(d.fields)?d.fields:[]; d.links=Array.isArray(d.links)?d.links:[]; d.date=d.date||{year:null,end:null,label:''}; if(d.image===undefined) d.image=null; if(d.char===undefined) d.char=null; return d; }
+function createLore(name, tplId, extra){ const t=LORE_TEMPLATES.find(x=>x.id===tplId)||LORE_TEMPLATES[0]; const d=Object.assign(newLoreData(t), extra||{});
+  return addAsset({type:'lore', name:String(name||t.name).slice(0,80), folder:'Lore/'+loreKind(d.kind).label, data:d}); }
+function newStoryData(){ return {chapters:[{id:newId('c'), title:'Chapter 1', html:'<p></p>'}], boards:[]}; }
+function fixStory(d){ d=d||{}; d.chapters=Array.isArray(d.chapters)&&d.chapters.length?d.chapters:[{id:newId('c'), title:'Chapter 1', html:'<p></p>'}]; d.boards=Array.isArray(d.boards)?d.boards:[]; return d; }
+
+/* --- rich text: a small safe subset, kept as HTML. Mentions are spans that point at an entry; pictures point at assets --- */
+const RT_OK={P:1,BR:1,B:1,I:1,U:1,S:1,H2:1,H3:1,H4:1,UL:1,OL:1,LI:1,BLOCKQUOTE:1};
+function cleanRich(html){
+  const t=document.createElement('template'); t.innerHTML=String(html||'');
+  const walk=(node,out)=>{ for(const n of [...node.childNodes]){
+    if(n.nodeType===3){ out.appendChild(document.createTextNode(n.nodeValue)); continue; }
+    if(n.nodeType!==1) continue; const tag=n.tagName.toUpperCase();
+    if(tag==='SPAN' && n.classList.contains('mention') && n.getAttribute('data-id')){ const s=document.createElement('span'); s.className='mention'; s.setAttribute('data-id',n.getAttribute('data-id').slice(0,40)); s.setAttribute('contenteditable','false'); s.textContent=n.textContent.slice(0,120); out.appendChild(s); continue; }
+    if(tag==='IMG'){ const id=n.getAttribute('data-asset')||n.getAttribute('data-map'); if(!id) continue; const im=document.createElement('img'); im.setAttribute(n.getAttribute('data-asset')?'data-asset':'data-map',id.slice(0,40));
+      im.setAttribute('data-scale',String(Math.max(1,Math.min(8,+n.getAttribute('data-scale')||2)))); im.setAttribute('alt',(n.getAttribute('alt')||'').slice(0,120)); out.appendChild(im); continue; }
+    if(['SCRIPT','STYLE','IFRAME','OBJECT','EMBED','SVG','MATH','TEMPLATE','NOSCRIPT','LINK','META','FORM','INPUT','BUTTON','TEXTAREA','SELECT'].includes(tag)) continue;
+    const map={STRONG:'B',EM:'I',DIV:'P',H1:'H2',H5:'H4',H6:'H4'}, nt=map[tag]||tag;
+    if(RT_OK[nt]){ const e=document.createElement(nt); walk(n,e); out.appendChild(e); } else walk(n,out);
+  } };
+  const out=document.createElement('div'); walk(t.content,out); return out.innerHTML; }
+function richText(html){ const t=document.createElement('template'); t.innerHTML=String(html||'').replace(/<\/(p|h\d|li|blockquote)>/gi,'$&\n').replace(/<br\s*\/?>/gi,'\n'); return t.content.textContent; }
+function mentionsIn(html){ const out=new Set(); String(html||'').replace(/data-id="([^"]+)"/g,(m,id)=>{ out.add(id); return m; }); return [...out]; }
+// A picture of any asset: sprites, characters, buildings, voxel models, maps, or a lore entry's own picture.
+const mapImgCache=new Map();
+function mapAssetImage(a, scale){ scale=scale||1; const k=a.id+':'+scale, c=mapImgCache.get(k); if(c&&c.ver===a.ver) return c.cv;
+  if(typeof MS!=='undefined' && MS.asset===a && MS.dirty){ clearTimeout(mapSaveT); saveMap(); }
+  const keep={asset:MS.asset,m:MS.m,view:MS.view}; let cv=null;
+  try{ MS.m=unpackMap(a.data); MS.asset=a; cv=renderMapImage(scale); }catch(e){ cv=null; } MS.asset=keep.asset; MS.m=keep.m; MS.view=keep.view;
+  mapImgCache.set(k,{ver:a.ver,cv}); return cv; }
+function artCanvas(a, depth){ if(!a) return null; try{
+  if(a.type==='sprite') return spriteCanvas(a.id,0);
+  if(a.type==='map') return mapAssetImage(a,1);
+  if(a.type==='lore'){ if((depth|0)>2) return null; const d=a.data||{}; return artCanvas(assetById(d.image),(depth|0)+1)||artCanvas(assetById(d.char),(depth|0)+1); }
+  const t=ASSET_TYPES[a.type]; return t&&t.render?t.render(a):null; }catch(e){ return null; } }
+function fitCanvas(cv, max){ if(!cv) return null; const s=Math.min(max/cv.width, max/cv.height), k=s>=1?Math.max(1,Math.floor(s)):s, c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(cv.width*k)); c.height=Math.max(1,Math.round(cv.height*k)); const x=c.getContext('2d'); x.imageSmoothingEnabled=k<1; x.drawImage(cv,0,0,c.width,c.height); return c; }
+const portraitCache=new Map();
+function portraitURL(a){ if(!a) return null; const d=a.data||{}, src=assetById(d.image)||assetById(d.char); if(!src) return null; const k=a.id, c=portraitCache.get(k), v=src.id+':'+src.ver;
+  if(c&&c.v===v) return c.url; let url=null; try{ const cv=fitCanvas(artCanvas(src),48); url=cv?cv.toDataURL('image/png'):null; }catch(e){ url=null; } portraitCache.set(k,{v,url}); return url; }
+function hydrateRich(el){
+  el.querySelectorAll('img[data-asset],img[data-map]').forEach(im=>{ const a=assetById(im.getAttribute('data-asset')||im.getAttribute('data-map')), cv=a?artCanvas(a):null;
+    if(cv){ try{ im.src=cv.toDataURL('image/png'); }catch(e){} const s=+im.getAttribute('data-scale')||2; im.style.width=Math.min(cv.width*s,4000)+'px'; if(!im.alt) im.alt=a.name; im.title=a.name; } else { im.removeAttribute('src'); im.alt='(missing picture)'; } });
+  el.querySelectorAll('.mention').forEach(m=>{ const a=assetById(m.getAttribute('data-id')); m.classList.toggle('gone',!a); if(a) m.textContent='@'+a.name; }); }
+
+/* --- the rich text editor, shared by entries and chapters --- */
+const RT={el:null, range:null, pop:null};
+function rtSaveRange(){ const s=getSelection(); if(!s||!s.rangeCount) return; const r=s.getRangeAt(0); const ed=r.startContainer&&(r.startContainer.nodeType===1?r.startContainer:r.startContainer.parentElement); const host=ed&&ed.closest&&ed.closest('.lo-rt'); if(host){ RT.el=host; RT.range=r.cloneRange(); } }
+function rtRestore(el){ el.focus(); if(RT.range && RT.el===el){ const s=getSelection(); s.removeAllRanges(); s.addRange(RT.range); } else { const r=document.createRange(); r.selectNodeContents(el); r.collapse(false); const s=getSelection(); s.removeAllRanges(); s.addRange(r); } }
+function rtExec(el, cmd, val){ rtRestore(el); let ok=false; try{ ok=document.execCommand(cmd,false,val); }catch(e){ ok=false; }
+  if(!ok && cmd==='formatBlock'){ try{ document.execCommand(cmd,false,String(val).replace(/[<>]/g,'')); }catch(e){} } rtSaveRange(); el.dispatchEvent(new Event('input',{bubbles:true})); }
+function rtInsertNode(el, node){ rtRestore(el); const s=getSelection(); let r=s.rangeCount?s.getRangeAt(0):null; if(!r || !el.contains(r.startContainer)){ r=document.createRange(); r.selectNodeContents(el); r.collapse(false); }
+  r.deleteContents(); const sp=document.createTextNode(' '); r.insertNode(sp); r.insertNode(node); const r2=document.createRange(); r2.setStartAfter(sp); r2.collapse(true); s.removeAllRanges(); s.addRange(r2); rtSaveRange(); el.dispatchEvent(new Event('input',{bubbles:true})); }
+function buildRtToolbar(tb){ const el=$('#'+tb.dataset.for);
+  const B=[['B','bold','Bold'],['I','italic','Italic'],['U','underline','Underline'],['H','h3','Heading'],['•','insertUnorderedList','List'],['1.','insertOrderedList','Numbered list'],['❝','quote','Quote'],['@','mention','Mention an entry'],['Art','art','Insert art from the library'],['Map','map','Insert a map snapshot']];
+  tb.innerHTML=B.map(([t,c,l])=>`<button type="button" data-rt="${c}" title="${l}" aria-label="${l}">${t}</button>`).join('');
+  tb.addEventListener('pointerdown',e=>{ if(e.target.closest('button')) e.preventDefault(); });
+  tb.addEventListener('click',async e=>{ const b=e.target.closest('[data-rt]'); if(!b) return; const c=b.dataset.rt;
+    if(c==='h3') rtExec(el,'formatBlock','<h3>'); else if(c==='quote') rtExec(el,'formatBlock','<blockquote>');
+    else if(c==='mention'){ rtRestore(el); document.execCommand('insertText',false,'@'); rtSaveRange(); mentionCheck(el); }
+    else if(c==='art'||c==='map'){ rtSaveRange(); const keepEl=el, keepR=RT.range; const id=await pickAsset(c==='map'?'Insert a map snapshot':'Insert art', a=>c==='map'?a.type==='map':['sprite','character','building','voxel'].includes(a.type));
+      if(!id) return; RT.el=keepEl; RT.range=keepR; const im=document.createElement('img'); im.setAttribute(c==='map'?'data-map':'data-asset',id); im.setAttribute('data-scale',c==='map'?'1':'3'); im.alt=assetById(id).name; rtInsertNode(el,im); hydrateRich(el); }
+    else rtExec(el,c); });
+}
+function wireRich(el, onChange){
+  el.addEventListener('input',()=>{ onChange(); mentionCheck(el); });
+  el.addEventListener('keyup',e=>{ rtSaveRange(); if(!['ArrowDown','ArrowUp','Enter','Tab','Escape'].includes(e.key)) mentionCheck(el); });
+  el.addEventListener('mouseup',rtSaveRange); el.addEventListener('blur',()=>{ setTimeout(()=>{ if(!RT.pop || !$('#lorePop').contains(document.activeElement)) hideMention(); },150); });
+  el.addEventListener('paste',e=>{ const t=e.clipboardData&&e.clipboardData.getData('text/plain'); if(t==null) return; e.preventDefault(); document.execCommand('insertText',false,t); });
+  el.addEventListener('drop',e=>{ e.preventDefault(); });
+  el.addEventListener('click',e=>{ const m=e.target.closest('.mention'); if(m){ e.preventDefault(); const a=assetById(m.getAttribute('data-id')); if(a) openLoreEntry(a.id); } });
+  el.addEventListener('keydown',e=>{ if(!RT.pop) return; const items=[...$('#lorePop').querySelectorAll('button')]; if(!items.length) return; let i=items.findIndex(b=>b.classList.contains('on'));
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); i=(i+(e.key==='ArrowDown'?1:-1)+items.length)%items.length; items.forEach((b,k)=>b.classList.toggle('on',k===i)); }
+    else if(e.key==='Enter'||e.key==='Tab'){ e.preventDefault(); (items[i]||items[0]).click(); } else if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); hideMention(); } });
+}
+function mentionQuery(){ const s=getSelection(); if(!s||!s.rangeCount||!s.isCollapsed) return null; const r=s.getRangeAt(0), n=r.startContainer; if(!n||n.nodeType!==3) return null;
+  const before=n.nodeValue.slice(0,r.startOffset), m=/(^|[\s( ])@([^\s@ ]{0,30})$/.exec(before); if(!m) return null; return {node:n, start:r.startOffset-m[2].length-1, end:r.startOffset, q:m[2], rect:r.getBoundingClientRect()}; }
+function hideMention(){ RT.pop=null; const p=$('#lorePop'); if(p) p.hidden=true; }
+function mentionCheck(el){ const info=mentionQuery(); if(!info || !el.contains(info.node)){ hideMention(); return; }
+  const q=info.q.toLowerCase(), list=loreEntries().filter(a=>a.name.toLowerCase().includes(q)).sort((a,b)=>(a.name.toLowerCase().startsWith(q)?0:1)-(b.name.toLowerCase().startsWith(q)?0:1)||a.name.localeCompare(b.name)).slice(0,8);
+  const p=$('#lorePop'); p.innerHTML=''; RT.pop={info, el};
+  list.forEach((a,i)=>{ const b=document.createElement('button'); b.type='button'; b.setAttribute('role','option'); if(!i) b.classList.add('on'); b.innerHTML=`<span class="lo-dot" style="background:${loreKind(a.data.kind).color}"></span><span></span>`; b.lastChild.textContent=a.name;
+    b.addEventListener('pointerdown',ev=>ev.preventDefault()); b.addEventListener('click',()=>insertMention(el,info,a)); p.appendChild(b); });
+  if(info.q && !list.some(a=>a.name.toLowerCase()===q)){ const b=document.createElement('button'); b.type='button'; b.setAttribute('role','option'); if(!list.length) b.classList.add('on'); b.textContent=`New entry “${info.q}”`;
+    b.addEventListener('pointerdown',ev=>ev.preventDefault()); b.addEventListener('click',()=>{ const a=createLore(info.q,'blank'); insertMention(el,info,a); renderLoreNav(); }); p.appendChild(b); }
+  if(!p.children.length){ hideMention(); return; }
+  const r=info.rect&&info.rect.height?info.rect:el.getBoundingClientRect(); p.hidden=false; p.style.left=Math.max(6,Math.min(innerWidth-290,r.left))+'px'; p.style.top=Math.min(innerHeight-p.offsetHeight-6,r.bottom+6)+'px'; }
+function insertMention(el, info, a){ hideMention(); const r=document.createRange(); try{ r.setStart(info.node,info.start); r.setEnd(info.node,info.end); }catch(e){ return; } r.deleteContents();
+  const s=document.createElement('span'); s.className='mention'; s.setAttribute('data-id',a.id); s.setAttribute('contenteditable','false'); s.textContent='@'+a.name;
+  const sp=document.createTextNode(' '); r.insertNode(sp); r.insertNode(s); const sel=getSelection(), r2=document.createRange(); r2.setStartAfter(sp); r2.collapse(true); sel.removeAllRanges(); sel.addRange(r2); el.focus(); rtSaveRange();
+  el.dispatchEvent(new Event('input',{bubbles:true})); }
+
+/* --- choose an asset from the library --- */
+function pickAsset(title, filter){
+  return new Promise(res=>{ $('#pickTitle').textContent=title; const grid=$('#pickGrid'), q=$('#pickSearch'); q.value='';
+    const list=LIB.assets.filter(a=>!filter||filter(a));
+    const draw=()=>{ grid.innerHTML=''; const s=q.value.trim().toLowerCase(); const shown=list.filter(a=>!s||a.name.toLowerCase().includes(s)).slice(0,200);
+      if(!shown.length){ grid.innerHTML='<div class="faint">Nothing here yet. Make some art in the studios first.</div>'; return; }
+      for(const a of shown){ const b=document.createElement('button'); b.type='button'; b.className='pick-it'; b.innerHTML='<span class="pk-th"></span><span></span><small></small>'; b.children[1].textContent=a.name; b.children[2].textContent=typeLabel(a);
+        let cv=null; if(a.type!=='map') cv=fitCanvas(artCanvas(a),64); if(cv) b.firstChild.appendChild(cv); else if(a.thumb){ const im=document.createElement('img'); im.src=a.thumb; im.alt=''; b.firstChild.appendChild(im); } else b.firstChild.textContent=typeLabel(a)[0];
+        b.addEventListener('click',()=>done(a.id)); grid.appendChild(b); } };
+    const done=v=>{ $('#pickCancel').onclick=null; q.oninput=null; q.onkeydown=null; closeModals(); res(v); };
+    $('#pickCancel').onclick=()=>done(null); q.oninput=draw; q.onkeydown=e=>{ if(e.key==='Escape'){ e.preventDefault(); done(null); } else if(e.key==='Enter'){ const f=grid.querySelector('.pick-it'); if(f){ e.preventDefault(); f.click(); } } };
+    draw(); openModal('#pickModal'); setTimeout(()=>q.focus(),40); });
+}
+
+/* --- the studio --- */
+const LS={view:'entry', cur:null, story:null, part:null, q:'', kindF:'', pend:0, spend:0, pos:new Map(), webSel:null, mapId:null, pinMode:false};
+function loreShown(){ return $('#loreStudio').classList.contains('show'); }
+function openLoreStudio(view){ if(!loreShown()){ closeStudios(); syncActive(); $('#loreStudio').classList.add('show'); } setLoreView(view||LS.view); }
+function openLoreEntry(id){ loreFlush(); const a=assetById(id); if(!a||a.type!=='lore') return false; LS.cur=id; fixLore(a.data); openLoreStudio('entry'); return true; }
+function openStory(id){ loreFlush(); const a=assetById(id); if(!a||a.type!=='story') return false; fixStory(a.data); LS.story=id; LS.part=LS.part&&LS.part.story===id?LS.part:{story:id, kind:'ch', id:a.data.chapters[0].id}; openLoreStudio('story'); return true; }
+function setLoreView(v){ loreFlush(); hideMention(); LS.view=v; LS.pinMode=false;
+  document.querySelectorAll('[data-lview]').forEach(b=>{ b.classList.toggle('on',b.dataset.lview===v); b.setAttribute('aria-selected',b.dataset.lview===v?'true':'false'); });
+  const panes={entry:'lpEntry',web:'lpWeb',tree:'lpTree',time:'lpTime',map:'lpMap',story:'lpStory'}; for(const [k,id] of Object.entries(panes)) $('#'+id).hidden=k!==v;
+  $('#loreListHead').hidden=v==='story'; $('#loreList').hidden=v==='story'; $('#storyNav').hidden=v!=='story';
+  renderLoreNav(); renderLoreMain(); }
+function loreFlush(){ if(LS.pend){ clearTimeout(LS.pend); LS.pend=0; saveLoreEntry(); } if(LS.spend){ clearTimeout(LS.spend); LS.spend=0; saveStoryPart(); } }
+function curLore(){ const a=assetById(LS.cur); return a&&a.type==='lore'?a:null; }
+function loreMatches(a){ const d=a.data||{}; if(LS.kindF && d.kind!==LS.kindF) return false; if(!LS.q) return true; const q=LS.q.toLowerCase();
+  return a.name.toLowerCase().includes(q) || (d.summary||'').toLowerCase().includes(q) || a.tags.some(t=>t.toLowerCase().includes(q)) || (d.fields||[]).some(f=>String(f[1]).toLowerCase().includes(q)); }
+
+function renderLoreNav(){
+  if(LS.view==='story'){ renderStoryNav(); return; }
+  const kinds=loreKindsInUse(), kf=$('#loreKindF'); kf.innerHTML='<option value="">All kinds</option>'+kinds.map(k=>`<option value="${escH(k)}">${escH(loreKind(k).label)}</option>`).join(''); kf.value=kinds.includes(LS.kindF)?LS.kindF:'';
+  const nw=$('#loreNew'); nw.innerHTML='<option value="">New entry…</option>'+LORE_TEMPLATES.map(t=>`<option value="${t.id}">${escH(t.name)}</option>`).join('');
+  const box=$('#loreList'); box.innerHTML=''; const list=loreEntries().filter(loreMatches); const groups=new Map();
+  list.forEach(a=>{ const k=a.data.kind; if(!groups.has(k)) groups.set(k,[]); groups.get(k).push(a); });
+  if(!list.length){ box.innerHTML=`<div class="faint" style="padding:6px">${loreEntries().length?'Nothing matches.':'No entries yet. Pick a template above to start.'}</div>`; }
+  for(const [k,items] of [...groups].sort((x,y)=>loreKind(x[0]).label.localeCompare(loreKind(y[0]).label))){
+    const g=document.createElement('div'); g.className='lo-grp'; g.textContent=loreKind(k).label; box.appendChild(g);
+    for(const a of items.sort((x,y)=>x.name.localeCompare(y.name))){ const b=document.createElement('button'); b.type='button'; b.className='lo-item'+(a.id===LS.cur?' on':''); b.dataset.id=a.id;
+      b.innerHTML=`<span class="lo-dot" style="background:${loreKind(k).color}"></span><span class="lo-n"></span>${a.fav?'<span class="lo-k">★</span>':''}`; b.querySelector('.lo-n').textContent=a.name;
+      b.addEventListener('click',()=>{ if(LS.view==='web'){ LS.webSel=a.id; LS.cur=a.id; renderLoreMain(); renderLoreNav(); } else openLoreEntry(a.id); }); box.appendChild(b); } }
+  $('#loreTitle').textContent=LS.view==='entry'&&curLore()?curLore().name:'';
+}
+function renderLoreMain(){ const v=LS.view;
+  if(v==='entry') renderLoreEntry(); else if(v==='web') renderWeb(); else if(v==='tree') renderTree(); else if(v==='time') renderTimeline(); else if(v==='map') renderLoreMap(); else if(v==='story') renderStoryMain();
+  renderLoreSide(); }
+
+/* --- entries --- */
+function tplCards(){ return `<div class="lo-tpls">${LORE_TEMPLATES.map(t=>`<button type="button" class="lo-tpl" data-tpl="${t.id}"><b><span class="lo-dot" style="display:inline-block;background:${loreKind(t.kind).color}"></span> ${escH(t.name)}</b><small>${escH(loreKind(t.kind).label)}${t.fields.length?' · '+escH(t.fields.map(f=>f[0]).slice(0,3).join(', ')):''}</small></button>`).join('')}</div>`; }
+async function newLoreFromTemplate(tplId, extra){ const t=LORE_TEMPLATES.find(x=>x.id===tplId)||LORE_TEMPLATES[0]; const v=await askText('New '+t.name.toLowerCase(), t.id==='blank'?'':t.name+' '+(loreEntries().length+1), 'Give it a name. You can change everything later.'); if(!v) return null;
+  const a=createLore(v, t.id, extra); if(t.date && a.data.date.year==null) a.data.date.year=0; openLoreEntry(a.id); setTimeout(()=>{ const s=$('#loSummary'); if(s) s.focus(); },60); return a; }
+function renderLoreEntry(){ const a=curLore();
+  $('#loreEd').hidden=!a; $('#loreEmpty').hidden=!!a;
+  if(!a){ $('#loreEmpty').innerHTML=`<h2>Lore</h2><div class="faint">Write down your world: who lives in it, where, what happened and why. Start from a template; every field can change.</div>${tplCards()}`;
+    $('#loreEmpty').querySelectorAll('[data-tpl]').forEach(b=>b.addEventListener('click',()=>newLoreFromTemplate(b.dataset.tpl))); $('#loreTitle').textContent=''; return; }
+  const d=fixLore(a.data); $('#loName').value=a.name; $('#loSummary').value=d.summary||''; const body=$('#loBody'); body.innerHTML=cleanRich(d.html); hydrateRich(body);
+  $('#loreTitle').textContent=a.name; renderBacklinks(a); }
+function backlinksOf(a){ const out=[]; for(const b of loreEntries()){ if(b.id===a.id) continue; for(const l of b.data.links||[]) if(l.to===a.id) out.push({a:b, rel:relBack(l.rel)}); if(mentionsIn(b.data.html).includes(a.id)) out.push({a:b, rel:'mentioned in'}); }
+  for(const s of storyAssets()){ const d=s.data||{}; if((d.chapters||[]).some(c=>mentionsIn(c.html).includes(a.id))) out.push({a:s, rel:'appears in story'}); } return out; }
+function renderBacklinks(a){ const el=$('#loBacklinks'), bl=backlinksOf(a); el.innerHTML=bl.length?'<span class="faint">Linked from</span>':''; 
+  for(const x of bl){ const b=document.createElement('button'); b.type='button'; b.className='lo-chip'; b.innerHTML='<span class="faint"></span><span></span>'; b.firstChild.textContent=x.rel; b.lastChild.textContent=x.a.name; b.addEventListener('click',()=>x.a.type==='story'?openStory(x.a.id):openLoreEntry(x.a.id)); el.appendChild(b); } }
+function loreDirty(){ clearTimeout(LS.pend); LS.pend=setTimeout(()=>{ LS.pend=0; saveLoreEntry(); },400); }
+function saveLoreEntry(){ const a=curLore(); if(!a) return; if(LS.view==='entry' && !$('#loreEd').hidden){ a.data.html=cleanRich($('#loBody').innerHTML); a.data.summary=$('#loSummary').value.slice(0,200); }
+  touchAsset(a); autosave(); }
+function loreSet(fn, rerender){ const a=curLore(); if(!a) return; fn(a.data,a); touchAsset(a); autosave(); if(rerender!==false) renderLoreSide(); }
+
+function renderLoreSide(){ const side=$('#loreSide'); side.innerHTML='';
+  if(LS.view==='story'){ renderStorySide(side); return; }
+  if(LS.view==='web' && !curLore()){ side.innerHTML='<div class="faint">Click a dot to see it here.</div>'; return; }
+  const a=curLore(); if(!a){ side.innerHTML=`<div class="faint">${loreEntries().length} entries. Pick one on the left, or start a new one.</div>`; return; }
+  if(LS.view!=='entry'){ const d=a.data; side.innerHTML=`<div class="pm-lbl">${escH(loreKind(d.kind).label)}</div><div class="lo-pic" id="loPicV"></div><b id="loVN"></b><div class="faint" id="loVS"></div><button class="tbtn sm primary" id="loOpenIt">Open the entry</button>`;
+    $('#loVN').textContent=a.name; $('#loVS').textContent=d.summary||''; const cv=fitCanvas(artCanvas(a),160); if(cv) $('#loPicV').appendChild(cv); else $('#loPicV').remove();
+    $('#loOpenIt').addEventListener('click',()=>openLoreEntry(a.id)); return; }
+  const d=fixLore(a.data), kinds=loreKindsInUse();
+  const H=[];
+  H.push(`<div class="pm-lbl">Kind</div><select class="sel" id="loKind" aria-label="Kind">${kinds.map(k=>`<option value="${escH(k)}"${k===d.kind?' selected':''}>${escH(loreKind(k).label)}</option>`).join('')}<option value="__new">New kind…</option></select>`);
+  H.push(`<div class="pm-lbl">Picture</div><div class="lo-pic" id="loPic"><span class="faint">No picture yet</span></div><div class="row wrap" style="gap:6px"><button class="tbtn sm" id="loPicSet">Choose art…</button>${d.image?'<button class="tbtn sm" id="loPicClr">Remove</button>':''}</div>`);
+  if(d.kind==='character'){ const chars=LIB.assets.filter(x=>x.type==='character');
+    H.push(`<div class="pm-lbl">Character Studio</div><select class="sel" id="loChar" aria-label="Linked character"><option value="">Not linked</option>${chars.map(c=>`<option value="${c.id}"${c.id===d.char?' selected':''}>${escH(c.name)}</option>`).join('')}</select>`);
+    const ch=assetById(d.char); if(ch){ const sh=(ch.data&&ch.data.sheet)||{}; const rows=Object.entries(sh).filter(([k,v])=>v&&String(v).trim()); H.push(`<div class="lo-sheet">${rows.length?rows.map(([k,v])=>`<div><b>${escH(k.charAt(0).toUpperCase()+k.slice(1))}:</b> ${escH(v)}</div>`).join(''):'<span class="faint">Its character sheet is empty.</span>'}</div><button class="tbtn sm" id="loCharOpen">Open in Character Studio</button>`); }
+    else H.push(`<button class="tbtn sm" id="loCharNew">Make a character for it</button>`); }
+  H.push(`<div class="pm-lbl">Fields</div><div id="loFields" style="display:flex;flex-direction:column;gap:4px">${d.fields.map((f,i)=>`<div class="lo-f"><input class="inp" data-fk="${i}" value="${escH(f[0])}" aria-label="Field name"><input class="inp" data-fv="${i}" value="${escH(f[1])}" aria-label="${escH(f[0]||'Field')}"><button class="lo-x" data-fx="${i}" aria-label="Remove field">×</button></div>`).join('')}</div><button class="tbtn sm" id="loAddField">Add field</button>`);
+  H.push(`<div class="pm-lbl">When (for the timeline)</div><div class="row" style="gap:4px"><input class="inp" id="loYear" type="number" placeholder="Year" aria-label="Year" value="${d.date.year==null?'':d.date.year}" style="min-width:0"><input class="inp" id="loEnd" type="number" placeholder="Until" aria-label="Until year" value="${d.date.end==null?'':d.date.end}" style="min-width:0"></div><input class="inp" id="loDateLbl" placeholder="Shown as (like Spring, year 302)" aria-label="Date label" value="${escH(d.date.label||'')}">`);
+  const others=loreEntries().filter(x=>x.id!==a.id).sort((x,y)=>x.name.localeCompare(y.name));
+  H.push(`<div class="pm-lbl">Links</div><div id="loLinks" style="display:flex;flex-direction:column;gap:4px">${d.links.map((l,i)=>{ const t=assetById(l.to); return t?`<div class="lo-l"><span class="faint">${escH(l.rel)}</span><button type="button" class="lo-chip" data-lgo="${t.id}"></button><button class="lo-x" data-lx="${i}" aria-label="Remove link">×</button></div>`:''; }).join('')}</div>`);
+  H.push(`<div class="row wrap" style="gap:4px"><select class="sel" id="loRel" aria-label="How they are linked" style="flex:1 1 110px">${LORE_RELS.map(r=>`<option>${r[0]}</option>`).join('')}</select><select class="sel" id="loTo" aria-label="Linked entry" style="flex:1 1 120px"><option value="">Choose…</option>${others.map(o=>`<option value="${o.id}">${escH(o.name)}</option>`).join('')}<option value="__new">New entry…</option></select><button class="tbtn sm" id="loAddLink">Link</button></div>`);
+  H.push(`<div class="pm-lbl">Tags</div><input class="inp" id="loTags" placeholder="like north, royal, act 1" aria-label="Tags" value="${escH(a.tags.join(', '))}">`);
+  const pins=pinsOf(a.id); H.push(`<div class="pm-lbl">On maps</div><div class="lo-back">${pins.length?pins.map(p=>`<button type="button" class="lo-chip" data-pinmap="${p.map.id}">📍 ${escH(p.map.name)}</button>`).join(''):'<span class="faint">Not on a map yet.</span>'}</div><button class="tbtn sm" id="loPinIt">Pin it on a map…</button>`);
+  H.push(`<button class="tbtn sm" id="loDel" style="margin-top:12px">Delete entry</button>`);
+  side.innerHTML=H.join('');
+  side.querySelectorAll('[data-lgo]').forEach(b=>{ const t=assetById(b.dataset.lgo); b.textContent=t.name; b.addEventListener('click',()=>openLoreEntry(t.id)); });
+  const pic=fitCanvas(artCanvas(assetById(d.image)),160); if(pic){ $('#loPic').innerHTML=''; $('#loPic').appendChild(pic); }
+  $('#loKind').addEventListener('change',async e=>{ let k=e.target.value; if(k==='__new'){ const v=await askText('New kind of entry','','Like "Planet", "Spell", "Ship" or "Recipe". It appears in this list from now on.'); if(!v){ renderLoreSide(); return; } k=v.trim().toLowerCase().slice(0,30); }
+    loreSet((d,a)=>{ d.kind=k; if(a.folder.startsWith('Lore/')||!a.folder){ a.folder='Lore/'+loreKind(k).label; if(!LIB.folders.includes(a.folder)) LIB.folders.push(a.folder); } const want=loreKind(k).fields; if(!d.fields.length) d.fields=want.map(f=>[f,'']); }); renderLoreNav(); });
+  $('#loPicSet').addEventListener('click',async()=>{ const id=await pickAsset('Picture for '+a.name, x=>['sprite','character','building','voxel'].includes(x.type)); if(id) loreSet(d=>{ d.image=id; }); });
+  const clr=$('#loPicClr'); if(clr) clr.addEventListener('click',()=>loreSet(d=>{ d.image=null; }));
+  const lc=$('#loChar'); if(lc) lc.addEventListener('change',e=>loreSet(d=>{ d.char=e.target.value||null; }));
+  const lco=$('#loCharOpen'); if(lco) lco.addEventListener('click',()=>{ const ch=assetById(d.char); if(ch) openAsset(ch.id); });
+  const lcn=$('#loCharNew'); if(lcn) lcn.addEventListener('click',()=>{ const ch=addAsset({type:'character', name:a.name, folder:'Characters', data:newCharData('human',32,'side')}); ch.data.lore=a.id; ch.data.sheet.name=a.name; ch.data.sheet.bio=d.summary||''; ch.thumb=charThumb(ch.data); loreSet(d=>{ d.char=ch.id; }); toast('Made a character. Open it to dress them up.'); });
+  side.querySelectorAll('[data-fk],[data-fv]').forEach(inp=>inp.addEventListener('change',()=>{ const i=+(inp.dataset.fk||inp.dataset.fv); loreSet(d=>{ d.fields[i][inp.dataset.fk!=null?0:1]=inp.value.slice(0,inp.dataset.fk!=null?40:2000); },false); }));
+  side.querySelectorAll('[data-fx]').forEach(b=>b.addEventListener('click',()=>loreSet(d=>{ d.fields.splice(+b.dataset.fx,1); })));
+  $('#loAddField').addEventListener('click',async()=>{ const v=await askText('New field','','Like "Favourite food", "Weapon" or "Population".'); if(v) loreSet(d=>{ d.fields.push([v.slice(0,40),'']); }); });
+  const num=v=>v===''?null:Math.round(+v); 
+  $('#loYear').addEventListener('change',e=>loreSet(d=>{ d.date.year=num(e.target.value); },false)); $('#loEnd').addEventListener('change',e=>loreSet(d=>{ d.date.end=num(e.target.value); },false));
+  $('#loDateLbl').addEventListener('change',e=>loreSet(d=>{ d.date.label=e.target.value.slice(0,60); },false));
+  side.querySelectorAll('[data-lx]').forEach(b=>b.addEventListener('click',()=>loreSet(d=>{ d.links.splice(+b.dataset.lx,1); })));
+  $('#loAddLink').addEventListener('click',async()=>{ let to=$('#loTo').value; const rel=$('#loRel').value; if(!to) return; if(to==='__new'){ const v=await askText('New entry to link to','','A name. You can fill it in later.'); if(!v) return; to=createLore(v,'blank').id; renderLoreNav(); }
+    loreSet(d=>{ if(!d.links.some(l=>l.to===to&&l.rel===rel)) d.links.push({to, rel}); }); });
+  $('#loTags').addEventListener('change',e=>{ a.tags=[...new Set(e.target.value.split(',').map(t=>t.trim().replace(/^#/,'')).filter(Boolean).map(t=>t.slice(0,30)))].slice(0,20); touchAsset(a); autosave(); });
+  side.querySelectorAll('[data-pinmap]').forEach(b=>b.addEventListener('click',()=>{ LS.mapId=b.dataset.pinmap; setLoreView('map'); }));
+  $('#loPinIt').addEventListener('click',()=>{ setLoreView('map'); if(loreMaps().length){ LS.pinMode=true; renderLoreMap(); } });
+  $('#loDel').addEventListener('click',async()=>{ const v=await askText('Delete this entry?',a.name,'It goes away for good. Links to it from other entries are dropped too. Press OK to delete.'); if(v==null) return;
+    LS.pend&&clearTimeout(LS.pend); LS.pend=0; for(const b of loreEntries()) if(b.data.links.some(l=>l.to===a.id)){ b.data.links=b.data.links.filter(l=>l.to!==a.id); touchAsset(b); }
+    LS.cur=null; deleteAsset(a.id); openLoreStudio('entry'); });
+}
+
+/* --- relationship web: links are lines, @mentions are dashed lines --- */
+function loreGraph(){ const es=loreEntries().filter(loreMatches), ids=new Set(es.map(a=>a.id)), edges=[], seen=new Set();
+  for(const a of es){ for(const l of a.data.links||[]) if(ids.has(l.to)&&l.to!==a.id&&!seen.has(a.id+'>'+l.to)){ edges.push({a:a.id,b:l.to,rel:l.rel,kind:'link'}); seen.add(a.id+'>'+l.to); seen.add(l.to+'>'+a.id); }
+    for(const id of mentionsIn(a.data.html)) if(ids.has(id)&&id!==a.id&&!seen.has(a.id+'>'+id)){ edges.push({a:a.id,b:id,kind:'mention'}); seen.add(a.id+'>'+id); seen.add(id+'>'+a.id); } }
+  return {es, edges}; }
+const WEB_W=1000, WEB_H=700;
+function layoutWeb(es, edges, iters, fresh){ const P=LS.pos; if(fresh) P.clear();
+  es.forEach((a,i)=>{ if(!P.has(a.id)){ const ang=i*2.399963, r=30+28*Math.sqrt(i); P.set(a.id,{x:WEB_W/2+Math.cos(ang)*r, y:WEB_H/2+Math.sin(ang)*r}); } });
+  const N=es.map(a=>P.get(a.id)), idx=new Map(es.map((a,i)=>[a.id,i])), n=N.length;
+  for(let it=0;it<iters;it++){ const Fx=new Float32Array(n), Fy=new Float32Array(n), k=1-it/iters;
+    for(let i=0;i<n;i++) for(let j=i+1;j<n;j++){ let dx=N[i].x-N[j].x, dy=N[i].y-N[j].y; const d2=dx*dx+dy*dy+.01; if(d2>160000) continue; const d=Math.sqrt(d2), f=5200/d2; dx/=d; dy/=d; Fx[i]+=dx*f; Fy[i]+=dy*f; Fx[j]-=dx*f; Fy[j]-=dy*f; }
+    for(const e of edges){ const i=idx.get(e.a), j=idx.get(e.b), dx=N[j].x-N[i].x, dy=N[j].y-N[i].y, d=Math.hypot(dx,dy)||1, f=(d-(e.kind==='link'?120:160))*.06; Fx[i]+=dx/d*f; Fy[i]+=dy/d*f; Fx[j]-=dx/d*f; Fy[j]-=dy/d*f; }
+    for(let i=0;i<n;i++){ Fx[i]+=(WEB_W/2-N[i].x)*.012; Fy[i]+=(WEB_H/2-N[i].y)*.012; const fl=Math.hypot(Fx[i],Fy[i])||1, m=Math.min(18,fl)*Math.max(.15,k);
+      N[i].x=clamp(N[i].x+Fx[i]/fl*m,40,WEB_W-40); N[i].y=clamp(N[i].y+Fy[i]/fl*m,30,WEB_H-40); } } }
+function renderWeb(fresh){ const wrap=$('#lwWrap'), {es,edges}=loreGraph();
+  if(!es.length){ wrap.innerHTML='<div class="faint" style="padding:16px">No entries to show yet.</div>'; return; }
+  const isNew=es.some(a=>!LS.pos.has(a.id)); if(fresh||isNew) layoutWeb(es,edges,fresh?300:(LS.pos.size?120:300),fresh);
+  const P=LS.pos, sel=LS.webSel&&P.has(LS.webSel)?LS.webSel:null, near=new Set(sel?[sel]:[]); if(sel) for(const e of edges){ if(e.a===sel) near.add(e.b); if(e.b===sel) near.add(e.a); }
+  const L=[`<svg viewBox="0 0 ${WEB_W} ${WEB_H}" role="img" aria-label="Relationship web of ${es.length} entries">`];
+  for(const e of edges){ const p=P.get(e.a), q=P.get(e.b); L.push(`<line class="lw-e ${e.kind}" x1="${p.x.toFixed(1)}" y1="${p.y.toFixed(1)}" x2="${q.x.toFixed(1)}" y2="${q.y.toFixed(1)}"><title>${escH(e.rel||'mentioned')}</title></line>`);
+    if(e.kind==='link') L.push(`<text class="lw-rel" x="${((p.x+q.x)/2).toFixed(1)}" y="${((p.y+q.y)/2-4).toFixed(1)}" text-anchor="middle">${escH(e.rel)}</text>`); }
+  for(const a of es){ const p=P.get(a.id), col=loreKind(a.data.kind).color, url=portraitURL(a);
+    L.push(`<g class="lw-n${a.id===sel?' on':''}${sel&&!near.has(a.id)?' dim':''}" data-id="${a.id}" transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})" tabindex="0" role="button" aria-label="${escH(a.name)}"><circle r="18" fill="${col}"/>${url?`<image href="${url}" x="-14" y="-14" width="28" height="28" style="image-rendering:pixelated"/>`:`<text y="5" style="stroke:none;fill:#1c1622">${escH(a.name.charAt(0).toUpperCase())}</text>`}<text y="34">${escH(a.name.length>22?a.name.slice(0,21)+'…':a.name)}</text></g>`); }
+  L.push('</svg>'); wrap.innerHTML=L.join('');
+  const svg=wrap.firstChild; let drag=null;
+  const toSvg=e=>{ const r=svg.getBoundingClientRect(), s=Math.min(r.width/WEB_W, r.height/WEB_H), ox=(r.width-WEB_W*s)/2, oy=(r.height-WEB_H*s)/2; return [(e.clientX-r.left-ox)/s,(e.clientY-r.top-oy)/s]; };
+  svg.addEventListener('pointerdown',e=>{ const g=e.target.closest('.lw-n'); if(!g) return; e.preventDefault(); svg.setPointerCapture&&svg.setPointerCapture(e.pointerId); const [x,y]=toSvg(e); const p=P.get(g.dataset.id); drag={id:g.dataset.id, g, dx:p.x-x, dy:p.y-y, moved:false, sx:e.clientX, sy:e.clientY}; });
+  svg.addEventListener('pointermove',e=>{ if(!drag) return; if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>4) drag.moved=true; if(!drag.moved) return; const [x,y]=toSvg(e), p=P.get(drag.id); p.x=clamp(x+drag.dx,20,WEB_W-20); p.y=clamp(y+drag.dy,20,WEB_H-20);
+    drag.g.setAttribute('transform',`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`); const lines=svg.querySelectorAll('line'); let k=0; for(const ed of edges){ const pa=P.get(ed.a), pb=P.get(ed.b), ln=lines[k++]; ln.setAttribute('x1',pa.x); ln.setAttribute('y1',pa.y); ln.setAttribute('x2',pb.x); ln.setAttribute('y2',pb.y); } });
+  const up=e=>{ if(!drag) return; const d=drag; drag=null; if(d.moved){ renderWeb(); return; } LS.webSel=d.id===LS.webSel?null:d.id; if(LS.webSel) LS.cur=LS.webSel; renderWeb(); renderLoreSide(); renderLoreNav(); };
+  svg.addEventListener('pointerup',up); svg.addEventListener('pointercancel',()=>{ drag=null; });
+  svg.addEventListener('dblclick',e=>{ const g=e.target.closest('.lw-n'); if(g) openLoreEntry(g.dataset.id); });
+  svg.addEventListener('keydown',e=>{ const g=e.target.closest('.lw-n'); if(g&&e.key==='Enter') openLoreEntry(g.dataset.id); });
+}
+
+/* --- family tree from parent / child / spouse links --- */
+function familyData(){ const es=loreEntries(), ids=new Set(es.map(a=>a.id)), par=new Map(), sp=new Map();
+  for(const a of es) for(const l of a.data.links||[]){ if(!ids.has(l.to)||l.to===a.id) continue;
+    if(l.rel==='parent of') par.set(a.id+'>'+l.to,[a.id,l.to]); else if(l.rel==='child of') par.set(l.to+'>'+a.id,[l.to,a.id]); else if(l.rel==='spouse of'){ const k=[a.id,l.to].sort().join('|'); sp.set(k,[a.id,l.to].sort()); } }
+  const P=[...par.values()], S=[...sp.values()], nodes=new Set(); P.forEach(([p,c])=>{ nodes.add(p); nodes.add(c); }); S.forEach(([a,b])=>{ nodes.add(a); nodes.add(b); });
+  const gen=new Map([...nodes].map(n=>[n,0]));
+  for(let it=0; it<nodes.size+2; it++){ let ch=false; for(const [p,c] of P){ if(gen.get(c)<gen.get(p)+1 && gen.get(p)<60){ gen.set(c,gen.get(p)+1); ch=true; } } for(const [a,b] of S){ const m=Math.max(gen.get(a),gen.get(b)); if(gen.get(a)!==m||gen.get(b)!==m){ gen.set(a,m); gen.set(b,m); ch=true; } } if(!ch) break; }
+  const rows=[]; for(const [n,g] of gen){ (rows[g]=rows[g]||[]).push(n); } const R=rows.filter(Boolean); const name=id=>assetById(id).name;
+  const xOf=new Map(); R.forEach((row,ri)=>{ if(ri===0) row.sort((a,b)=>name(a).localeCompare(name(b)));
+    else { const bc=id=>{ const ps=P.filter(x=>x[1]===id).map(x=>xOf.get(x[0])).filter(v=>v!=null); return ps.length?ps.reduce((s,v)=>s+v,0)/ps.length:1e9; }; row.sort((a,b)=>bc(a)-bc(b)||name(a).localeCompare(name(b))); }
+    for(const [a,b] of S){ const ia=row.indexOf(a), ib=row.indexOf(b); if(ia>=0&&ib>=0&&Math.abs(ia-ib)>1){ row.splice(ib,1); row.splice(row.indexOf(a)+1,0,b); } }
+    row.forEach((id,i)=>xOf.set(id,i-row.length/2)); });
+  return {rows:R, par:P, sp:S}; }
+function renderTree(){ const wrap=$('#ltWrap'), f=familyData();
+  if(!f.rows.length){ wrap.innerHTML='<div class="faint" style="padding:16px">No family yet. In an entry, add a link like "parent of", "child of" or "spouse of" another entry and it grows here.</div>'; return; }
+  const NW=140, NH=52, GX=26, GY=70, M=24, widest=Math.max(...f.rows.map(r=>r.length)), W=M*2+widest*(NW+GX)-GX, H=M*2+f.rows.length*(NH+GY)-GY, pos=new Map();
+  f.rows.forEach((row,ri)=>{ const rw=row.length*(NW+GX)-GX, x0=(W-rw)/2; row.forEach((id,i)=>pos.set(id,{x:x0+i*(NW+GX), y:M+ri*(NH+GY)})); });
+  const L=[`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Family tree">`];
+  const spouseOf=new Map(); for(const [a,b] of f.sp){ spouseOf.set(a+'|'+b,1); const pa=pos.get(a), pb=pos.get(b); if(pa.y===pb.y){ const l=pa.x<pb.x?pa:pb, r=pa.x<pb.x?pb:pa; L.push(`<line class="lt-sp" x1="${l.x+NW}" y1="${l.y+NH/2}" x2="${r.x}" y2="${r.y+NH/2}"/>`); } }
+  const kids=new Map(); for(const [p,c] of f.par){ if(!kids.has(c)) kids.set(c,[]); kids.get(c).push(p); }
+  for(const [c,ps] of kids){ const pc=pos.get(c), cx=pc.x+NW/2, cy=pc.y; const pair=ps.length===2&&spouseOf.has([...ps].sort().join('|'))&&pos.get(ps[0]).y===pos.get(ps[1]).y;
+    const starts=pair?[[ (pos.get(ps[0]).x+pos.get(ps[1]).x)/2+NW/2, pos.get(ps[0]).y+NH/2 ]]:ps.map(p=>[pos.get(p).x+NW/2, pos.get(p).y+NH]);
+    for(const [sx,sy] of starts){ const my=cy-GY/2; L.push(`<path class="lt-line" d="M${sx} ${sy} V${my} H${cx} V${cy}"/>`); } }
+  for(const [id,p] of pos){ const a=assetById(id), url=portraitURL(a), col=loreKind(a.data.kind).color, nm=a.name.length>16?a.name.slice(0,15)+'…':a.name, yr=a.data.date&&a.data.date.year!=null?String(a.data.date.year)+(a.data.date.end!=null?'–'+a.data.date.end:''):'';
+    L.push(`<g class="lt-n${id===LS.cur?' on':''}" data-id="${id}" transform="translate(${p.x} ${p.y})" tabindex="0" role="button" aria-label="${escH(a.name)}"><rect width="${NW}" height="${NH}" rx="10"/><rect width="6" height="${NH-16}" x="6" y="8" rx="3" style="fill:${col};stroke:none"/>${url?`<image href="${url}" x="16" y="8" width="36" height="36" style="image-rendering:pixelated"/>`:''}<text x="${url?58:18}" y="${yr?24:31}">${escH(nm)}</text>${yr?`<text x="${url?58:18}" y="40" style="font-weight:500;font-size:10.5px;fill:var(--faint)">${escH(yr)}</text>`:''}</g>`); }
+  L.push('</svg>'); wrap.innerHTML=L.join('');
+  wrap.querySelectorAll('.lt-n').forEach(g=>{ g.addEventListener('click',()=>{ LS.cur=g.dataset.id; renderTree(); renderLoreSide(); renderLoreNav(); }); g.addEventListener('dblclick',()=>openLoreEntry(g.dataset.id)); g.addEventListener('keydown',e=>{ if(e.key==='Enter') openLoreEntry(g.dataset.id); }); });
+}
+
+/* --- timeline --- */
+function timelineItems(){ return loreEntries().filter(a=>a.data.date&&Number.isFinite(a.data.date.year)&&loreMatches(a)).sort((a,b)=>a.data.date.year-b.data.date.year||(a.data.date.end!=null?a.data.date.end:a.data.date.year)-(b.data.date.end!=null?b.data.date.end:b.data.date.year)||a.name.localeCompare(b.name)); }
+function relatedOf(a){ const out=new Map(); for(const l of a.data.links||[]){ const t=assetById(l.to); if(t) out.set(t.id,t); } for(const id of mentionsIn(a.data.html)){ const t=assetById(id); if(t&&t.type==='lore') out.set(t.id,t); }
+  for(const b of loreEntries()) if(b.id!==a.id && (b.data.links||[]).some(l=>l.to===a.id)) out.set(b.id,b); out.delete(a.id); return [...out.values()]; }
+function renderTimeline(){ const box=$('#ltList'), items=timelineItems(); box.innerHTML='';
+  if(!items.length){ box.innerHTML='<div class="faint" style="padding:8px 0 8px 140px">Give an entry a year in its side panel and it shows up here. Or make a new event.</div>'; return; }
+  let last=null; for(const a of items){ const d=a.data, col=loreKind(d.kind).color, when=d.date.label||(d.date.year+(d.date.end!=null&&d.date.end!==d.date.year?'–'+d.date.end:''));
+    const row=document.createElement('div'); row.className='tl-row'; row.innerHTML=`<div class="tl-when"></div><div class="tl-dot" style="background:${col}"></div><div class="tl-card"><button type="button" class="tl-t"></button><div class="faint tl-s"></div><div class="tl-chips"></div></div>`;
+    row.querySelector('.tl-when').textContent=last===d.date.year&&!d.date.label?'':when; last=d.date.year; row.querySelector('.tl-t').textContent=a.name; row.querySelector('.tl-t').addEventListener('click',()=>openLoreEntry(a.id));
+    const s=row.querySelector('.tl-s'); s.textContent=[loreKind(d.kind).label, d.summary].filter(Boolean).join(' · ');
+    const chips=row.querySelector('.tl-chips'); for(const t of relatedOf(a)){ const b=document.createElement('button'); b.type='button'; b.className='lo-chip'; b.innerHTML=`<span class="lo-dot" style="background:${loreKind(t.data.kind).color}"></span><span></span>`; b.lastChild.textContent=t.name; b.addEventListener('click',()=>openLoreEntry(t.id)); chips.appendChild(b); }
+    box.appendChild(row); } }
+
+/* --- map pins: a map object that points at an entry. Click a pin to open its entry --- */
+const loreMaps=()=>LIB.assets.filter(a=>a.type==='map');
+function pinsOf(id){ const out=[]; for(const m of loreMaps()) for(const o of (m.data&&m.data.objects)||[]) if(o.lore===id) out.push({map:m, o}); return out; }
+function editMapObjects(a, fn){ if(typeof MS!=='undefined' && MS.asset===a && MS.dirty){ clearTimeout(mapSaveT); saveMap(); }
+  const m=unpackMap(a.data); fn(m.objects, m); a.data=packMap(m); if(typeof MS!=='undefined' && MS.asset===a){ MS.m=unpackMap(a.data); MS.obj=null; MS.undo=[]; MS.redo=[]; } touchAsset(a); autosave(); }
+function pinXY(m, o){ const T=m.tile; if(m.view==='iso'){ const cx=o.x/T+.5, cy=o.y/T+.5; return [m.h*T/2+(cx-cy)*T/2, T/2+(cx+cy)*T/4]; } return [o.x+T/2, o.y+T/2]; }
+function mapSizePx(m){ const T=m.tile, iso=m.view==='iso'; return [iso?(m.w+m.h)*T/2:m.w*T, iso?(m.w+m.h)*T/4+T:m.h*T]; }
+function renderLoreMap(){ const maps=loreMaps(), sel=$('#lmMap'), wrap=$('#lmWrap'), pinsBox=$('#lmPins'), cur=curLore();
+  if(!maps.length){ sel.innerHTML=''; sel.hidden=true; $('#lmPin').hidden=true; $('#lmHint').textContent=''; wrap.innerHTML='<div class="faint" style="padding:16px">No maps yet. Make one in the Map Studio, then pin your places and characters on it here.</div>'; pinsBox.innerHTML=''; return; }
+  sel.hidden=false; if(!maps.some(a=>a.id===LS.mapId)) LS.mapId=(cur&&pinsOf(cur.id)[0]?pinsOf(cur.id)[0].map.id:maps[0].id);
+  sel.innerHTML=maps.map(a=>`<option value="${a.id}"${a.id===LS.mapId?' selected':''}>${escH(a.name)}</option>`).join('');
+  const a=assetById(LS.mapId), m=unpackMap(a.data), [W,H]=mapSizePx(m), sc=clamp(Math.floor(1400/Math.max(W,H)),1,4);
+  $('#lmPin').hidden=!cur; $('#lmPin').textContent=cur?(LS.pinMode?'Click the map to place it…':`Pin “${cur.name}”`):''; $('#lmPin').setAttribute('aria-pressed',LS.pinMode?'true':'false');
+  $('#lmHint').textContent=LS.pinMode?'Press Esc to stop.':'Click a pin to open its entry.';
+  const cv=mapAssetImage(a,sc); wrap.innerHTML=''; wrap.classList.toggle('pinning',LS.pinMode);
+  if(cv){ const im=document.createElement('img'); try{ im.src=cv.toDataURL('image/png'); }catch(e){} im.alt=a.name; im.width=cv.width; im.style.width=Math.min(cv.width,W*sc)+'px'; wrap.appendChild(im); }
+  const pins=(m.objects||[]).filter(o=>o.lore&&assetById(o.lore)); pinsBox.innerHTML=pins.length?'':'<span class="faint">No pins on this map yet.</span>';
+  for(const o of pins){ const e=assetById(o.lore), [px,py]=pinXY(m,o), b=document.createElement('button'); b.type='button'; b.className='lo-pin'+(cur&&o.lore===cur.id?' on':''); b.style.left=(px/W*100)+'%'; b.style.top=(py/H*100)+'%';
+    b.innerHTML='<span></span><i></i>'; b.firstChild.textContent=e.name; b.title=e.name; b.setAttribute('aria-label','Open '+e.name); b.addEventListener('click',ev=>{ ev.stopPropagation(); if(!LS.pinMode) openLoreEntry(e.id); }); wrap.appendChild(b);
+    const c=document.createElement('span'); c.className='lo-chip'; c.innerHTML='<span></span><button class="lo-x" aria-label="Remove pin">×</button>'; c.firstChild.textContent='📍 '+e.name; c.lastChild.addEventListener('click',()=>{ editMapObjects(a,objs=>{ const i=objs.findIndex(x=>x.id===o.id); if(i<0) return; if(objs[i].type==='pin'&&!objs[i].asset) objs.splice(i,1); else delete objs[i].lore; }); renderLoreMap(); }); pinsBox.appendChild(c); }
+  wrap.onclick=e=>{ if(!LS.pinMode||!cur||e.target.closest('.lo-pin')) return; const r=wrap.querySelector('img').getBoundingClientRect(), px=(e.clientX-r.left)/r.width*W, py=(e.clientY-r.top)/r.height*H, T=m.tile;
+    let cx, cy; if(m.view==='iso'){ const u=(px-m.h*T/2)/(T/2), v=(py-T/2)/(T/4); cx=Math.floor((u+v)/2); cy=Math.floor((v-u)/2); } else { cx=Math.floor(px/T); cy=Math.floor(py/T); }
+    cx=clamp(cx,0,m.w-1); cy=clamp(cy,0,m.h-1); editMapObjects(a,objs=>{ objs.push({id:newId('o'), x:cx*T, y:cy*T, name:cur.name, type:'pin', asset:null, props:{}, lore:cur.id}); });
+    LS.pinMode=false; toast(`Pinned ${cur.name} on ${a.name}`); renderLoreMap(); renderLoreSide(); };
+}
+
+/* --- stories: chapters with @mentions and art, plus storyboard pages of comic panels --- */
+function curStory(){ const a=assetById(LS.story); return a&&a.type==='story'?a:null; }
+function curPart(){ const s=curStory(); if(!s||!LS.part||LS.part.story!==s.id) return null; const d=fixStory(s.data); return LS.part.kind==='ch'?d.chapters.find(c=>c.id===LS.part.id):d.boards.find(b=>b.id===LS.part.id); }
+async function newStory(){ const v=await askText('New story','Story '+(storyAssets().length+1),'Give it a name. Write it in chapters; type @ to mention your characters and places.'); if(!v) return null;
+  const a=addAsset({type:'story', name:v.slice(0,80), folder:'Stories', data:newStoryData()}); openStory(a.id); return a; }
+function renderStoryNav(){ const box=$('#storyNav'); box.innerHTML='';
+  const nb=document.createElement('button'); nb.type='button'; nb.className='tbtn sm primary'; nb.id='stNew'; nb.textContent='New story'; nb.addEventListener('click',newStory); box.appendChild(nb);
+  const list=storyAssets().sort((a,b)=>b.updated-a.updated); if(!list.length){ const f=document.createElement('div'); f.className='faint'; f.style.padding='6px'; f.textContent='No stories yet.'; box.appendChild(f); }
+  for(const s of list){ const b=document.createElement('button'); b.type='button'; b.className='lo-item'+(s.id===LS.story&&!LS.part?' on':''); b.innerHTML='<span>📖</span><b class="lo-n"></b>'; b.querySelector('.lo-n').textContent=s.name; b.addEventListener('click',()=>openStory(s.id)); box.appendChild(b);
+    if(s.id!==LS.story) continue; const d=fixStory(s.data);
+    d.chapters.forEach((c,i)=>{ const x=document.createElement('button'); x.type='button'; x.className='lo-item sub'+(LS.part&&LS.part.id===c.id?' on':''); x.innerHTML=`<span class="faint">${i+1}</span><span class="lo-n"></span>`; x.querySelector('.lo-n').textContent=c.title||'Untitled chapter'; x.addEventListener('click',()=>{ loreFlush(); LS.part={story:s.id, kind:'ch', id:c.id}; renderStoryNav(); renderLoreMain(); }); box.appendChild(x); });
+    const ac=document.createElement('button'); ac.type='button'; ac.className='lo-item sub faint'; ac.id='stAddCh'; ac.textContent='＋ Chapter'; ac.addEventListener('click',()=>{ loreFlush(); const c={id:newId('c'), title:'Chapter '+(d.chapters.length+1), html:'<p></p>'}; d.chapters.push(c); touchAsset(s); autosave(); LS.part={story:s.id, kind:'ch', id:c.id}; renderStoryNav(); renderLoreMain(); setTimeout(()=>$('#chBody').focus(),40); }); box.appendChild(ac);
+    d.boards.forEach(bd=>{ const x=document.createElement('button'); x.type='button'; x.className='lo-item sub'+(LS.part&&LS.part.id===bd.id?' on':''); x.innerHTML='<span>▦</span><span class="lo-n"></span>'; x.querySelector('.lo-n').textContent=bd.title||'Storyboard'; x.addEventListener('click',()=>{ loreFlush(); LS.part={story:s.id, kind:'board', id:bd.id}; renderStoryNav(); renderLoreMain(); }); box.appendChild(x); });
+    const ab=document.createElement('button'); ab.type='button'; ab.className='lo-item sub faint'; ab.id='stAddBoard'; ab.textContent='＋ Storyboard page'; ab.addEventListener('click',()=>{ loreFlush(); const bd={id:newId('b'), title:'Page '+(d.boards.length+1), cols:2, panels:[{id:newId('p'),asset:null,caption:'',bubble:''},{id:newId('p'),asset:null,caption:'',bubble:''}]}; d.boards.push(bd); touchAsset(s); autosave(); LS.part={story:s.id, kind:'board', id:bd.id}; renderStoryNav(); renderLoreMain(); }); box.appendChild(ab); }
+  const s=curStory(); $('#loreTitle').textContent=s?s.name:''; }
+function renderStoryMain(){ const s=curStory(), p=curPart(); $('#stEmpty').hidden=!!p; $('#stWrite').hidden=!(p&&LS.part.kind==='ch'); $('#stBoard').hidden=!(p&&LS.part.kind==='board');
+  if(!p){ $('#stEmpty').innerHTML=`<h2>Stories</h2><div class="faint">Write stories in chapters. Type @ to mention a character or place, drop in sprites and map snapshots, and lay out comic panels with your art on storyboard pages.</div><button class="tbtn primary" id="stNew2">New story</button>`; $('#stNew2').addEventListener('click',newStory); if(s&&!LS.part){ LS.part={story:s.id, kind:'ch', id:fixStory(s.data).chapters[0].id}; renderStoryMain(); renderStoryNav(); } return; }
+  if(LS.part.kind==='ch'){ $('#chTitle').value=p.title||''; const body=$('#chBody'); body.innerHTML=cleanRich(p.html); hydrateRich(body); storyWords(); }
+  else renderBoard(p); }
+function storyWords(){ const n=(richText($('#chBody').innerHTML).match(/\S+/g)||[]).length; $('#chWords').textContent=`${n} word${n===1?'':'s'}`; }
+function storyDirty(){ clearTimeout(LS.spend); LS.spend=setTimeout(()=>{ LS.spend=0; saveStoryPart(); },400); }
+function saveStoryPart(){ const s=curStory(), p=curPart(); if(!s||!p) return; if(LS.part.kind==='ch' && !$('#stWrite').hidden){ p.html=cleanRich($('#chBody').innerHTML); p.title=$('#chTitle').value.slice(0,120); } touchAsset(s); autosave();  if(LS.view==='story' && loreShown() && !$('#loreSide').contains(document.activeElement)) renderLoreSide(); }
+function renderStorySide(side){ const s=curStory(); if(!s){ side.innerHTML=`<div class="faint">${storyAssets().length} stories.</div>`; return; }
+  const d=fixStory(s.data), words=d.chapters.reduce((n,c)=>n+((richText(c.html).match(/\S+/g)||[]).length),0), cast=new Map();
+  for(const c of d.chapters) for(const id of mentionsIn(c.html)){ const a=assetById(id); if(a&&a.type==='lore') cast.set(id,a); }
+  side.innerHTML=`<div class="pm-lbl">Story</div><input class="inp" id="stName" aria-label="Story name" value="${escH(s.name)}" maxlength="80"><div class="faint">${d.chapters.length} chapter${d.chapters.length===1?'':'s'} · ${words} words · ${d.boards.length} storyboard page${d.boards.length===1?'':'s'}</div>
+    <div class="pm-lbl">Who and where</div><div class="lo-back" id="stCast">${cast.size?'':'<span class="faint">Type @ in a chapter to mention someone or somewhere.</span>'}</div>
+    <div class="pm-lbl">Tags</div><input class="inp" id="stTags" aria-label="Tags" value="${escH(s.tags.join(', '))}"><button class="tbtn sm" id="stDelete" style="margin-top:12px">Delete story</button>`;
+  for(const a of cast.values()){ const b=document.createElement('button'); b.type='button'; b.className='lo-chip'; b.innerHTML=`<span class="lo-dot" style="background:${loreKind(a.data.kind).color}"></span><span></span>`; b.lastChild.textContent=a.name; b.addEventListener('click',()=>openLoreEntry(a.id)); $('#stCast').appendChild(b); }
+  $('#stName').addEventListener('change',e=>{ s.name=e.target.value.trim().slice(0,80)||s.name; touchAsset(s); autosave(); renderStoryNav(); });
+  $('#stTags').addEventListener('change',e=>{ s.tags=[...new Set(e.target.value.split(',').map(t=>t.trim().replace(/^#/,'')).filter(Boolean))].slice(0,20); touchAsset(s); autosave(); });
+  $('#stDelete').addEventListener('click',async()=>{ const v=await askText('Delete this story?',s.name,'All its chapters and storyboard pages go away for good. Press OK to delete.'); if(v==null) return; LS.spend&&clearTimeout(LS.spend); LS.spend=0; LS.story=null; LS.part=null; deleteAsset(s.id); setLoreView('story'); });
+}
+function renderBoard(bd){ $('#sbTitle').value=bd.title||''; $('#sbCols').value=String(bd.cols||2); const g=$('#sbGrid'); g.style.gridTemplateColumns=`repeat(${clamp(bd.cols||2,1,4)},minmax(0,1fr))`; g.innerHTML='';
+  bd.panels.forEach((p,i)=>{ const el=document.createElement('div'); el.className='sb-panel'; el.innerHTML=`<button type="button" class="sb-art" aria-label="Choose art for panel ${i+1}"></button><div class="sb-row"><input class="inp" data-sb="bubble" placeholder="Speech bubble" aria-label="Speech bubble ${i+1}" maxlength="200"></div><div class="sb-row"><input class="inp" data-sb="caption" placeholder="Caption" aria-label="Caption ${i+1}" maxlength="200"><button class="lo-x" data-sbm="-1" aria-label="Move left">←</button><button class="lo-x" data-sbm="1" aria-label="Move right">→</button><button class="lo-x" data-sbx aria-label="Remove panel">×</button></div>`;
+    const art=el.querySelector('.sb-art'), cv=fitCanvas(artCanvas(assetById(p.asset)),220); if(cv) art.appendChild(cv); else art.textContent='Click to choose art';
+    art.addEventListener('click',async()=>{ const id=await pickAsset('Art for panel '+(i+1), a=>['sprite','character','building','voxel','map'].includes(a.type)); if(id){ p.asset=id; boardSave(); renderBoard(bd); } });
+    el.querySelectorAll('[data-sb]').forEach(inp=>{ inp.value=p[inp.dataset.sb]||''; inp.addEventListener('change',()=>{ p[inp.dataset.sb]=inp.value.slice(0,200); boardSave(); }); });
+    el.querySelectorAll('[data-sbm]').forEach(b=>b.addEventListener('click',()=>{ const j=i+(+b.dataset.sbm); if(j<0||j>=bd.panels.length) return; bd.panels.splice(j,0,bd.panels.splice(i,1)[0]); boardSave(); renderBoard(bd); }));
+    el.querySelector('[data-sbx]').addEventListener('click',()=>{ bd.panels.splice(i,1); boardSave(); renderBoard(bd); });
+    g.appendChild(el); }); }
+function boardSave(){ const s=curStory(); if(s){ touchAsset(s); autosave(); } }
+function wrapLines(x, text, maxW){ const words=String(text||'').split(/\s+/).filter(Boolean), lines=[]; let cur='';
+  for(const w of words){ const t=cur?cur+' '+w:w; if(x.measureText(t).width>maxW && cur){ lines.push(cur); cur=w; } else cur=t; } if(cur) lines.push(cur); return lines; }
+function renderBoardImage(bd){ const cols=clamp(bd.cols||2,1,4), n=Math.max(1,bd.panels.length), rows=Math.ceil(n/cols), PW=360, PH=270, CH=40, G=16, M=24, TH=bd.title?44:0;
+  const c=document.createElement('canvas'); c.width=M*2+cols*PW+(cols-1)*G; c.height=M*2+TH+rows*(PH+CH)+(rows-1)*G; const x=c.getContext('2d'); x.fillStyle='#fffdf7'; x.fillRect(0,0,c.width,c.height);
+  if(bd.title){ x.fillStyle='#1c1622'; x.font='800 26px system-ui, sans-serif'; x.textBaseline='top'; x.fillText(bd.title,M,M); }
+  bd.panels.forEach((p,i)=>{ const px=M+(i%cols)*(PW+G), py=M+TH+Math.floor(i/cols)*(PH+CH+G); x.fillStyle='#ffffff'; x.fillRect(px,py,PW,PH);
+    const art=artCanvas(assetById(p.asset)); if(art){ const k=Math.min((PW-16)/art.width,(PH-16)/art.height), s=k>=1?Math.floor(k):k, w=art.width*s, h=art.height*s; x.imageSmoothingEnabled=s<1; x.drawImage(art,px+(PW-w)/2,py+(PH-h)/2,w,h); }
+    x.lineWidth=4; x.strokeStyle='#1c1622'; x.strokeRect(px+2,py+2,PW-4,PH-4);
+    if(p.bubble){ x.font='600 15px system-ui, sans-serif'; const ls=wrapLines(x,p.bubble,PW*0.6).slice(0,5), bw=Math.min(PW*0.66,Math.max(...ls.map(l=>x.measureText(l).width))+22), bh=ls.length*19+14, bx=px+12, by=py+12;
+      x.fillStyle='#fff'; x.strokeStyle='#1c1622'; x.lineWidth=2.5; x.beginPath(); if(x.roundRect) x.roundRect(bx,by,bw,bh,12); else x.rect(bx,by,bw,bh); x.fill(); x.stroke();
+      x.beginPath(); x.moveTo(bx+24,by+bh-1); x.lineTo(bx+20,by+bh+14); x.lineTo(bx+38,by+bh-1); x.closePath(); x.fill(); x.stroke(); x.fillStyle='#fff'; x.fillRect(bx+23,by+bh-3,15,4);
+      x.fillStyle='#1c1622'; x.textBaseline='top'; ls.forEach((l,k)=>x.fillText(l,bx+11,by+8+k*19)); }
+    if(p.caption){ x.font='italic 500 14px system-ui, sans-serif'; x.fillStyle='#3a3240'; x.textBaseline='top'; wrapLines(x,p.caption,PW-8).slice(0,2).forEach((l,k)=>x.fillText(l,px+4,py+PH+6+k*17)); } });
+  return c; }
+
+/* --- map studio and character studio hooks --- */
+function loreForChar(chId){ return loreEntries().find(a=>a.data.char===chId); }
+
+ASSET_TYPES.lore={label:'Lore entry', open:a=>openLoreEntry(a.id), render:a=>artCanvas(a), thumb:a=>{ const cv=fitCanvas(artCanvas(assetById(a.data&&a.data.image)||assetById(a.data&&a.data.char)),64); return cv; }};
+ASSET_TYPES.story={label:'Story', open:a=>openStory(a.id), thumb:null};
+LIB_LISTENERS.push(id=>{ portraitCache.delete(id); if(id==null) portraitCache.clear(); if(!loreShown()) return; const a=id&&assetById(id); if(id==null || !a || a.type==='lore'&&id!==LS.cur || a.type==='map'&&LS.view==='map') { clearTimeout(LS.navT); LS.navT=setTimeout(()=>{ if(!loreShown()) return; renderLoreNav(); if(LS.view!=='entry'&&LS.view!=='story') renderLoreMain(); },250); } });
+
+INIT_HOOKS.push(()=>{
+  document.querySelectorAll('.lo-tb').forEach(buildRtToolbar);
+  wireRich($('#loBody'),loreDirty); wireRich($('#chBody'),()=>{ storyDirty(); storyWords(); });
+  $('#loName').addEventListener('input',e=>{ const a=curLore(); if(!a) return; a.name=e.target.value.slice(0,80)||'Untitled'; $('#loreTitle').textContent=a.name; loreDirty(); clearTimeout(LS.nameT); LS.nameT=setTimeout(renderLoreNav,300); });
+  $('#loSummary').addEventListener('input',loreDirty);
+  $('#chTitle').addEventListener('input',()=>{ storyDirty(); clearTimeout(LS.nameT); LS.nameT=setTimeout(()=>{ saveStoryPart(); renderStoryNav(); },400); });
+  $('#chUp').addEventListener('click',()=>moveChapter(-1)); $('#chDown').addEventListener('click',()=>moveChapter(1));
+  $('#chDel').addEventListener('click',async()=>{ const s=curStory(), d=s&&fixStory(s.data); if(!d) return; if(d.chapters.length<2){ toast('A story keeps at least one chapter',true); return; } const p=curPart(); const v=await askText('Delete this chapter?',p.title||'','Its text goes away for good. Press OK to delete.'); if(v==null) return;
+    LS.spend&&clearTimeout(LS.spend); LS.spend=0; d.chapters=d.chapters.filter(c=>c.id!==p.id); touchAsset(s); autosave(); LS.part={story:s.id, kind:'ch', id:d.chapters[0].id}; renderStoryNav(); renderLoreMain(); });
+  $('#sbTitle').addEventListener('change',e=>{ const p=curPart(); if(!p) return; p.title=e.target.value.slice(0,120); boardSave(); renderStoryNav(); });
+  $('#sbCols').addEventListener('change',e=>{ const p=curPart(); if(!p) return; p.cols=+e.target.value; boardSave(); renderBoard(p); });
+  $('#sbAdd').addEventListener('click',()=>{ const p=curPart(); if(!p) return; if(p.panels.length>=24){ toast('A page holds up to 24 panels',true); return; } p.panels.push({id:newId('p'),asset:null,caption:'',bubble:''}); boardSave(); renderBoard(p); });
+  $('#sbPng').addEventListener('click',()=>{ const p=curPart(), s=curStory(); if(!p) return; renderBoardImage(p).toBlob(b=>{ if(b) download(b,`${(s.name+' '+(p.title||'page')).replace(/[^\w\- ]+/g,'').trim()||'storyboard'}.png`,'image/png'); toast('Storyboard saved as PNG'); }); });
+  $('#sbDel').addEventListener('click',async()=>{ const s=curStory(), p=curPart(); if(!s||!p) return; const v=await askText('Delete this storyboard page?',p.title||'','Press OK to delete.'); if(v==null) return; s.data.boards=s.data.boards.filter(b=>b.id!==p.id); boardSave(); LS.part={story:s.id, kind:'ch', id:s.data.chapters[0].id}; renderStoryNav(); renderLoreMain(); });
+  $('#loreBack').addEventListener('click',()=>{ loreFlush(); hideMention(); $('#loreStudio').classList.remove('show'); });
+  document.querySelectorAll('[data-lview]').forEach(b=>b.addEventListener('click',()=>setLoreView(b.dataset.lview)));
+  $('#loreSearch').addEventListener('input',e=>{ LS.q=e.target.value.trim(); renderLoreNav(); if(LS.view!=='entry') renderLoreMain(); });
+  $('#loreKindF').addEventListener('change',e=>{ LS.kindF=e.target.value; renderLoreNav(); if(LS.view!=='entry') renderLoreMain(); });
+  $('#loreNew').addEventListener('change',e=>{ const t=e.target.value; e.target.value=''; if(t) newLoreFromTemplate(t); });
+  $('#lwTidy').addEventListener('click',()=>renderWeb(true));
+  $('#ltNewEvent').addEventListener('click',()=>newLoreFromTemplate('event'));
+  $('#lmMap').addEventListener('change',e=>{ LS.mapId=e.target.value; LS.pinMode=false; renderLoreMap(); });
+  $('#lmPin').addEventListener('click',()=>{ LS.pinMode=!LS.pinMode; renderLoreMap(); });
+  // library buttons
+  const tools=$('#libPanel .lib-tools'); if(tools){ const mk=(id,txt,fn)=>{ const b=document.createElement('button'); b.className='tbtn sm'; b.id=id; b.textContent=txt; b.addEventListener('click',fn); tools.insertBefore(b,$('#libImport')); };
+    mk('loreNewBtn','New lore entry',()=>{ openLoreStudio('entry'); LS.cur=null; renderLoreMain(); renderLoreNav(); }); mk('storyNewBtn','New story',()=>{ openLoreStudio('story'); newStory(); }); mk('loreOpenBtn','Lore & stories',()=>openLoreStudio('entry')); }
+  // map studio: link an object to an entry, see pins, double-click to open
+  const moBox=$('#mapObjProps'); if(moBox){ const s=document.createElement('select'); s.className='sel'; s.id='moLoreSel'; s.setAttribute('aria-label','Lore entry for this object'); moBox.insertBefore(s,$('#moLore'));
+    s.addEventListener('change',()=>{ const o=MS.m&&MS.m.objects.find(o=>o.id===MS.obj); if(!o) return; const before=JSON.parse(JSON.stringify(MS.m.objects)); let v=s.value;
+      if(v==='__new'){ const a=createLore(o.name||'New place','town'); v=a.id; } if(v) o.lore=v; else delete o.lore; mapObjUndo(before); renderMapSide(); }); }
+  $('#moLore').addEventListener('click',()=>{ const o=MS.m&&MS.m.objects.find(o=>o.id===MS.obj); if(o&&o.lore) openLoreEntry(o.lore); });
+  if(typeof mapCv!=='undefined' && mapCv) mapCv.addEventListener('dblclick',e=>{ if(MS.tool!=='object') return; const r=mapCv.getBoundingClientRect(), o=hitObject(e.clientX-r.left,e.clientY-r.top); if(o&&o.lore&&assetById(o.lore)) openLoreEntry(o.lore); });
+  // character studio: open (or make) the character's lore entry
+  const sh=$('#chSheet'); if(sh){ const b=document.createElement('button'); b.className='tbtn sm'; b.id='charLoreBtn'; b.textContent='Open its lore entry'; sh.appendChild(b);
+    b.addEventListener('click',()=>{ if(!CS.asset) return; saveChar(); let e=assetById(CS.d.lore); if(!e||e.type!=='lore') e=loreForChar(CS.asset.id);
+      if(!e){ const sht=CS.d.sheet||{}; e=createLore(sht.name||CS.asset.name,'hero',{char:CS.asset.id, summary:(sht.bio||'').slice(0,200)}); }
+      if(CS.d.lore!==e.id){ CS.d.lore=e.id; saveChar(); } openLoreEntry(e.id); }); }
+});
+function moveChapter(dir){ const s=curStory(), p=curPart(); if(!s||!p||LS.part.kind!=='ch') return; saveStoryPart(); const ch=s.data.chapters, i=ch.indexOf(p), j=i+dir; if(j<0||j>=ch.length) return; ch.splice(j,0,ch.splice(i,1)[0]); touchAsset(s); autosave(); renderStoryNav(); }
+KEY_HOOKS.unshift((e,mod,typing)=>{ if(!loreShown()) return false; if(e.code==='Escape'){ if(document.querySelector('.scrim.show')) return false; if(RT.pop){ hideMention(); return true; } if(LS.pinMode){ LS.pinMode=false; renderLoreMap(); return true; } if(!typing){ $('#loreBack').click(); return true; } return false; } return !mod || e.code!=='KeyS' && e.code!=='KeyK'; });
+Object.assign(TEST_HOOK,{ newLore:(name,tpl,extra)=>createLore(name,tpl,extra).id, openLore:id=>openLoreEntry(id), loreView:v=>setLoreView(v), loreData:id=>{ loreFlush(); const a=assetById(id); return a?JSON.parse(JSON.stringify({name:a.name, tags:a.tags, folder:a.folder, data:a.data})):null; },
+  loreLink:(a,rel,b)=>{ const x=assetById(a); x.data.links.push({to:b,rel}); touchAsset(x); }, loreSetData:(id,patch)=>{ const x=assetById(id); Object.assign(x.data,patch); touchAsset(x); if(loreShown()) renderLoreMain(); },
+  loreWeb:()=>{ const g=loreGraph(); return {nodes:g.es.map(a=>a.name), edges:g.edges.map(e=>({a:assetById(e.a).name, b:assetById(e.b).name, kind:e.kind, rel:e.rel||null}))}; },
+  loreTree:()=>familyData().rows.map(r=>r.map(id=>assetById(id).name)), loreTimeline:()=>timelineItems().map(a=>a.name), loreBacklinks:id=>backlinksOf(assetById(id)).map(x=>x.rel+':'+x.a.name),
+  loreClean:h=>cleanRich(h), newStory:name=>{ const a=addAsset({type:'story', name:name||'Story', folder:'Stories', data:newStoryData()}); openStory(a.id); return a.id; },
+  storyData:id=>{ loreFlush(); const a=assetById(id); return a?JSON.parse(JSON.stringify(a.data)):null; }, storyPart:(kind,i)=>{ const s=curStory(); const d=fixStory(s.data), arr=kind==='board'?d.boards:d.chapters; loreFlush(); LS.part={story:s.id, kind:kind==='board'?'board':'ch', id:arr[i].id}; renderStoryNav(); renderLoreMain(); },
+  boardImage:(id,i)=>{ const a=assetById(id); const c=renderBoardImage(a.data.boards[i||0]); return {w:c.width, h:c.height}; }, pinsOf:id=>pinsOf(id).map(p=>({map:p.map.name, x:p.o.x, y:p.o.y})),
+  loreFlush:()=>loreFlush() });
 
 /* presets in new modal */
 function buildPresets(){
