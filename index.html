@@ -751,6 +751,7 @@ kbd{font:700 11px var(--mono); padding:4px 8px; border-radius:7px; color:var(--t
             <select class="sel" id="expScale" style="flex:0 0 92px" aria-label="Scale"><option value="1">1×</option><option value="2">2×</option><option value="4" selected>4×</option><option value="8">8×</option><option value="16">16×</option></select>
           </div>
           <button class="tbtn primary" id="expImageBtn" style="justify-content:center"><svg><use href="#i-download"/></svg> Download image</button>
+          <button class="tbtn" id="moreExportBtn" style="justify-content:center"><svg><use href="#i-play"/></svg> GIF, sheets, Aseprite, tiles…</button>
 
           <div class="pal-label" style="margin-top:4px">Code</div>
           <div class="seg" id="codeTabs">
@@ -867,6 +868,37 @@ kbd{font:700 11px var(--mono); padding:4px 8px; border-radius:7px; color:var(--t
 </div>
 <input type="file" id="palInput" accept=".gpl,.hex,.pal,.txt,.ase,.aco,image/*" style="display:none">
 
+<div class="scrim" id="mxModal">
+  <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="mxTitle">
+    <h3><svg><use href="#i-export"/></svg><span id="mxTitle">More ways to export</span></h3>
+    <div class="desc">Everything is made here on your device. Big exports can take a few seconds.</div>
+    <div class="row wrap" style="gap:10px; align-items:center">
+      <label class="tl-f">Name <input class="inp" id="mxName" value="pixelforge" style="width:150px" aria-label="File name"></label>
+      <label class="tl-f">Scale <select class="sel" id="mxScale" style="flex:0 0 76px"><option>1</option><option>2</option><option selected>4</option><option>8</option></select></label>
+      <label class="tl-f">Frames <select class="sel" id="mxRange" style="flex:0 0 auto"><option value="-1">All frames</option></select></label></div>
+    <div class="pm-lbl" style="margin-top:14px">Animation</div>
+    <div class="row wrap" style="gap:8px"><button class="tbtn primary sm" data-mx="gif">Animated GIF</button><button class="tbtn sm" data-mx="apng">Animated PNG</button>
+      <button class="tbtn sm" data-mx="frames">Each frame as PNG (ZIP)</button><button class="tbtn sm" data-mx="webp">WebP picture</button></div>
+    <div class="pm-lbl" style="margin-top:14px">Sprite sheet</div>
+    <div class="row wrap" style="gap:10px; align-items:center"><select class="sel" id="mxLayout" style="flex:0 0 auto" aria-label="Sheet layout"><option value="row">One row</option><option value="column">One column</option><option value="grid">Grid</option></select>
+      <label class="tl-f" id="mxColsWrap" hidden>Columns <input class="inp num" id="mxCols" type="number" min="1" max="64" value="4"></label>
+      <label class="tl-f">Gap <input class="inp num" id="mxPad" type="number" min="0" max="32" value="0"></label>
+      <select class="sel" id="mxJson" style="flex:0 0 auto" aria-label="JSON style"><option value="hash">JSON (hash)</option><option value="array">JSON (array)</option></select></div>
+    <div class="row wrap" style="gap:8px; margin-top:8px"><button class="tbtn primary sm" data-mx="sheet">Sheet + JSON (ZIP)</button><button class="tbtn sm" data-mx="sheetpng">Sheet PNG only</button><button class="tbtn sm" data-mx="aseprite">Aseprite file</button></div>
+    <div class="pm-lbl" style="margin-top:14px">Tilemap for Tiled</div>
+    <div class="row wrap" style="gap:10px; align-items:center"><label class="tl-f">Tile size <input class="inp num" id="mxTile" type="number" min="2" max="256" value="16"></label>
+      <label class="tl-f">Reuse flipped tiles <button class="switch on" id="mxFlips" role="switch" aria-checked="true" aria-label="Reuse flipped tiles"></button></label>
+      <button class="tbtn sm" data-mx="tiled">Tileset + .tmj map (ZIP)</button></div>
+    <div class="pm-lbl" style="margin-top:14px">Bring in a sprite sheet</div>
+    <div class="row wrap" style="gap:10px; align-items:center"><label class="tl-f">Frame <input class="inp num" id="mxFW" type="number" min="1" max="4096" value="32"> × <input class="inp num" id="mxFH" type="number" min="1" max="4096" value="32"></label>
+      <label class="tl-f">Gap <input class="inp num" id="mxFP" type="number" min="0" max="64" value="0"></label><label class="tl-f">ms <input class="inp num" id="mxFD" type="number" min="10" max="60000" value="100"></label>
+      <button class="tbtn sm" id="mxSheetBtn">Pick a sheet…</button></div>
+    <div class="faint" style="margin-top:8px">The Open button also opens GIFs, Aseprite files, pictures and ZIPs of frames.</div>
+    <div class="modal-acts"><button class="tbtn ghost" id="mxClose">Close</button></div>
+  </div>
+</div>
+<input type="file" id="mxSheetIn" accept="image/*" style="display:none">
+
 <div class="scrim" id="fxModal">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="fxTitle">
     <h3><span id="fxTitle">Colour &amp; outline</span></h3>
@@ -890,6 +922,7 @@ kbd{font:700 11px var(--mono); padding:4px 8px; border-radius:7px; color:var(--t
   <label class="pm-row"><span>Snap to guides and perspective</span><button class="switch on" id="snapSw" role="switch" aria-checked="true" aria-label="Snap"></button></label>
   <label class="pm-row"><span>Pixel grid</span><button class="switch on" id="pixGridSw" role="switch" aria-checked="true" aria-label="Pixel grid"></button></label>
   <label class="pm-row"><span>Tile grid every</span><span style="display:flex;gap:6px;align-items:center"><input class="inp num" id="tileGrid" type="number" min="0" max="512" placeholder="off" style="width:60px"> <input type="color" id="tileGridCol" class="color-in" value="#ff9a4a" aria-label="Tile grid colour"></span></label>
+  <label class="pm-row"><span>Tile mode (repeat and wrap)</span><button class="switch" id="tileModeSw" role="switch" aria-checked="false" aria-label="Tile mode"></button></label>
   <div class="pm-lbl">Perspective</div>
   <div class="seg" id="perspSeg" role="group" aria-label="Perspective guide">
     <button data-persp="off" class="on">Off</button><button data-persp="one">1-point</button><button data-persp="two">2-point</button><button data-persp="iso">Isometric</button>
@@ -968,7 +1001,7 @@ kbd{font:700 11px var(--mono); padding:4px 8px; border-radius:7px; color:var(--t
 </div>
 
 <div class="toast-wrap" id="toastWrap" role="status" aria-live="polite"></div>
-<input type="file" id="fileInput" accept=".json,application/json" style="display:none">
+<input type="file" id="fileInput" accept=".json,application/json,.gif,.aseprite,.ase,.png,.jpg,.jpeg,.webp,.bmp,.zip,image/*" style="display:none">
 
 <script>
 "use strict";
@@ -1297,6 +1330,7 @@ function putCell(x,y,val){
   putCellRaw(x,y,val);
 }
 function putCellRaw(x,y,val){
+  if(S.tileMode) [x,y]=wrapCell(x,y);
   if(!inside(x,y) || (SEL && !FLOAT && !selHas(x,y))) return;      // tools only paint inside a selection
   const L=S.layers[S.active]; if(!L.visible || L.locked) return;
   const old=getPx(L,x,y);
@@ -3978,6 +4012,463 @@ Object.assign(TEST_HOOK,{ palette:()=>({name:S.palName, colors:S.palette.slice()
   paletteFile:async fmt=>{ const b=await paletteFile(fmt); return Array.from(new Uint8Array(await b.arrayBuffer())); },
   importPalette:(name,bytes)=>importPaletteFile(new File([new Uint8Array(bytes)],name)) });
 
+/* ============================ STAGE F: EXPORT AND IMPORT FORMATS ============================ */
+/* Animated GIF (own LZW encoder and decoder), animated PNG (own PNG writer), sprite sheets with
+   Aseprite-style JSON, ZIP files, Aseprite files in and out, tilemaps for Tiled, sprite-sheet import,
+   and a tile mode that repeats the drawing around itself. Everything is written here, no libraries. */
+
+/* --- bytes helpers --- */
+const CRC_TABLE=(()=>{ const t=new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c=c&1?0xedb88320^(c>>>1):c>>>1; t[n]=c>>>0; } return t; })();
+function crc32(b, crc){ let c=(crc==null?0xffffffff:crc^0xffffffff)>>>0; for(let i=0;i<b.length;i++) c=CRC_TABLE[(c^b[i])&255]^(c>>>8); return (c^0xffffffff)>>>0; }
+function adler32(b){ let a=1, s=0; for(let i=0;i<b.length;i++){ a=(a+b[i])%65521; s=(s+a)%65521; } return ((s<<16)|a)>>>0; }
+class ByteW{ constructor(n){ this.b=new Uint8Array(n||1024); this.n=0; }
+  need(k){ if(this.n+k>this.b.length){ let m=this.b.length*2; while(m<this.n+k) m*=2; const nb=new Uint8Array(m); nb.set(this.b.subarray(0,this.n)); this.b=nb; } }
+  u8(v){ this.need(1); this.b[this.n++]=v&255; } u16(v){ this.u8(v); this.u8(v>>8); } u32(v){ this.u16(v&65535); this.u16(v>>>16); }
+  u16be(v){ this.u8(v>>8); this.u8(v); } u32be(v){ this.u16be(v>>>16); this.u16be(v&65535); } i16(v){ this.u16(v<0?v+65536:v); }
+  bytes(a){ this.need(a.length); this.b.set(a,this.n); this.n+=a.length; } str(s){ for(let i=0;i<s.length;i++) this.u8(s.charCodeAt(i)); }
+  out(){ return this.b.slice(0,this.n); } }
+const utf8=s=>new TextEncoder().encode(s);
+// zlib (RFC 1950). Uses the browser's own compressor where there is one, and plain stored blocks where there isn't.
+async function zlibCompress(raw){
+  if(typeof CompressionStream!=='undefined'){
+    try{ const cs=new CompressionStream('deflate'); const r=new Blob([raw]).stream().pipeThrough(cs); return new Uint8Array(await new Response(r).arrayBuffer()); }catch(e){}
+  }
+  const w=new ByteW(raw.length+raw.length/65535*5+16); w.u8(0x78); w.u8(0x01);
+  for(let o=0;o<raw.length||o===0;o+=65535){ const len=Math.min(65535,raw.length-o), last=o+len>=raw.length; w.u8(last?1:0); w.u16(len); w.u16(~len&65535); w.bytes(raw.subarray(o,o+len)); if(last) break; }
+  w.u32be(adler32(raw)); return w.out();
+}
+async function zlibDecompress(data){
+  if(typeof DecompressionStream==='undefined') throw new Error('This browser cannot unpack compressed files. Try a newer Chrome, Edge, Firefox or Safari.');
+  const ds=new DecompressionStream('deflate'); const r=new Blob([data]).stream().pipeThrough(ds); return new Uint8Array(await new Response(r).arrayBuffer());
+}
+
+/* --- frames as plain pixel arrays (RGBA bytes in memory order) --- */
+function frameData(fi, b){
+  b=b||boardRect(); const out=new Uint32Array(b.w*b.h);
+  const maps=S.layers.filter(layerShown).map(L=>({m:L.frames[fi]||new Map(), op:layerOp(L), mode:L.blend}));
+  for(let y=0;y<b.h;y++) for(let x=0;x<b.w;x++){ const gx=b.x+x, gy=b.y+y, k=ckey(gx>>CH_SHIFT,gy>>CH_SHIFT), i=((gy&CH_MASK)<<CH_SHIFT)|(gx&CH_MASK);
+    stReset(); for(const {m,op,mode} of maps){ const a=m.get(k); if(a) over(a[i],op,mode); } out[y*b.w+x]=stPacked(); }
+  return out;
+}
+function scaleData(d,w,h,s){ if(s===1) return d; const o=new Uint32Array(w*s*h*s); for(let y=0;y<h*s;y++){ const r=((y/s)|0)*w; for(let x=0;x<w*s;x++) o[y*w*s+x]=d[r+((x/s)|0)]; } return o; }
+// The frames to export, in playing order: a tag's range (with its direction) or all frames, ping-pong expanded.
+function exportSequence(tagIdx){
+  let from=0, to=S.frames.length-1, dir='forward';
+  if(tagIdx>=0 && S.tags[tagIdx]){ const t=S.tags[tagIdx]; from=Math.min(t.from,t.to); to=Math.max(t.from,t.to); dir=t.dir; }
+  let seq=[]; for(let i=from;i<=to;i++) seq.push(i);
+  if(dir==='reverse') seq.reverse();
+  if((dir==='pingpong' || S.loopMode==='pingpong') && seq.length>2) seq=seq.concat(seq.slice(1,-1).reverse());
+  return seq;
+}
+const EXPORT_ANIM_MAX=96e6;   // pixels in all frames together, so a big export can't freeze the tab
+function gatherFrames(scale, tagIdx){
+  const b=boardRect(), seq=exportSequence(tagIdx);
+  if(b.w*scale*b.h*scale*seq.length>EXPORT_ANIM_MAX) throw new Error('That is too many pixels for one export. Try a smaller scale or a shorter range of frames.');
+  const cache=new Map();
+  const frames=seq.map(fi=>{ if(!cache.has(fi)) cache.set(fi, scaleData(frameData(fi,b),b.w,b.h,scale)); return cache.get(fi); });
+  return {w:b.w*scale, h:b.h*scale, frames, delays:seq.map(fi=>S.frames[fi].dur), seq};
+}
+
+/* --- GIF: palette, LZW encoder and writer --- */
+function gifLZW(idx, minSize){
+  const clear=1<<minSize, eoi=clear+1, out=[]; let next=eoi+1, size=minSize+1, cur=0, nb=0, dict=new Map();
+  const emit=c=>{ cur|=c<<nb; nb+=size; while(nb>=8){ out.push(cur&255); cur>>>=8; nb-=8; } };
+  emit(clear); let prefix=idx[0];
+  for(let i=1;i<idx.length;i++){ const k=idx[i], key=prefix*4096+k, c=dict.get(key);
+    if(c!==undefined){ prefix=c; continue; }
+    emit(prefix);
+    if(next===4096){ emit(clear); dict=new Map(); next=eoi+1; size=minSize+1; }
+    else { if(next>=(1<<size)) size++; dict.set(key,next++); }
+    prefix=k; }
+  emit(prefix); emit(eoi); if(nb>0) out.push(cur&255);
+  return out;
+}
+function encodeGIF(w,h,frames,delays,loop){
+  const counts=new Map(); let hasT=false;
+  for(const f of frames) for(let i=0;i<f.length;i++){ const v=f[i]; if((v>>>24)<128) hasT=true; else { const k=v&0xffffff; counts.set(k,(counts.get(k)||0)+1); } }
+  const room=hasT?255:256;
+  const pal=counts.size<=room ? [...counts.keys()] : medianCut(counts,room).map(hx=>{ const c=hex2rgb(hx); return c.r|(c.g<<8)|(c.b<<16); });
+  if(!pal.length) pal.push(0);
+  const tIdx=hasT?pal.length:-1; if(hasT) pal.push(0);
+  let bits=1; while((1<<bits)<pal.length) bits++;
+  const look=new Map(); pal.forEach((c,i)=>{ if(i!==tIdx && !look.has(c)) look.set(c,i); });
+  const near=c=>{ let v=look.get(c); if(v!==undefined) return v; let bd=Infinity; v=0;
+    for(let i=0;i<pal.length;i++){ if(i===tIdx) continue; const p=pal[i], d=colDist(c&255,(c>>>8)&255,(c>>>16)&255,p&255,(p>>>8)&255,(p>>>16)&255); if(d<bd){ bd=d; v=i; } }
+    look.set(c,v); return v; };
+  const w8=new ByteW(1<<16); w8.str('GIF89a'); w8.u16(w); w8.u16(h); w8.u8(0x80|((bits-1)<<4)|(bits-1)); w8.u8(0); w8.u8(0);
+  for(let i=0;i<(1<<bits);i++){ const c=pal[i]||0; w8.u8(c&255); w8.u8((c>>>8)&255); w8.u8((c>>>16)&255); }
+  if(frames.length>1 && loop!=='once'){ w8.bytes([0x21,0xFF,0x0B]); w8.str('NETSCAPE2.0'); w8.bytes([3,1,0,0,0]); }
+  const minSize=Math.max(2,bits), idx=new Uint8Array(w*h);
+  frames.forEach((f,fi)=>{
+    w8.bytes([0x21,0xF9,4, (2<<2)|(hasT?1:0)]); w8.u16(Math.max(2,Math.round(delays[fi]/10))); w8.u8(hasT?tIdx:0); w8.u8(0);
+    w8.u8(0x2C); w8.u16(0); w8.u16(0); w8.u16(w); w8.u16(h); w8.u8(0);
+    for(let i=0;i<f.length;i++){ const v=f[i]; idx[i]=(v>>>24)<128 ? tIdx : near(v&0xffffff); }
+    w8.u8(minSize); const data=gifLZW(idx,minSize);
+    for(let o=0;o<data.length;o+=255){ const n=Math.min(255,data.length-o); w8.u8(n); w8.bytes(data.slice(o,o+n)); }
+    w8.u8(0); });
+  w8.u8(0x3B); return w8.out();
+}
+
+/* --- GIF decoder (for importing animated GIFs) --- */
+function gifLZWDecode(data, minSize, count){
+  const out=new Uint8Array(count), clear=1<<minSize, eoi=clear+1, prefix=new Int16Array(4096), suffix=new Uint8Array(4096), stack=new Uint8Array(4097);
+  for(let i=0;i<clear;i++) suffix[i]=i;
+  let size=minSize+1, mask=(1<<size)-1, next=eoi+1, prev=-1, first=0, cur=0, nb=0, pos=0, op=0;
+  while(op<count){
+    while(nb<size){ if(pos>=data.length) return out; cur|=data[pos++]<<nb; nb+=8; }
+    const code=cur&mask; cur>>>=size; nb-=size;
+    if(code===clear){ size=minSize+1; mask=(1<<size)-1; next=eoi+1; prev=-1; continue; }
+    if(code===eoi) break;
+    if(prev===-1){ out[op++]=suffix[code]; prev=code; first=code; continue; }
+    let sp=0, c=code;
+    if(code>=next){ stack[sp++]=first; c=prev; }
+    while(c>=clear){ stack[sp++]=suffix[c]; c=prefix[c]; }
+    stack[sp++]=c; first=c;
+    while(sp>0 && op<count) out[op++]=stack[--sp];
+    if(next<4096){ prefix[next]=prev; suffix[next]=first; next++; if(next===(1<<size) && size<12){ size++; mask=(1<<size)-1; } }
+    prev=code;
+  }
+  return out;
+}
+function decodeGIF(bytes){
+  const b=u8(bytes); if(String.fromCharCode(b[0],b[1],b[2])!=='GIF') throw new Error('not a GIF');
+  const W=b[6]|(b[7]<<8), H=b[8]|(b[9]<<8), pk=b[10]; let p=13, gct=null;
+  const readCT=n=>{ const t=new Uint32Array(n); for(let i=0;i<n;i++){ t[i]=pack(b[p],b[p+1],b[p+2],255); p+=3; } return t; };
+  if(pk&0x80) gct=readCT(1<<((pk&7)+1));
+  const canvas=new Uint32Array(W*H), frames=[], delays=[]; let gce={disp:0, delay:100, t:-1};
+  while(p<b.length){ const id=b[p++];
+    if(id===0x3B) break;
+    if(id===0x21){ const lab=b[p++];
+      if(lab===0xF9){ const fl=b[p+1]; gce={disp:(fl>>2)&7, delay:((b[p+2]|(b[p+3]<<8))*10)||100, t:(fl&1)?b[p+4]:-1}; }
+      while(b[p]!==0 && p<b.length) p+=b[p]+1; p++; continue; }
+    if(id===0x2C){ const x=b[p]|(b[p+1]<<8), y=b[p+2]|(b[p+3]<<8), w=b[p+4]|(b[p+5]<<8), h=b[p+6]|(b[p+7]<<8), f=b[p+8]; p+=9;
+      const ct=(f&0x80)?readCT(1<<((f&7)+1)):gct, inter=!!(f&0x40), ms=b[p++];
+      const parts=[]; let total=0; while(b[p]!==0 && p<b.length){ const n=b[p]; parts.push(b.subarray(p+1,p+1+n)); total+=n; p+=n+1; } p++;
+      const data=new Uint8Array(total); let o=0; for(const q of parts){ data.set(q,o); o+=q.length; }
+      const idx=gifLZWDecode(data,ms,w*h), before=gce.disp===3?canvas.slice():null;
+      const rows=[]; if(inter){ for(const [s0,st] of [[0,8],[4,8],[2,4],[1,2]]) for(let r=s0;r<h;r+=st) rows.push(r); } else for(let r=0;r<h;r++) rows.push(r);
+      rows.forEach((ry,ri)=>{ const yy=y+ry; if(yy>=H) return; for(let i=0;i<w;i++){ const ci=idx[ri*w+i]; if(ci===gce.t || !ct) continue; const xx=x+i; if(xx<W) canvas[yy*W+xx]=ct[ci]||0; } });
+      frames.push(canvas.slice()); delays.push(gce.delay);
+      if(gce.disp===2) for(let yy=y;yy<Math.min(H,y+h);yy++) canvas.fill(0,yy*W+x,yy*W+Math.min(W,x+w));
+      else if(gce.disp===3 && before) canvas.set(before);
+      gce={disp:0, delay:100, t:-1}; continue; }
+    break; }
+  if(!frames.length) throw new Error('no frames');
+  return {w:W, h:H, frames, delays};
+}
+
+/* --- PNG and animated PNG writer --- */
+function pngChunk(w8,type,data){ w8.u32be(data.length); const td=new Uint8Array(4+data.length); for(let i=0;i<4;i++) td[i]=type.charCodeAt(i); td.set(data,4); w8.bytes(td); w8.u32be(crc32(td)); }
+async function encodePNG(w,h,frames,delays,loop){
+  const w8=new ByteW(1<<16); w8.bytes([137,80,78,71,13,10,26,10]);
+  const ih=new ByteW(13); ih.u32be(w); ih.u32be(h); ih.bytes([8,6,0,0,0]); pngChunk(w8,'IHDR',ih.out());
+  const anim=frames.length>1;
+  if(anim){ const ac=new ByteW(8); ac.u32be(frames.length); ac.u32be(loop==='once'?1:0); pngChunk(w8,'acTL',ac.out()); }
+  let seq=0;
+  for(let fi=0;fi<frames.length;fi++){ const px=new Uint8Array(frames[fi].buffer, frames[fi].byteOffset, w*h*4), raw=new Uint8Array((w*4+1)*h);
+    for(let y=0;y<h;y++){ const ro=y*(w*4+1); raw[ro]=1;                 // filter "Sub": cheap and good for flat pixel art
+      for(let i=0;i<w*4;i++) raw[ro+1+i]=(px[y*w*4+i]-(i>=4?px[y*w*4+i-4]:0))&255; }
+    const z=await zlibCompress(raw);
+    if(anim){ const fc=new ByteW(26); fc.u32be(seq++); fc.u32be(w); fc.u32be(h); fc.u32be(0); fc.u32be(0); fc.u16be(clamp(Math.round(delays[fi]),1,65535)); fc.u16be(1000); fc.u8(0); fc.u8(0); pngChunk(w8,'fcTL',fc.out()); }
+    if(fi===0) pngChunk(w8,'IDAT',z); else { const fd=new Uint8Array(z.length+4); new DataView(fd.buffer).setUint32(0,seq++); fd.set(z,4); pngChunk(w8,'fdAT',fd); }
+  }
+  pngChunk(w8,'IEND',new Uint8Array(0)); return w8.out();
+}
+
+/* --- ZIP writer (stored: PNGs are already compressed) --- */
+function makeZip(files){
+  const w8=new ByteW(1<<16), cd=new ByteW(1024), d=new Date();
+  const time=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1), date=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+  for(const f of files){ const name=utf8(f.name), data=f.data, crc=crc32(data), off=w8.n;
+    w8.u32(0x04034b50); w8.u16(20); w8.u16(0x0800); w8.u16(0); w8.u16(time); w8.u16(date); w8.u32(crc); w8.u32(data.length); w8.u32(data.length); w8.u16(name.length); w8.u16(0); w8.bytes(name); w8.bytes(data);
+    cd.u32(0x02014b50); cd.u16(20); cd.u16(20); cd.u16(0x0800); cd.u16(0); cd.u16(time); cd.u16(date); cd.u32(crc); cd.u32(data.length); cd.u32(data.length); cd.u16(name.length); cd.u16(0); cd.u16(0); cd.u16(0); cd.u16(0); cd.u32(0); cd.u32(off); cd.bytes(name); }
+  const cdo=w8.n, cdb=cd.out(); w8.bytes(cdb);
+  w8.u32(0x06054b50); w8.u16(0); w8.u16(0); w8.u16(files.length); w8.u16(files.length); w8.u32(cdb.length); w8.u32(cdo); w8.u16(0);
+  return w8.out();
+}
+// Read a ZIP (stored or deflated entries). Used to bring exported worlds and frame sets back in.
+async function readZip(bytes){
+  const b=u8(bytes), dv=new DataView(b.buffer,b.byteOffset,b.byteLength); let e=b.length-22;
+  while(e>=0 && dv.getUint32(e,true)!==0x06054b50) e--; if(e<0) throw new Error('not a ZIP');
+  const n=dv.getUint16(e+10,true); let p=dv.getUint32(e+16,true); const out=[];
+  for(let i=0;i<n;i++){ const method=dv.getUint16(p+10,true), csize=dv.getUint32(p+20,true), nl=dv.getUint16(p+28,true), xl=dv.getUint16(p+30,true), cl=dv.getUint16(p+32,true), lo=dv.getUint32(p+42,true);
+    const name=new TextDecoder().decode(b.subarray(p+46,p+46+nl)); p+=46+nl+xl+cl;
+    const ds=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true), raw=b.subarray(ds,ds+csize);
+    let data; if(method===0) data=raw.slice();
+    else if(method===8){ if(typeof DecompressionStream==='undefined') throw new Error('This browser cannot unpack that ZIP.'); data=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()); }
+    else continue;
+    out.push({name, data}); }
+  return out;
+}
+function rgbaToPngBlob(data,w,h){ return encodePNG(w,h,[data],[100],'loop').then(b=>new Blob([b],{type:'image/png'})); }
+
+/* --- sprite sheets with Aseprite-style JSON --- */
+function sheetLayout(n,w,h,layout,cols,pad){
+  const c = layout==='row' ? n : layout==='column' ? 1 : clamp(cols|0||Math.ceil(Math.sqrt(n)),1,n), r=Math.ceil(n/c);
+  return {cols:c, rows:r, W:c*w+(c-1)*pad, H:r*h+(r-1)*pad, at:i=>({x:(i%c)*(w+pad), y:Math.floor(i/c)*(h+pad)})};
+}
+async function buildSheet(opts){
+  const scale=opts.scale||1, b=boardRect(), fw=b.w*scale, fh=b.h*scale, n=S.frames.length;
+  const L=sheetLayout(n,fw,fh,opts.layout,opts.cols,opts.pad|0);
+  if(L.W>EXPORT_MAX_SIDE || L.H>EXPORT_MAX_SIDE || L.W*L.H>EXPORT_MAX_AREA) throw new Error('That sheet would be bigger than browsers allow. Try a grid layout or a smaller scale.');
+  const sheet=new Uint32Array(L.W*L.H);
+  for(let i=0;i<n;i++){ const d=scaleData(frameData(i,b),b.w,b.h,scale), {x,y}=L.at(i); for(let r=0;r<fh;r++) sheet.set(d.subarray(r*fw,(r+1)*fw),(y+r)*L.W+x); }
+  const name=opts.name||'pixelforge', img=name+'.png';
+  const fr=i=>{ const {x,y}=L.at(i); return {frame:{x,y,w:fw,h:fh}, rotated:false, trimmed:false, spriteSourceSize:{x:0,y:0,w:fw,h:fh}, sourceSize:{w:fw,h:fh}, duration:S.frames[i].dur}; };
+  const frames = opts.json==='array' ? S.frames.map((_,i)=>Object.assign({filename:`${name} ${i}.png`},fr(i))) : Object.fromEntries(S.frames.map((_,i)=>[`${name} ${i}.png`,fr(i)]));
+  const json={frames, meta:{app:'PixelForge', version:'2.0', image:img, format:'RGBA8888', size:{w:L.W,h:L.H}, scale:String(scale),
+    frameTags:S.tags.map(t=>({name:t.name, from:Math.min(t.from,t.to), to:Math.max(t.from,t.to), direction:t.dir})),
+    layers:S.layers.map(l=>({name:l.name, opacity:Math.round(l.opacity*255), blendMode:l.blend})), slices:[]}};
+  return {png:await encodePNG(L.W,L.H,[sheet],[100],'loop'), json:JSON.stringify(json,null,1), name, W:L.W, H:L.H};
+}
+
+/* --- Aseprite files (.aseprite / .ase): read and write --- */
+const ASE_BLEND=['normal','multiply','screen','overlay','darken','lighten',null,null,null,null,'difference',null,null,null,null,null,'add'];
+async function parseAseprite(bytes){
+  const b=u8(bytes), dv=new DataView(b.buffer,b.byteOffset,b.byteLength);
+  if(dv.getUint16(4,true)!==0xA5E0) throw new Error('not an Aseprite file');
+  const nf=dv.getUint16(6,true), W=dv.getUint16(8,true), H=dv.getUint16(10,true), depth=dv.getUint16(12,true), hflags=dv.getUint32(14,true), tIdx=b[28];
+  if(W>MAX_DIM||H>MAX_DIM) throw new Error('That sprite is bigger than PixelForge can open.');
+  let pal=[], p=128; const layers=[], frames=[], tags=[];
+  const str=o=>{ const n=dv.getUint16(o,true); return [new TextDecoder().decode(b.subarray(o+2,o+2+n)), o+2+n]; };
+  const px=(d,i)=> depth===32 ? pack(d[i*4],d[i*4+1],d[i*4+2],d[i*4+3]) : depth===16 ? pack(d[i*2],d[i*2],d[i*2],d[i*2+1]) : (d[i]===tIdx ? 0 : (pal[d[i]]||0));
+  for(let f=0; f<nf; f++){ const fs=dv.getUint32(p,true), end=p+fs; let nch=dv.getUint16(p+6,true); const dur=dv.getUint16(p+8,true)||100, nn=dv.getUint32(p+12,true); if(nn) nch=nn;
+    const cels=[]; let q=p+16;
+    for(let c=0;c<nch && q<end;c++){ const cs=dv.getUint32(q,true), type=dv.getUint16(q+4,true), d0=q+6;
+      if(type===0x2004){ const fl=dv.getUint16(d0,true), lt=dv.getUint16(d0+2,true), lvl=dv.getUint16(d0+4,true), bm=dv.getUint16(d0+10,true), op=b[d0+12], [name]=str(d0+16);
+        layers.push({name, visible:!!(fl&1), type:lt, level:lvl, blend:ASE_BLEND[bm]||'normal', opacity:(hflags&1)?op/255:1}); }
+      else if(type===0x2005){ const li=dv.getUint16(d0,true), x=dv.getInt16(d0+2,true), y=dv.getInt16(d0+4,true), op=b[d0+6], ct=dv.getUint16(d0+7,true);
+        if(ct===1) cels.push({li, link:dv.getUint16(d0+16,true)});
+        else if(ct===0 || ct===2){ const w=dv.getUint16(d0+16,true), h=dv.getUint16(d0+18,true);
+          let data=b.subarray(d0+20,q+cs); if(ct===2) data=await zlibDecompress(data);
+          const out=new Uint32Array(w*h); for(let i=0;i<w*h;i++){ let v=px(data,i); if(op<255 && v) v=((v&0xffffff)|((Math.round((v>>>24)*op/255))<<24))>>>0; out[i]=v; }
+          cels.push({li,x,y,w,h,data:out}); } }
+      else if(type===0x2019){ const first=dv.getUint32(d0+4,true), last=dv.getUint32(d0+8,true); let o=d0+20;
+        for(let i=first;i<=last;i++){ const fl=dv.getUint16(o,true); pal[i]=pack(b[o+2],b[o+3],b[o+4],b[o+5]); o+=6; if(fl&1){ o=str(o)[1]; } } }
+      else if(type===0x0004 || type===0x0011){ const np=dv.getUint16(d0,true); let o=d0+2, idx=0;
+        for(let k=0;k<np;k++){ idx+=b[o]; let n=b[o+1]||256; o+=2; for(let i=0;i<n;i++,idx++){ const m=type===0x0011?4:1; pal[idx]=pack(Math.min(255,b[o]*m),Math.min(255,b[o+1]*m),Math.min(255,b[o+2]*m),255); o+=3; } } }
+      else if(type===0x2018){ const n=dv.getUint16(d0,true); let o=d0+10;
+        for(let k=0;k<n;k++){ const from=dv.getUint16(o,true), to=dv.getUint16(o+2,true), dir=b[o+4]; const [name,o2]=str(o+17); o=o2;
+          tags.push({name:name.slice(0,40), from, to, dir:dir===1?'reverse':(dir>=2?'pingpong':'forward')}); } }
+      q+=cs; }
+    frames.push({dur, cels}); p=end; }
+  // flatten Aseprite's layer list into image layers (groups become PixelForge groups, one level deep)
+  const imgLayers=[], groupOf=[]; let curGroup=null;
+  layers.forEach((L,i)=>{ if(L.level===0) curGroup=null; if(L.type===1){ curGroup={name:L.name.slice(0,40), visible:L.visible, opacity:L.opacity}; groupOf[i]=null; return; }
+    groupOf[i]=L.level>0?curGroup:null; if(L.type===0) imgLayers.push(i); });
+  const outLayers=imgLayers.map(li=>{ const L=layers[li], cels=frames.map((fr,fi)=>{ const c=fr.cels.find(c=>c.li===li); if(!c) return null; if(c.link!=null) return {link:c.link};
+      const full=new Uint32Array(W*H); for(let y=0;y<c.h;y++){ const yy=c.y+y; if(yy<0||yy>=H) continue; for(let x=0;x<c.w;x++){ const xx=c.x+x; if(xx>=0&&xx<W) full[yy*W+xx]=c.data[y*c.w+x]; } } return full; });
+    // a link to a frame where this layer had no cel is just empty
+    cels.forEach((c,fi)=>{ if(c && c.link!=null && (c.link>=fi || !cels[c.link] || cels[c.link].link!=null)) cels[fi]=null; });
+    return {name:L.name.slice(0,60)||'Layer', visible:L.visible, opacity:L.opacity, blend:L.blend, group:groupOf[li], cels}; });
+  return {w:W, h:H, frames:frames.map(f=>f.dur), tags, layers:outLayers, palette:depth===8?pal.filter(Boolean).map(v=>rgb2hex(v&255,(v>>>8)&255,(v>>>16)&255)):null};
+}
+async function writeAseprite(){
+  const b=boardRect(), W=b.w, H=b.h; if(W>65535||H>65535) throw new Error('too big');
+  const body=new ByteW(1<<16);
+  const chunk=(type,fill)=>{ const c=new ByteW(256); fill(c); const d=c.out(); body.u32(d.length+6); body.u16(type); body.bytes(d); };
+  const wstr=(c,s)=>{ const u=utf8(s); c.u16(u.length); c.bytes(u); };
+  const frameStarts=[];
+  for(let fi=0; fi<S.frames.length; fi++){
+    const start=body.n; frameStarts.push(start); body.u32(0); body.u16(0xF1FA); body.u16(0); body.u16(S.frames[fi].dur); body.u16(0); body.u32(0);
+    let nch=0;
+    if(fi===0){
+      chunk(0x2019,c=>{ c.u32(S.palette.length); c.u32(0); c.u32(Math.max(0,S.palette.length-1)); c.bytes(new Uint8Array(8)); S.palette.forEach(h=>{ const [r,g,bb]=rgbOf(h); c.u16(0); c.bytes([r,g,bb,255]); }); }); nch++;
+      S.layers.forEach(L=>{ chunk(0x2004,c=>{ c.u16((L.visible?1:0)|(L.locked?0:2)); c.u16(0); c.u16(0); c.u16(0); c.u16(0); c.u16(Math.max(0,ASE_BLEND.indexOf(L.blend))); c.u8(Math.round(L.opacity*255)); c.bytes([0,0,0]); wstr(c,L.name); }); nch++; });
+      if(S.tags.length){ chunk(0x2018,c=>{ c.u16(S.tags.length); c.bytes(new Uint8Array(8)); S.tags.forEach(t=>{ c.u16(Math.min(t.from,t.to)); c.u16(Math.max(t.from,t.to)); c.u8(t.dir==='reverse'?1:t.dir==='pingpong'?2:0); c.u16(0); c.bytes(new Uint8Array(6)); c.bytes([0,0,0]); c.u8(0); wstr(c,t.name); }); }); nch++; }
+    }
+    for(let li=0; li<S.layers.length; li++){ const L=S.layers[li], m=L.frames[fi]; const j=L.frames.indexOf(m);
+      if(j<fi){ chunk(0x2005,c=>{ c.u16(li); c.i16(0); c.i16(0); c.u8(255); c.u16(1); c.i16(0); c.bytes(new Uint8Array(5)); c.u16(j); }); nch++; continue; }
+      // tight box around this cel's pixels inside the board
+      let x0=Infinity,y0=Infinity,x1=-1,y1=-1; const keep=S.frame; S.frame=fi;
+      m.forEach((a,k)=>{ const bx=kcx(k)*CH, by=kcy(k)*CH; for(let p=0;p<CH_N;p++) if(a[p]){ const x=bx+(p&CH_MASK)-b.x, y=by+(p>>CH_SHIFT)-b.y; if(x<0||y<0||x>=W||y>=H) continue; if(x<x0)x0=x; if(y<y0)y0=y; if(x>x1)x1=x; if(y>y1)y1=y; } });
+      if(x1<0){ S.frame=keep; continue; }
+      const w=x1-x0+1, h=y1-y0+1, raw=new Uint8Array(w*h*4);
+      for(let y=0;y<h;y++) for(let x=0;x<w;x++){ const v=getPx(L,b.x+x0+x,b.y+y0+y), o=(y*w+x)*4; raw[o]=v&255; raw[o+1]=(v>>>8)&255; raw[o+2]=(v>>>16)&255; raw[o+3]=v>>>24; }
+      S.frame=keep;
+      const z=await zlibCompress(raw);
+      chunk(0x2005,c=>{ c.u16(li); c.i16(x0); c.i16(y0); c.u8(255); c.u16(2); c.i16(0); c.bytes(new Uint8Array(5)); c.u16(w); c.u16(h); c.bytes(z); }); nch++;
+    }
+    const size=body.n-start; body.b[start]=size&255; body.b[start+1]=(size>>8)&255; body.b[start+2]=(size>>16)&255; body.b[start+3]=(size>>>24)&255;
+    body.b[start+6]=Math.min(nch,0xFFFF)&255; body.b[start+7]=(Math.min(nch,0xFFFF)>>8)&255;
+    body.b[start+12]=nch&255; body.b[start+13]=(nch>>8)&255; body.b[start+14]=(nch>>16)&255; body.b[start+15]=(nch>>>24)&255;
+  }
+  const hd=new ByteW(128); hd.u32(128+body.n); hd.u16(0xA5E0); hd.u16(S.frames.length); hd.u16(W); hd.u16(H); hd.u16(32); hd.u32(1); hd.u16(Math.round(S.frames[0].dur)); hd.u32(0); hd.u32(0);
+  hd.u8(0); hd.bytes([0,0,0]); hd.u16(S.palette.length); hd.u8(1); hd.u8(1); hd.i16(0); hd.i16(0); hd.u16(16); hd.u16(16); while(hd.n<128) hd.u8(0);
+  const out=new Uint8Array(128+body.n); out.set(hd.out(),0); out.set(body.out(),128); return out;
+}
+
+/* --- tilemap for Tiled: cut the art into tiles, keep each different tile once --- */
+function buildTilemap(T, flips){
+  const b=boardRect(), cols=Math.ceil(b.w/T), rows=Math.ceil(b.h/T), d=frameData(S.frame,b);
+  const tiles=[], keyOf=new Map(), data=new Array(cols*rows).fill(0);
+  const cut=(tx,ty)=>{ const t=new Uint32Array(T*T); for(let y=0;y<T;y++) for(let x=0;x<T;x++){ const X=tx*T+x, Y=ty*T+y; if(X<b.w&&Y<b.h) t[y*T+x]=d[Y*b.w+X]; } return t; };
+  const flip=(t,h,v)=>{ const o=new Uint32Array(T*T); for(let y=0;y<T;y++) for(let x=0;x<T;x++) o[y*T+x]=t[(v?T-1-y:y)*T+(h?T-1-x:x)]; return o; };
+  const key=t=>{ let s=''; for(let i=0;i<t.length;i++) s+=t[i].toString(36)+','; return s; };
+  for(let ty=0;ty<rows;ty++) for(let tx=0;tx<cols;tx++){ const t=cut(tx,ty); if(!t.some(v=>v>>>24)) continue;
+    let gid=0; const variants=flips?[[0,0,0],[1,0,0x80000000],[0,1,0x40000000],[1,1,0xC0000000]]:[[0,0,0]];
+    for(const [h,v,bits] of variants){ const k=key(h||v?flip(t,h,v):t), g=keyOf.get(k); if(g){ gid=(g|bits)>>>0; break; } }
+    if(!gid){ tiles.push(t); gid=tiles.length; keyOf.set(key(t),gid); }
+    data[ty*cols+tx]=gid; }
+  const tc=Math.max(1,Math.min(16,tiles.length)), tr=Math.max(1,Math.ceil(tiles.length/tc)), img=new Uint32Array(tc*T*tr*T);
+  tiles.forEach((t,i)=>{ const ox=(i%tc)*T, oy=Math.floor(i/tc)*T; for(let y=0;y<T;y++) img.set(t.subarray(y*T,(y+1)*T),(oy+y)*tc*T+ox); });
+  return {cols, rows, data, tiles:tiles.length, img, iw:tc*T, ih:tr*T, tc};
+}
+async function tiledZip(T, flips, name){
+  const m=buildTilemap(T,flips); if(!m.tiles) throw new Error('Draw something first: there are no tiles to export.');
+  const tsImg=name+'-tiles.png';
+  const tmj={compressionlevel:-1, width:m.cols, height:m.rows, infinite:false, orientation:'orthogonal', renderorder:'right-down', tiledversion:'1.10.2', type:'map', version:'1.10',
+    tilewidth:T, tileheight:T, nextlayerid:2, nextobjectid:1,
+    layers:[{id:1, name:'Tiles', type:'tilelayer', width:m.cols, height:m.rows, x:0, y:0, opacity:1, visible:true, data:m.data}],
+    tilesets:[{firstgid:1, name, image:tsImg, imagewidth:m.iw, imageheight:m.ih, tilewidth:T, tileheight:T, tilecount:m.tiles, columns:m.tc, margin:0, spacing:0}]};
+  const png=await encodePNG(m.iw,m.ih,[m.img],[100],'loop');
+  return {zip:makeZip([{name:name+'.tmj', data:utf8(JSON.stringify(tmj,null,1))},{name:tsImg, data:png}]), tiles:m.tiles};
+}
+
+/* --- bringing frames in: build a project from plain pixel arrays and open it --- */
+function importedProject(im){
+  const W=im.w, H=im.h, groups={}, gid=new Map();
+  const toChunks=full=>{ const chunks=[]; for(let cy=0;cy*CH<H;cy++) for(let cx=0;cx*CH<W;cx++){ const a=new Uint32Array(CH_N); let any=false;
+      for(let y=0;y<CH;y++){ const gy=cy*CH+y; if(gy>=H) break; for(let x=0;x<CH;x++){ const gx=cx*CH+x; if(gx>=W) break; const v=full[gy*W+gx]; if(v){ a[(y<<CH_SHIFT)|x]=v; any=true; } } }
+      if(any) chunks.push({x:cx, y:cy, rle:rleEncode(a)}); } return chunks; };
+  const layers=im.layers.map(L=>{ let g=null; if(L.group){ if(!gid.has(L.group)){ const id='g'+(gid.size+1); gid.set(L.group,id); groups[id]={name:L.group.name, visible:L.group.visible!==false, opacity:L.group.opacity==null?1:L.group.opacity, open:true}; } g=gid.get(L.group); }
+    return {name:L.name, visible:L.visible!==false, opacity:L.opacity==null?1:L.opacity, blend:L.blend||'normal', group:g, locked:false,
+      cels:L.cels.map(c=> c && c.link!=null ? {link:c.link} : {chunks:c?toChunks(c):[]})}; });
+  return {app:'PixelForge', format:'pixelforge-project', version:FORMAT_VERSION, width:W, height:H, infinite:false, chunkSize:CH, active:Math.max(0,layers.length-1),
+    palette:im.palette&&im.palette.length?im.palette:S.palette.slice(), paletteName:im.palette&&im.palette.length?(im.title||'Imported'):S.palName,
+    frames:im.frames.map(d=>({dur:d})), frame:0, tags:im.tags||[], layers, groups};
+}
+function openImported(im, what){
+  if(im.w>MAX_DIM || im.h>MAX_DIM) throw new Error(`That is bigger than ${MAX_DIM} × ${MAX_DIM}, which is as big as PixelForge opens.`);
+  if(im.frames.length>2000) throw new Error('That has more frames than PixelForge can open.');
+  deserialize(importedProject(im)); projectHandle=null; autosave();
+  toast(`${what} opened: ${im.w} × ${im.h}, ${im.frames.length} frame${im.frames.length>1?'s':''}`);
+}
+function imageData(file){
+  return new Promise((res,rej)=>{ const url=URL.createObjectURL(file), im=new Image();
+    im.onload=()=>{ try{ const w=im.naturalWidth, h=im.naturalHeight; if(w>MAX_DIM||h>MAX_DIM) throw new Error(`That picture is bigger than ${MAX_DIM} × ${MAX_DIM}.`);
+      const c=document.createElement('canvas'); c.width=w; c.height=h; const x=c.getContext('2d'); x.drawImage(im,0,0);
+      URL.revokeObjectURL(url); res({w, h, data:new Uint32Array(x.getImageData(0,0,w,h).data.buffer)}); }catch(e){ URL.revokeObjectURL(url); rej(e); } };
+    im.onerror=()=>{ URL.revokeObjectURL(url); rej(new Error('That picture could not be read.')); }; im.src=url; });
+}
+// Cut a sprite sheet into frames of fw × fh (reading left to right, top to bottom; empty cells at the end are dropped).
+function sliceSheet(img, fw, fh, pad){
+  pad=pad|0; const cols=Math.max(1,Math.floor((img.w+pad)/(fw+pad))), rows=Math.max(1,Math.floor((img.h+pad)/(fh+pad))), frames=[];
+  for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){ const f=new Uint32Array(fw*fh); let any=false;
+    for(let y=0;y<fh;y++){ const sy=r*(fh+pad)+y; if(sy>=img.h) break; for(let x=0;x<fw;x++){ const sx=c*(fw+pad)+x; if(sx>=img.w) break; const v=img.data[sy*img.w+sx]; if(v>>>24){ f[y*fw+x]=v; any=true; } } }
+    frames.push({f,any}); }
+  while(frames.length>1 && !frames[frames.length-1].any) frames.pop();
+  return frames.map(o=>o.f);
+}
+async function importSheetFile(file, fw, fh, pad, dur){
+  const img=await imageData(file); fw=clamp(fw|0,1,img.w); fh=clamp(fh|0,1,img.h);
+  const frames=sliceSheet(img,fw,fh,pad);
+  openImported({w:fw, h:fh, frames:frames.map(()=>dur||100), layers:[{name:file.name.replace(/\.[^.]+$/,'').slice(0,60)||'Sheet', cels:frames}]}, 'Sprite sheet');
+}
+// One entry point for every file the Open button and drag-and-drop accept.
+async function openAnyFile(file){
+  const name=(file.name||'').toLowerCase(), ext=name.split('.').pop();
+  try{
+    if(ext==='json' || file.type==='application/json'){ openProjectFile(file); return; }
+    const bytes=new Uint8Array(await file.arrayBuffer());
+    const magic16=bytes.length>6 ? (bytes[4]|(bytes[5]<<8)) : 0;
+    if(magic16===0xA5E0){ const im=await parseAseprite(bytes); im.title=file.name.replace(/\.[^.]+$/,''); openImported(im,'Aseprite file'); return; }
+    if(String.fromCharCode(bytes[0],bytes[1],bytes[2])==='GIF'){ const g=decodeGIF(bytes); openImported({w:g.w, h:g.h, frames:g.delays, layers:[{name:'GIF', cels:g.frames}]}, 'GIF'); return; }
+    if(bytes[0]===0x50 && bytes[1]===0x4B){ const files=await readZip(bytes), pngs=files.filter(f=>/\.png$/i.test(f.name)).sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
+      const js=files.find(f=>/\.json$/i.test(f.name) && !/sheet|frames/i.test(f.name));
+      if(js){ const t=new TextDecoder().decode(js.data); if(/"pixelforge-project"/.test(t)){ openProjectText(t); return; } }
+      if(!pngs.length) throw new Error('That ZIP has no PNG frames or PixelForge project in it.');
+      const imgs=[]; for(const p of pngs) imgs.push(await imageData(new Blob([p.data],{type:'image/png'})));
+      const w=Math.max(...imgs.map(i=>i.w)), h=Math.max(...imgs.map(i=>i.h));
+      const frames=imgs.map(i=>{ const f=new Uint32Array(w*h); for(let y=0;y<i.h;y++) f.set(i.data.subarray(y*i.w,(y+1)*i.w),y*w); return f; });
+      openImported({w,h,frames:frames.map(()=>100),layers:[{name:'Frames',cels:frames}]},'Frames'); return; }
+    if(/^image\//.test(file.type) || /^(png|jpe?g|webp|bmp)$/.test(ext)){ const img=await imageData(file);
+      openImported({w:img.w, h:img.h, frames:[100], layers:[{name:file.name.replace(/\.[^.]+$/,'').slice(0,60)||'Picture', cels:[img.data]}]}, 'Picture'); return; }
+    // anything else: try it as a project
+    openProjectFile(file);
+  }catch(e){ toast(e.message && !/^not /.test(e.message) ? e.message : 'That file could not be opened.', true, 5000); }
+}
+
+/* --- tile mode: the drawing repeats around itself, and strokes wrap across the edges --- */
+S.tileMode=false;
+function wrapCell(x,y){ return S.tileMode && !S.infinite ? [((x%S.W)+S.W)%S.W, ((y%S.H)+S.H)%S.H] : [x,y]; }
+function drawTileRepeat(){
+  if(!S.tileMode || S.infinite || S.W*S.H>1024*1024) return;
+  const {scale,ox,oy}=S.view, s=CH*scale;
+  vctx.save(); vctx.imageSmoothingEnabled=false; vctx.globalAlpha=.55;
+  for(let dy=-1;dy<=1;dy++) for(let dx=-1;dx<=1;dx++){ if(!dx&&!dy) continue; const bx=ox+dx*S.W*scale, by=oy+dy*S.H*scale;
+    vctx.save(); vctx.beginPath(); vctx.rect(bx,by,S.W*scale,S.H*scale); vctx.clip();
+    compChunks.forEach((c,k)=>{ const px=bx+kcx(k)*s, py=by+kcy(k)*s, x0=Math.round(px), y0=Math.round(py); vctx.drawImage(c.cv,x0,y0,Math.round(px+s)-x0,Math.round(py+s)-y0); });
+    vctx.restore(); }
+  vctx.restore();
+}
+RENDER_HOOKS.unshift(drawTileRepeat);
+function setTileMode(on){
+  if(on && S.infinite){ toast('Tile mode needs a board with edges', true); on=false; }
+  S.tileMode=!!on; setSwitch($('#tileModeSw'),S.tileMode);
+  if(S.tileMode){ fitView(); const r=vCanvas.getBoundingClientRect(), cx=r.width*dpr/2, cy=r.height*dpr/2, k=1/3;
+    S.view.ox=Math.round(cx-(cx-S.view.ox)*k); S.view.oy=Math.round(cy-(cy-S.view.oy)*k); S.view.scale*=k; }
+  else fitView();
+  scheduleRender(); toast(S.tileMode?'Tile mode on: the drawing repeats, and lines wrap across the edges':'Tile mode off');
+}
+
+/* --- the dialog --- */
+function fillTagSelect(){ const sel=$('#mxRange'); const keep=sel.value; sel.innerHTML='<option value="-1">All frames</option>'+S.tags.map((t,i)=>`<option value="${i}"></option>`).join('');
+  S.tags.forEach((t,i)=>{ sel.options[i+1].textContent=`Tag: ${t.name} (${Math.min(t.from,t.to)+1}–${Math.max(t.from,t.to)+1})`; }); sel.value=[...sel.options].some(o=>o.value===keep)?keep:'-1'; }
+function mxName(){ return ($('#mxName').value||'pixelforge').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')||'pixelforge'; }
+async function runExport(kind){
+  const scale=+$('#mxScale').value||1, tag=+$('#mxRange').value, name=mxName(), btn=document.querySelector(`[data-mx="${kind}"]`);
+  if(btn) btn.disabled=true;
+  try{
+    let blob, file, desc;
+    if(kind==='gif'){ const g=gatherFrames(scale,tag); blob=new Blob([encodeGIF(g.w,g.h,g.frames,g.delays,S.loopMode)],{type:'image/gif'}); file=name+'.gif'; desc=['GIF image','image/gif','.gif']; }
+    else if(kind==='apng'){ const g=gatherFrames(scale,tag); blob=new Blob([await encodePNG(g.w,g.h,g.frames,g.delays,S.loopMode)],{type:'image/png'}); file=name+'.png'; desc=['Animated PNG','image/png','.png']; }
+    else if(kind==='webp'){ const c=flattenCanvas(scale,null); blob=await new Promise(r=>c.toBlob(r,'image/webp',1)); if(!blob || blob.type!=='image/webp') throw new Error('This browser cannot make WebP images. PNG works everywhere.'); file=name+'.webp'; desc=['WebP image','image/webp','.webp']; }
+    else if(kind==='sheet'){ const s=await buildSheet({scale, layout:$('#mxLayout').value, cols:+$('#mxCols').value, pad:+$('#mxPad').value, json:$('#mxJson').value, name});
+      blob=new Blob([makeZip([{name:name+'.png', data:s.png},{name:name+'.json', data:utf8(s.json)}])],{type:'application/zip'}); file=name+'-sheet.zip'; desc=['ZIP file','application/zip','.zip']; }
+    else if(kind==='sheetpng'){ const s=await buildSheet({scale, layout:$('#mxLayout').value, cols:+$('#mxCols').value, pad:+$('#mxPad').value, json:$('#mxJson').value, name});
+      blob=new Blob([s.png],{type:'image/png'}); file=name+'-sheet.png'; desc=['PNG image','image/png','.png']; }
+    else if(kind==='frames'){ const g=gatherFrames(scale,tag), files=[]; for(let i=0;i<g.frames.length;i++) files.push({name:`${name}-${String(i+1).padStart(3,'0')}.png`, data:await encodePNG(g.w,g.h,[g.frames[i]],[100],'loop')});
+      blob=new Blob([makeZip(files)],{type:'application/zip'}); file=name+'-frames.zip'; desc=['ZIP file','application/zip','.zip']; }
+    else if(kind==='aseprite'){ blob=new Blob([await writeAseprite()],{type:'application/octet-stream'}); file=name+'.aseprite'; desc=['Aseprite file','application/octet-stream','.aseprite']; }
+    else if(kind==='tiled'){ const T=clamp(+$('#mxTile').value||16,2,256), r=await tiledZip(T,$('#mxFlips').classList.contains('on'),name);
+      blob=new Blob([r.zip],{type:'application/zip'}); file=name+'-tiled.zip'; desc=['ZIP file','application/zip','.zip']; toast(`${r.tiles} different tiles`); }
+    const res=await saveBlobAs(blob, file, [{description:desc[0], accept:{[desc[1]]:[desc[2]]}}]);
+    if(res){ toast(`Saved ${file} (${Math.max(1,Math.round(blob.size/1024)).toLocaleString()} KB)`); celebrate(); }
+  }catch(e){ toast(e.message||'Export failed', true, 5000); }
+  finally{ if(btn) btn.disabled=false; }
+}
+INIT_HOOKS.push(()=>{
+  $('#moreExportBtn').addEventListener('click',()=>{ fillTagSelect(); openModal('#mxModal'); });
+  $('#mxClose').addEventListener('click',closeModals);
+  document.querySelectorAll('[data-mx]').forEach(b=>b.addEventListener('click',()=>runExport(b.dataset.mx)));
+  $('#mxFlips').addEventListener('click',()=>setSwitch($('#mxFlips'),!$('#mxFlips').classList.contains('on')));
+  $('#mxLayout').addEventListener('change',()=>{ $('#mxColsWrap').hidden=$('#mxLayout').value!=='grid'; });
+  $('#mxTile').value=S.grid.tile||16;
+  $('#mxSheetBtn').addEventListener('click',()=>$('#mxSheetIn').click());
+  $('#mxSheetIn').addEventListener('change',e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return;
+    importSheetFile(f, +$('#mxFW').value, +$('#mxFH').value, +$('#mxFP').value, +$('#mxFD').value).then(closeModals, err=>toast(err.message||'That sheet could not be read', true, 5000)); });
+  $('#tileModeSw').addEventListener('click',()=>setTileMode(!S.tileMode));
+  // drop any supported file on the drawing to open it
+  const st=$('#stage');
+  st.addEventListener('dragover',e=>{ if([...(e.dataTransfer&&e.dataTransfer.items)||[]].some(i=>i.kind==='file')) e.preventDefault(); });
+  st.addEventListener('drop',e=>{ const f=e.dataTransfer&&e.dataTransfer.files[0]; if(!f) return; e.preventDefault(); if(/^image\/(png|jpeg|webp|bmp)$/.test(f.type) && S.touched) pasteImageBlob(f,true); else openAnyFile(f); });
+});
+Object.assign(TEST_HOOK,{
+  exportBytes:async (kind,opts)=>{ opts=opts||{}; const scale=opts.scale||1;
+    if(kind==='gif'){ const g=gatherFrames(scale,-1); return Array.from(encodeGIF(g.w,g.h,g.frames,g.delays,S.loopMode)); }
+    if(kind==='apng'){ const g=gatherFrames(scale,-1); return Array.from(await encodePNG(g.w,g.h,g.frames,g.delays,S.loopMode)); }
+    if(kind==='aseprite') return Array.from(await writeAseprite());
+    if(kind==='sheet'){ const s=await buildSheet(Object.assign({scale, layout:'row', pad:0, json:'hash'},opts)); return {png:Array.from(s.png), json:s.json}; }
+    if(kind==='tiled'){ const r=await tiledZip(opts.tile||8,!!opts.flips,'map'); return Array.from(r.zip); }
+    if(kind==='frames'){ const g=gatherFrames(scale,-1), files=[]; for(let i=0;i<g.frames.length;i++) files.push({name:`f-${i}.png`, data:await encodePNG(g.w,g.h,[g.frames[i]],[100],'loop')}); return Array.from(makeZip(files)); } },
+  openBytes:(name,bytes,type)=>openAnyFile(new File([new Uint8Array(bytes)],name,{type:type||''})),
+  unzip:async bytes=>(await readZip(new Uint8Array(bytes))).map(f=>({name:f.name, size:f.data.length, text:/\.(json|tmj)$/.test(f.name)?new TextDecoder().decode(f.data):null})),
+  encodeGif:(w,h,frames,delays,loop)=>Array.from(encodeGIF(w,h,frames.map(f=>Uint32Array.from(f)),delays,loop)),
+  decodeGifFrames:bytes=>decodeGIF(new Uint8Array(bytes)).frames.map(f=>Array.from(f)),
+  decodeGif:bytes=>{ const g=decodeGIF(new Uint8Array(bytes)); return {w:g.w, h:g.h, frames:g.frames.length, delays:g.delays, first:Array.from(g.frames[0].slice(0,4))}; },
+  tileMode:()=>S.tileMode });
+
 /* presets in new modal */
 function buildPresets(){
   const wrap=$('#presets'); const sizes=[16,32,64,256,1024,4096];
@@ -4279,7 +4770,7 @@ function init(){
   $('#newBtn').addEventListener('click',openNewModal);
   $('#saveBtn').addEventListener('click',()=>saveProjectFile(false));
   $('#openBtn').addEventListener('click',openProject);
-  $('#fileInput').addEventListener('change',e=>{ if(e.target.files[0]) openProjectFile(e.target.files[0]); e.target.value=''; });
+  $('#fileInput').addEventListener('change',e=>{ if(e.target.files[0]) openAnyFile(e.target.files[0]); e.target.value=''; });
   $('#helpBtn').addEventListener('click',()=>openModal('#helpModal'));
   $('#helpClose').addEventListener('click',closeModals);
   $('#helpTour').addEventListener('click',()=>{ closeModals(); startTour(); });

@@ -86,6 +86,15 @@ A quick one-finger stroke that turns into a pinch is taken back, so zooming neve
 ### Export
 - **PNG** (transparent) and **JPEG** at 1× / 2× / 4× / 8× / 16×. Very big boards export at the largest scale browsers allow, and an infinite canvas exports just the area you drew on.
 - Code: **JSON**, **CSS** (`box-shadow`), **SVG**, **JS array** and standalone **HTML**, for drawings up to 256×256.
+- **GIF, sheets, Aseprite, tiles…** opens more formats:
+  - **Animated GIF** and **animated PNG**, at any scale, for all frames or one tag, following the loop mode (ping-pong and play-once included).
+  - **Each frame as a PNG** in a ZIP, and a single **WebP** picture where the browser can make one.
+  - **Sprite sheet** in one row, one column or a grid, with a gap, plus **JSON** in the Aseprite style (hash or array, with frame durations and tags), as a ZIP or the PNG alone.
+  - **Aseprite file** (`.aseprite`) with layers, blend modes, opacity, frame durations, linked frames and tags.
+  - **Tilemap for Tiled**: the art is cut into tiles, each different tile is kept once (mirrored copies can reuse a tile), and you get a tileset PNG and a `.tmj` map in a ZIP.
+- **Open** also takes GIFs (every frame), Aseprite files (`.aseprite` and `.ase`, including indexed and grayscale sprites), pictures, and ZIPs of PNG frames. Drop a file on the drawing to open it, or drop a picture to add it as a layer.
+- **Bring in a sprite sheet**: pick an image, give the frame size, gap and frame time, and it becomes frames.
+- **Tile mode** (in the rulers menu) shows the drawing repeated around itself, and strokes wrap across the edges, for seamless textures.
 
 ---
 
@@ -151,6 +160,7 @@ Plain HTML, CSS and JavaScript: no frameworks, no libraries, no CDN, no web font
 - The first 16 default swatches and the **PICO-8** preset are the PICO-8 palette by Lexaloffle Games.
 - **Sweetie 16** by GrafxKid, **Endesga 32** by ENDESGA, the **Game Boy (green)** preset is the default palette of the bgb emulator, and the **NES** preset uses the Nintendo Entertainment System colours as listed on [Lospec](https://lospec.com/palette-list/nintendo-entertainment-system). Colour values were checked against their Lospec pages.
 - **PixelForge Cozy 12** is original to PixelForge.
+- The GIF, PNG/APNG, ZIP, Aseprite and Tiled writers and readers are written for PixelForge from the public format descriptions (GIF89a, the PNG and APNG specifications, PKWARE's ZIP note, Aseprite's file-format document and Tiled's JSON map format). No outside code is included.
 - The textures, patterns and dither use PixelForge's own drawings; the dither follows the standard 4×4 Bayer ordered-dither matrix (a public mathematical method).
 
 ## 📄 License
