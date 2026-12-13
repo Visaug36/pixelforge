@@ -24,7 +24,7 @@ test('templates, parts, colours and views change the drawing', async ({ page }) 
   const knight = await page.evaluate(() => window.PixelForge.charFrame('idle', 0, 'right'));
   expect(knight.px).not.toEqual(base.px);
   await page.locator('[data-chtab="chColors"]').click();
-  await page.locator('.cc-row', { hasText: 'Clothes' }).first().locator('.cc-sw button').nth(2).click();
+  await page.locator('.cc-row', { hasText: 'Clothes 2' }).locator('.cc-sw button').nth(2).click();   // the knight's cape and legs
   const recoloured = await page.evaluate(() => window.PixelForge.charFrame('idle', 0, 'right'));
   expect(recoloured.px).not.toEqual(knight.px);
   await page.selectOption('#charView', 'top4');
