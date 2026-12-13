@@ -643,6 +643,7 @@ button.lo-chip:hover{box-shadow:inset 0 0 0 2px var(--accent)}
 .keys-list{max-height:52vh; overflow:auto; display:flex; flex-direction:column; gap:2px; margin:10px 0}
 .key-row{display:grid; grid-template-columns:1fr auto auto auto; gap:6px; align-items:center; padding:5px 8px; border-radius:8px}.key-row:nth-child(odd){background:var(--raise)}
 .key-row.listening kbd{outline:2px solid var(--accent)}.key-row small{color:var(--faint)}
+.hist-panel[hidden]{display:none}
 .hist-panel{position:fixed; right:12px; top:64px; z-index:60; width:270px; max-height:min(70vh,560px); display:flex; flex-direction:column; border-radius:14px; background:var(--panel); box-shadow:0 10px 30px rgba(0,0,0,.35), inset 0 0 0 2px var(--stroke)}
 .hp-head{display:flex; align-items:center; gap:8px; padding:10px 12px; border-bottom:2px solid var(--stroke)}.hp-head .lo-x{margin-left:auto}
 .hp-list{overflow:auto; padding:6px; display:flex; flex-direction:column; gap:2px}
@@ -1229,7 +1230,7 @@ html[data-focus="strong"] :focus-visible{outline:3px solid var(--accent-text)!im
   <div class="rp-grid" id="recentList"></div>
   <div class="modal-acts"><button class="tbtn primary" id="recentClose">Close</button></div></div></div>
 
-<aside class="lib-panel" id="libPanel" aria-label="Asset library">
+<aside class="lib-panel" id="libPanel" aria-label="Asset library" inert>
   <div class="lib-head"><svg class="ic"><use href="#i-lib"/></svg><span class="lib-title">Library</span><span class="faint" id="libCount"></span><span class="spacer"></span>
     <button class="tbtn ghost icon" id="libClose" aria-label="Close the library"><svg><use href="#i-clear"/></svg></button></div>
   <div class="lib-tools"><button class="tbtn primary sm" id="libNewSprite">New sprite</button><button class="tbtn sm" id="libNewFolder">New folder</button><button class="tbtn sm" id="mapNewBtn">New map</button><button class="tbtn sm" id="charNewBtn">New character</button><button class="tbtn sm" id="bldNewBtn">New building</button><button class="tbtn sm" id="propsNewBtn">New prop</button><button class="tbtn sm" id="vxNewBtn">New voxel model</button><button class="tbtn sm" id="libImport">Add files…</button><button class="tbtn sm" id="libExportAll">Save these as a pack</button></div>
@@ -5054,7 +5055,8 @@ function deleteAsset(id){ const i=LIB.assets.findIndex(a=>a.id===id); if(i<0) re
   const wasActive=id===LIB.activeId; LIB.assets.splice(i,1); docCache.delete(id);
   if(wasActive){ const next=LIB.assets.find(a=>a.type==='sprite'); LIB.activeId=null; if(next){ LIB.activeId=next.id; if(next.data) deserializeDoc(next.data); else newBoardRaw(32,32,false); } else { const a=addAsset({type:'sprite',name:'Sprite 1'}); LIB.activeId=a.id; newBoardRaw(32,32,false); } }
   libChanged(id); autosave(); toast('Asset deleted'); }
-function openLibrary(on){ libOpen=on==null?!libOpen:!!on; $('#libPanel').classList.toggle('show',libOpen); $('#libBtn').setAttribute('aria-expanded',libOpen?'true':'false'); if(libOpen){ syncActive(); renderLib(); $('#libSearch').focus(); } }
+function openLibrary(on){ libOpen=on==null?!libOpen:!!on; const pnl=$('#libPanel'); pnl.classList.toggle('show',libOpen); pnl.inert=!libOpen; $('#libBtn').setAttribute('aria-expanded',libOpen?'true':'false'); if(libOpen){ syncActive(); renderLib(); $('#libSearch').focus(); }
+  else if(pnl.contains(document.activeElement)) document.activeElement.blur(); /* keys go back to the canvas once the panel is closed */ }
 function closeStudios(){ openLibrary(false); if(typeof loreFlush==='function') loreFlush(); if(typeof hideMention==='function') hideMention(); if(typeof MS!=='undefined' && MS.dirty){ clearTimeout(mapSaveT); saveMap(); } if(typeof charPending!=='undefined' && charPending) saveChar(); document.querySelectorAll('.studio.show').forEach(s=>s.classList.remove('show')); }
 
 INIT_HOOKS.push(()=>{
@@ -7417,7 +7419,7 @@ async function openRecent(){ const box=$('#recentList'); box.innerHTML='<div cla
     b.querySelector('.lo-x').addEventListener('click',async e=>{ e.stopPropagation(); await rTx('readwrite',st=>st.delete(r.id)); openRecent(); });
     box.appendChild(b); } }
 // After a crash or a damaged autosave, offer the newest saved copy.
-async function offerCrashCopy(){ const all=await recentList(); const r=all[0]; if(!r) return;
+async function offerCrashCopy(){ const all=await recentList(); /* the newest copy saved before this start, never the fresh canvas we just opened */ const r=all.find(x=>x.id!==LIB.projectId); if(!r) return;
   confirmDialog('Open your last saved copy?', `Your autosave could not be opened. PixelForge kept a copy of “${r.name}” from ${new Date(r.updated).toLocaleString()}.`, ()=>{ if(openProjectText(r.json)) LIB.projectId=r.id; }); }
 
 /* --- motion, focus, buddy, sounds --- */

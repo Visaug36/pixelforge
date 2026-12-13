@@ -76,7 +76,12 @@ test('comfort settings: motion, focus rings, sounds off by default, and a skip l
   await page.locator('#setFocus').click();
   expect(await page.evaluate(() => document.documentElement.dataset.focus)).toBe('strong');
   await page.locator('#settingsClose').click();
-  await page.evaluate(() => document.activeElement && document.activeElement.blur());
-  await page.keyboard.press('Tab');
+  // The skip link is the first thing on the page, so it is the first stop for Tab, and it shows itself when focused.
+  // (Browsers carry on Tab from the last button used, so focus it directly rather than tabbing from the settings.)
+  expect(await page.evaluate(() => document.body.firstElementChild.className)).toBe('skip-link');
+  await page.locator('.skip-link').focus();
   await expect(page.locator('.skip-link')).toBeFocused();
+  expect((await page.locator('.skip-link').boundingBox()).y).toBeGreaterThanOrEqual(0);
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.skip-link')).not.toBeFocused();
 });
