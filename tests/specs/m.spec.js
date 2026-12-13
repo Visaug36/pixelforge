@@ -1,7 +1,7 @@
 // Stage M: Worlds dashboard. Templates, the overview, search, moving things between worlds,
 // backup and restore, duplicating, the library's world filter, and old projects getting a world.
 const { test } = require('@playwright/test');
-const { openApp, dismissStart, expect } = require('./helpers');
+const { openApp, reopen, NO_FS_PICKER, dismissStart, expect } = require('./helpers');
 const PF = (page, fn, arg) => page.evaluate(fn, arg);
 
 test('a new world from a template has a map, characters, lore and a story', async ({ page }) => {
@@ -41,7 +41,7 @@ test('search finds things in every world, and opening one switches world', async
 });
 
 test('move things between worlds by selecting them, then back up, restore and duplicate', async ({ page }) => {
-  await openApp(page); await dismissStart(page);
+  await openApp(page, { init: NO_FS_PICKER }); await dismissStart(page);
   const ids = await PF(page, () => { const P = window.PixelForge; const a = P.newWorld('Alpha', 'platformer'); const b = P.newWorld('Beta', 'empty'); return { a, b }; });
   await PF(page, id => window.PixelForge.openWorlds(id), ids.a);
   await page.locator('.wd-it', { hasText: 'Slime' }).filter({ has: page.locator('input[type=checkbox]') }).first().locator('input[type=checkbox]').check();
@@ -64,7 +64,7 @@ test('worlds survive save and open, and old projects get one world', async ({ pa
   await openApp(page); await dismissStart(page);
   await PF(page, () => window.PixelForge.newWorld('Ardent', 'fantasy'));
   const saved = await page.evaluate(() => JSON.stringify(window.PixelForge.serialize()));
-  await page.reload(); await dismissStart(page).catch(() => {});
+  page = await reopen(page); await dismissStart(page).catch(() => {});
   await page.evaluate(t => window.PixelForge.openBytes('p.json', Array.from(new TextEncoder().encode(t)), 'application/json'), saved);
   await expect.poll(async () => (await PF(page, () => window.PixelForge.worlds())).map(w => w.name)).toEqual(['My world', 'Ardent']);
   const old = JSON.parse(saved); delete old.library.worlds; delete old.library.world; old.library.assets.forEach(a => delete a.world);

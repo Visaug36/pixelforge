@@ -1,6 +1,6 @@
 // Stage G: one project, many assets; the library panel; packs; changes reach the assets that use them.
 const { test } = require('@playwright/test');
-const { openApp, dismissStart, cellPoint, pointer, pixel, info, expect } = require('./helpers');
+const { openApp, dismissStart, cellPoint, pointer, pixel, info, expect, reopen } = require('./helpers');
 
 async function dot(page, x, y) { const p = await cellPoint(page, x, y); await pointer(page, 'pointerdown', p.x, p.y); await pointer(page, 'pointerup', p.x, p.y); }
 const lib = page => page.evaluate(() => window.PixelForge.library());
@@ -17,7 +17,7 @@ test('sprites live side by side in one project and survive save and open', async
   expect((await pixel(page, 3, 3))[3]).toBe(255);
   expect(await page.evaluate(id => window.PixelForge.spritePixel(id, 1, 1), tree)).toEqual([255, 90, 60, 255]);
   const saved = await page.evaluate(() => JSON.stringify(window.PixelForge.serialize()));
-  await page.reload(); await dismissStart(page).catch(() => {});
+  page = await reopen(page); await dismissStart(page).catch(() => {});
   await page.evaluate(t => window.PixelForge.openBytes('p.json', Array.from(new TextEncoder().encode(t)), 'application/json'), saved);
   await expect.poll(async () => (await lib(page)).assets.length).toBe(2);
   expect((await lib(page)).assets.map(a => a.name)).toEqual(['Sprite 1', 'Tree']);
