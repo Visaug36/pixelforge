@@ -1,12 +1,12 @@
 // Stage N: export everything. Lore and stories as PDF, Markdown, HTML and JSON; printable character cards;
 // a world as a ZIP of folders, a world book PDF and an offline HTML wiki; and adding each of them back.
 const { test } = require('@playwright/test');
-const { openApp, dismissStart, expect } = require('./helpers');
+const { openApp, NO_FS_PICKER, dismissStart, expect } = require('./helpers');
 const PF = (page, fn, arg) => page.evaluate(fn, arg);
 const latin = a => Buffer.from(a).toString('latin1');
 
 test('a lore entry exports as PDF, Markdown, HTML and JSON from its side panel', async ({ page }) => {
-  await openApp(page); await dismissStart(page);
+  await openApp(page, { init: NO_FS_PICKER }); await dismissStart(page);
   await PF(page, () => window.PixelForge.newWorld('Ardent', 'fantasy'));
   const hero = await PF(page, () => window.PixelForge.library().assets.find(a => a.name === 'Sir Bram' && a.type === 'lore').id);
   await PF(page, id => window.PixelForge.openLore(id), hero);
@@ -23,7 +23,7 @@ test('a lore entry exports as PDF, Markdown, HTML and JSON from its side panel',
 });
 
 test('stories export, and character cards print from the Character Studio', async ({ page }) => {
-  await openApp(page); await dismissStart(page);
+  await openApp(page, { init: NO_FS_PICKER }); await dismissStart(page);
   await PF(page, () => window.PixelForge.newWorld('Ardent', 'fantasy'));
   const story = await PF(page, () => window.PixelForge.library().assets.find(a => a.type === 'story').id);
   await PF(page, id => window.PixelForge.openAsset(id), story);
@@ -38,7 +38,7 @@ test('stories export, and character cards print from the Character Studio', asyn
 });
 
 test('a world exports as a ZIP, a world book and a wiki, and each comes back in', async ({ page }) => {
-  await openApp(page); await dismissStart(page);
+  await openApp(page, { init: NO_FS_PICKER }); await dismissStart(page);
   const wid = await PF(page, () => window.PixelForge.newWorld('Ardent', 'fantasy'));
   await PF(page, id => window.PixelForge.openWorlds(id), wid);
   const dl = page.waitForEvent('download'); await page.locator('[data-wx="zip"]').click(); expect((await dl).suggestedFilename()).toBe('Ardent.zip');
@@ -59,7 +59,7 @@ test('a world exports as a ZIP, a world book and a wiki, and each comes back in'
 });
 
 test('the offline wiki works on its own with no network', async ({ page }) => {
-  await openApp(page); await dismissStart(page);
+  await openApp(page, { init: NO_FS_PICKER }); await dismissStart(page);
   const wid = await PF(page, () => window.PixelForge.newWorld('Ardent', 'fantasy'));
   const wiki = await PF(page, id => window.PixelForge.exportCapture('world', id, 'wiki', 'text'), wid);
   const requests = []; page.on('request', r => { if (!r.url().startsWith('data:') && !r.url().startsWith('about:')) requests.push(r.url()); });
