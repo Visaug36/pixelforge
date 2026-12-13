@@ -1,0 +1,12 @@
+{
+  "name": "pixelforge-tests",
+  "private": true,
+  "description": "Dev-only browser tests for PixelForge. Not needed to use the app.",
+  "scripts": {
+    "test": "playwright test",
+    "test:chromium": "playwright test --project=chromium"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0"
+  }
+}
