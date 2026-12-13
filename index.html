@@ -262,6 +262,10 @@ svg.pxi{shape-rendering:crispEdges}
 .cc-list{display:flex; flex-direction:column; gap:8px}.cc-row{display:grid; grid-template-columns:78px 40px 1fr; align-items:center; gap:8px; font-size:13px}
 .cc-sw{display:flex; flex-wrap:wrap; gap:3px}.cc-sw button{width:18px; height:18px; border-radius:5px; border:1px solid rgba(0,0,0,.4); cursor:pointer; padding:0}
 @media (max-width:760px){ .ch-body{grid-template-columns:1fr; grid-template-rows:auto 1fr} #charBig{width:min(48vw,260px); height:auto} .cd-cv{width:56px; height:56px} }
+#vxCanvas{position:absolute; inset:0; width:100%; height:100%; touch-action:none; cursor:crosshair; background:radial-gradient(ellipse at 50% 30%, rgba(255,255,255,.06), transparent 70%)}
+#vxStage.posing #vxCanvas{cursor:grab}
+.vx-nogl{position:absolute; inset:0; display:grid; place-items:center; padding:30px; text-align:center; color:var(--faint)}
+.vx-pal{display:flex; flex-wrap:wrap; gap:3px}.vx-sw{width:22px; height:22px; border-radius:6px; border:2px solid rgba(0,0,0,.35); cursor:pointer; padding:0}.vx-sw.on{outline:2px solid var(--accent); outline-offset:1px}
 .grp-tag{font:700 9px var(--mono); padding:2px 6px; border-radius:6px; background:rgba(var(--accent-rgb),.2); color:var(--text); white-space:nowrap; max-width:70px; overflow:hidden; text-overflow:ellipsis}
 .grp-tag.off{opacity:.45; text-decoration:line-through}
 .pop-menu{position:fixed; z-index:70; width:270px; display:none; flex-direction:column; gap:10px; padding:14px; border-radius:var(--r-lg); background:var(--panel); box-shadow:var(--card-shadow); color:var(--text)}
@@ -985,17 +989,51 @@ kbd{font:700 11px var(--mono); padding:4px 8px; border-radius:7px; color:var(--t
   </div>
 </section>
 
+<!-- ============ VOXEL STUDIO ============ -->
+<section class="studio" id="vxStudio" aria-label="Voxel Studio">
+  <header class="st-head"><button class="tbtn ghost" id="vxBack" aria-label="Back to drawing"><svg><use href="#i-pencil"/></svg><span class="lbl">Draw</span></button>
+    <span class="st-title">Voxel</span><span class="st-name" id="vxName"></span><span class="faint" id="vxCount"></span><span class="spacer"></span>
+    <button class="tbtn sm" id="vxSize">Size…</button><button class="tbtn sm" id="vxModeBtn">Pose and animate</button>
+    <button class="tbtn ghost icon" id="vxUndo" aria-label="Undo"><svg><use href="#i-undo"/></svg></button><button class="tbtn ghost icon" id="vxRedo" aria-label="Redo"><svg><use href="#i-redo"/></svg></button></header>
+  <div class="st-body">
+    <nav class="st-tools" id="vxTools" aria-label="Voxel tools">
+      <button data-vtool="add" title="Add voxels (B)" aria-label="Add voxels"><svg><use href="#i-plus"/></svg></button>
+      <button data-vtool="erase" title="Remove voxels (E, or hold Alt)" aria-label="Remove voxels"><svg><use href="#i-eraser"/></svg></button>
+      <button data-vtool="paint" title="Paint voxels (P)" aria-label="Paint voxels"><svg><use href="#i-pencil"/></svg></button>
+      <button data-vtool="fill" title="Fill same colour (G)" aria-label="Fill"><svg><use href="#i-fill"/></svg></button>
+      <button data-vtool="box" title="Box: click two corners (U); Alt removes" aria-label="Box"><svg><use href="#i-rect"/></svg></button>
+      <button data-vtool="line" title="Line: click two ends (L)" aria-label="Line"><svg><use href="#i-line"/></svg></button>
+      <button data-vtool="pick" title="Pick a colour (I)" aria-label="Pick a colour"><svg><use href="#i-dropper"/></svg></button>
+      <button data-vtool="orbit" title="Orbit (O). Right-drag orbits with any tool; Shift pans; wheel or pinch zooms" aria-label="Orbit"><svg><use href="#i-rotate"/></svg></button>
+    </nav>
+    <div class="st-stage" id="vxStage"><canvas id="vxCanvas" aria-label="Voxel view"></canvas><div class="vx-nogl" id="vxNoGL" hidden>This browser can't show 3D (WebGL is off or missing). The rest of PixelForge still works.</div></div>
+    <aside class="st-side">
+      <div class="pm-lbl">Colours</div><div class="vx-pal" id="vxPal"></div><div class="row wrap" style="gap:6px"><button class="tbtn sm" id="vxUsePal">Use the drawing palette</button><span class="faint">Double-click a colour to change it.</span></div>
+      <div class="row wrap" style="gap:12px"><label class="tl-f">Mirror X <button class="switch" id="vxMirX" role="switch" aria-label="Mirror left and right"></button></label><label class="tl-f">Mirror Z <button class="switch" id="vxMirZ" role="switch" aria-label="Mirror front and back"></button></label></div>
+      <div class="pm-lbl">Parts</div><div class="ml-list" id="vxParts"></div><div class="row wrap" style="gap:6px"><button class="tbtn sm" id="vxAddPart">Add part</button><button class="tbtn sm" id="vxDelPart">Remove part</button></div>
+      <div id="vxPose" hidden class="mo-box"><div class="pm-lbl">Pose the selected part</div>
+        <label class="tl-f">Tilt <input type="range" class="range" id="vxRx" min="-180" max="180" value="0"></label><label class="tl-f">Turn <input type="range" class="range" id="vxRy" min="-180" max="180" value="0"></label><label class="tl-f">Roll <input type="range" class="range" id="vxRz" min="-180" max="180" value="0"></label>
+        <label class="tl-f">Pivot <input class="inp" id="vxPivot" style="width:120px" aria-label="Pivot point x, y, z"></label>
+        <div class="row wrap" style="gap:6px; align-items:center"><button class="tbtn sm" id="vxPrev">‹</button><span class="faint" id="vxFrameLbl"></span><button class="tbtn sm" id="vxNext">›</button><button class="tbtn sm" id="vxAddFrame">Add pose</button><button class="tbtn sm" id="vxDelFrame">Remove pose</button><button class="tbtn sm" id="vxPlay">Play</button></div></div>
+      <div class="pm-lbl">Render to pixel art</div><div class="row wrap" style="gap:6px; align-items:center"><select class="sel" id="vxSprSize" style="flex:0 0 76px" aria-label="Sprite size"><option>16</option><option>24</option><option selected>32</option><option>48</option><option>64</option></select>
+        <select class="sel" id="vxAngles" style="flex:0 0 auto" aria-label="Angles"><option value="iso4">4 isometric angles</option><option value="iso8">8 angles</option><option value="side4">4 side angles</option><option value="top">From the top</option></select></div>
+      <div class="row wrap" style="gap:10px"><label class="tl-f">Outline <button class="switch on" id="vxOutline" role="switch" aria-checked="true" aria-label="Outline"></button></label><label class="tl-f">Every pose <button class="switch on" id="vxAllPoses" role="switch" aria-checked="true" aria-label="Every pose"></button></label><button class="tbtn primary sm" id="vxToSprite">Make sprites</button></div>
+      <div class="pm-lbl">Export</div><div class="row wrap" style="gap:6px"><button class="tbtn sm" data-vxexp="vox">.vox</button><button class="tbtn sm" data-vxexp="obj">.obj</button><button class="tbtn sm" data-vxexp="glb">.glb</button><button class="tbtn sm" data-vxexp="png">PNG render</button></div>
+    </aside>
+  </div>
+</section>
+
 <!-- ============ ASSET LIBRARY ============ -->
 <aside class="lib-panel" id="libPanel" aria-label="Asset library">
   <div class="lib-head"><svg class="ic"><use href="#i-lib"/></svg><span class="lib-title">Library</span><span class="faint" id="libCount"></span><span class="spacer"></span>
     <button class="tbtn ghost icon" id="libClose" aria-label="Close the library"><svg><use href="#i-clear"/></svg></button></div>
-  <div class="lib-tools"><button class="tbtn primary sm" id="libNewSprite">New sprite</button><button class="tbtn sm" id="libNewFolder">New folder</button><button class="tbtn sm" id="mapNewBtn">New map</button><button class="tbtn sm" id="charNewBtn">New character</button><button class="tbtn sm" id="bldNewBtn">New building</button><button class="tbtn sm" id="propsNewBtn">New prop</button><button class="tbtn sm" id="libImport">Add files…</button><button class="tbtn sm" id="libExportAll">Save these as a pack</button></div>
+  <div class="lib-tools"><button class="tbtn primary sm" id="libNewSprite">New sprite</button><button class="tbtn sm" id="libNewFolder">New folder</button><button class="tbtn sm" id="mapNewBtn">New map</button><button class="tbtn sm" id="charNewBtn">New character</button><button class="tbtn sm" id="bldNewBtn">New building</button><button class="tbtn sm" id="propsNewBtn">New prop</button><button class="tbtn sm" id="vxNewBtn">New voxel model</button><button class="tbtn sm" id="libImport">Add files…</button><button class="tbtn sm" id="libExportAll">Save these as a pack</button></div>
   <div class="lib-filter"><input class="inp" id="libSearch" placeholder="Search names, tags, folders" aria-label="Search the library">
     <select class="sel" id="libType" aria-label="Kind of asset"></select><select class="sel" id="libTag" aria-label="Tag"></select></div>
   <div class="lib-body"><nav class="lib-folders" id="libFolders" aria-label="Folders"></nav><div class="lib-grid" id="libGrid"></div></div>
 </aside>
 <div class="pop-menu lib-menu" id="libMenu" role="menu"></div>
-<input type="file" id="libInput" multiple accept=".json,.gif,.aseprite,.ase,image/*" style="display:none">
+<input type="file" id="libInput" multiple accept=".json,.gif,.aseprite,.ase,.vox,image/*" style="display:none">
 <div class="scrim" id="propModal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="propName">
   <h3><svg><use href="#i-heart"/></svg><span id="propName">Prop</span></h3>
   <div class="row wrap" style="gap:10px; align-items:center"><select class="sel" id="propKind" aria-label="Kind of prop" style="flex:0 0 auto"></select><select class="sel" id="propSize" aria-label="Size" style="flex:0 0 auto"><option value="16">16 × 16</option><option value="24">24 × 24</option><option value="32" selected>32 × 32</option><option value="48">48 × 48</option></select></div>
@@ -4732,6 +4770,7 @@ async function exportPack(ids, name){
 }
 async function importIntoLibrary(file){
   const name=file.name||''; const bytes=new Uint8Array(await file.arrayBuffer());
+  if(/\.vox$/i.test(name) || String.fromCharCode(bytes[0],bytes[1],bytes[2],bytes[3])==='VOX '){ addAsset({type:'voxel', name:name.replace(/\.vox$/i,'').slice(0,80)||'Voxel model', folder:'Voxels', data:parseVox(bytes)}); toast('Added the voxel model'); return; }
   if(/\.json$/i.test(name) || bytes[0]===0x7B){ const o=JSON.parse(new TextDecoder().decode(bytes));
     if(o.format==='pixelforge-pack'){ const n=importPack(o); toast(`Added ${n} asset${n===1?'':'s'}`); return; }
     if(o.format==='pixelforge-project' || o.layers){ migrateProject(o); addAsset({type:'sprite', name:name.replace(/\.json$/i,'')||'Imported', data:o}); if(o.library){ const n=importPack({format:'pixelforge-pack', assets:(o.library.assets||[]).filter(a=>!a.active)}); toast(`Added the project and ${n} more assets`); } else toast('Added to the library'); return; } }
@@ -5739,6 +5778,334 @@ Object.assign(TEST_HOOK,{ newBuilding:kind=>{ const d=starterBuilding(kind||'hou
   starterProps:()=>{ ensureStarterProps(); return LIB.assets.filter(a=>a.type==='prop').length; }, propPixels:(kind,colors,size)=>{ const p=drawProp({kind,size:size||32,colors:colors||{}}); let n=0; for(const v of p) if(v>>>24) n++; return {filled:n, px:Array.from(p)}; },
   openProp:id=>openProp(assetById(id)), propVariant:()=>propVariant(), stampBuilding:(id,x,y)=>stampBuilding(id,x,y), buildingSize:id=>{ const c=buildingRender(assetById(id)); return c?[c.width,c.height]:null; } });
 
+/* ============================ STAGE K: VOXEL 3D STUDIO ============================ */
+/* Pixel art in 3D, rendered with a small hand-written WebGL renderer (no libraries): per-face shading,
+   soft ambient occlusion at every corner, a ground grid, orbit/zoom/pan with mouse or touch. Models have
+   parts that can be posed and animated, render to 2D sprites from 4 or 8 angles, and export to
+   MagicaVoxel .vox, .obj (+ .mtl) and .glb. */
+const VX_MAX=128;
+const vkey=(x,y,z)=>x|(y<<8)|(z<<16), vx=k=>k&255, vy=k=>(k>>8)&255, vz=k=>(k>>16)&255;
+function newVoxData(size, palette){ const n=size||32; return {size:[n,n,n], palette:(palette&&palette.length?palette:DEFAULT_PALETTE).slice(0,255).map(h=>h.slice(0,7)),
+  parts:[{id:newId('p'), name:'Body', visible:true, pivot:[n/2,0,n/2], vox:[]}], frames:[{dur:200, rot:{}}], mirror:{x:false, z:false}}; }
+// Stored parts keep voxels as [x,y,z,c, ...]; open parts keep a Map.
+function voxOpen(d){ const m=JSON.parse(JSON.stringify(d)); m.parts.forEach(p=>{ const mp=new Map(); for(let i=0;i+3<p.vox.length;i+=4) mp.set(vkey(p.vox[i],p.vox[i+1],p.vox[i+2]),p.vox[i+3]); p.map=mp; delete p.vox; }); m.frames=m.frames&&m.frames.length?m.frames:[{dur:200,rot:{}}]; m.mirror=m.mirror||{x:false,z:false}; return m; }
+function voxPack(m){ return Object.assign({},m,{parts:m.parts.map(p=>{ const v=[]; p.map.forEach((c,k)=>v.push(vx(k),vy(k),vz(k),c)); const o=Object.assign({},p,{vox:v}); delete o.map; return o; })}); }
+
+/* --- tiny matrix helpers (column-major, like WebGL) --- */
+const M4={ id:()=>[1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1],
+  mul(a,b){ const o=new Array(16); for(let c=0;c<4;c++) for(let r=0;r<4;r++){ let s=0; for(let k=0;k<4;k++) s+=a[k*4+r]*b[c*4+k]; o[c*4+r]=s; } return o; },
+  persp(f,asp,n,fa){ const t=1/Math.tan(f/2); return [t/asp,0,0,0, 0,t,0,0, 0,0,(fa+n)/(n-fa),-1, 0,0,2*fa*n/(n-fa),0]; },
+  ortho(l,r,b,t,n,f){ return [2/(r-l),0,0,0, 0,2/(t-b),0,0, 0,0,-2/(f-n),0, -(r+l)/(r-l),-(t+b)/(t-b),-(f+n)/(f-n),1]; },
+  look(e,c,u){ let z=[e[0]-c[0],e[1]-c[1],e[2]-c[2]]; const zl=Math.hypot(...z); z=z.map(v=>v/zl); let x=[u[1]*z[2]-u[2]*z[1],u[2]*z[0]-u[0]*z[2],u[0]*z[1]-u[1]*z[0]]; const xl=Math.hypot(...x)||1; x=x.map(v=>v/xl);
+    const y=[z[1]*x[2]-z[2]*x[1],z[2]*x[0]-z[0]*x[2],z[0]*x[1]-z[1]*x[0]]; return [x[0],y[0],z[0],0, x[1],y[1],z[1],0, x[2],y[2],z[2],0, -(x[0]*e[0]+x[1]*e[1]+x[2]*e[2]),-(y[0]*e[0]+y[1]*e[1]+y[2]*e[2]),-(z[0]*e[0]+z[1]*e[1]+z[2]*e[2]),1]; },
+  tr(x,y,z){ return [1,0,0,0, 0,1,0,0, 0,0,1,0, x,y,z,1]; },
+  rx(a){ const c=Math.cos(a), s=Math.sin(a); return [1,0,0,0, 0,c,s,0, 0,-s,c,0, 0,0,0,1]; }, ry(a){ const c=Math.cos(a), s=Math.sin(a); return [c,0,-s,0, 0,1,0,0, s,0,c,0, 0,0,0,1]; }, rz(a){ const c=Math.cos(a), s=Math.sin(a); return [c,s,0,0, -s,c,0,0, 0,0,1,0, 0,0,0,1]; },
+  inv(m){ const a=m, o=new Array(16); const b00=a[0]*a[5]-a[1]*a[4], b01=a[0]*a[6]-a[2]*a[4], b02=a[0]*a[7]-a[3]*a[4], b03=a[1]*a[6]-a[2]*a[5], b04=a[1]*a[7]-a[3]*a[5], b05=a[2]*a[7]-a[3]*a[6],
+      b06=a[8]*a[13]-a[9]*a[12], b07=a[8]*a[14]-a[10]*a[12], b08=a[8]*a[15]-a[11]*a[12], b09=a[9]*a[14]-a[10]*a[13], b10=a[9]*a[15]-a[11]*a[13], b11=a[10]*a[15]-a[11]*a[14];
+    let det=b00*b11-b01*b10+b02*b09+b03*b08-b04*b07+b05*b06; if(!det) return M4.id(); det=1/det;
+    o[0]=(a[5]*b11-a[6]*b10+a[7]*b09)*det; o[1]=(a[2]*b10-a[1]*b11-a[3]*b09)*det; o[2]=(a[13]*b05-a[14]*b04+a[15]*b03)*det; o[3]=(a[10]*b04-a[9]*b05-a[11]*b03)*det;
+    o[4]=(a[6]*b08-a[4]*b11-a[7]*b07)*det; o[5]=(a[0]*b11-a[2]*b08+a[3]*b07)*det; o[6]=(a[14]*b02-a[12]*b05-a[15]*b01)*det; o[7]=(a[8]*b05-a[10]*b02+a[11]*b01)*det;
+    o[8]=(a[4]*b10-a[5]*b08+a[7]*b06)*det; o[9]=(a[1]*b08-a[0]*b10-a[3]*b06)*det; o[10]=(a[12]*b04-a[13]*b02+a[15]*b00)*det; o[11]=(a[9]*b02-a[8]*b04-a[11]*b00)*det;
+    o[12]=(a[5]*b07-a[4]*b09-a[6]*b06)*det; o[13]=(a[0]*b09-a[1]*b07+a[2]*b06)*det; o[14]=(a[13]*b01-a[12]*b03-a[14]*b00)*det; o[15]=(a[8]*b03-a[9]*b01+a[10]*b00)*det; return o; },
+  xf(m,v){ const x=v[0],y=v[1],z=v[2],w=v[3]==null?1:v[3]; return [m[0]*x+m[4]*y+m[8]*z+m[12]*w, m[1]*x+m[5]*y+m[9]*z+m[13]*w, m[2]*x+m[6]*y+m[10]*z+m[14]*w, m[3]*x+m[7]*y+m[11]*z+m[15]*w]; } };
+
+/* --- meshes: one quad per visible face, with ambient occlusion baked into each corner --- */
+const VX_FACES=[ // normal, then the 4 corners (as offsets from the voxel's min corner), wound counter-clockwise from outside
+  {n:[1,0,0], c:[[1,0,0],[1,1,0],[1,1,1],[1,0,1]]},{n:[-1,0,0], c:[[0,0,1],[0,1,1],[0,1,0],[0,0,0]]},
+  {n:[0,1,0], c:[[0,1,1],[1,1,1],[1,1,0],[0,1,0]]},{n:[0,-1,0], c:[[0,0,0],[1,0,0],[1,0,1],[0,0,1]]},
+  {n:[0,0,1], c:[[1,0,1],[1,1,1],[0,1,1],[0,0,1]]},{n:[0,0,-1], c:[[0,0,0],[0,1,0],[1,1,0],[1,0,0]]}];
+function buildVoxMesh(map, palette){
+  const pos=[], nrm=[], col=[], idx=[]; const has=(x,y,z)=>x>=0&&y>=0&&z>=0&&x<256&&y<256&&z<256&&map.has(vkey(x,y,z));
+  const rgb=palette.map(h=>{ const c=hex2rgb(h)||{r:255,g:0,b:255}; return [c.r/255,c.g/255,c.b/255]; });
+  map.forEach((ci,k)=>{ const x=vx(k), y=vy(k), z=vz(k), c=rgb[(ci-1)%rgb.length]||[1,0,1];
+    for(const f of VX_FACES){ const [nx,ny,nz]=f.n; if(has(x+nx,y+ny,z+nz)) continue; const base=pos.length/3, ao=[];
+      for(const [ox,oy,oz] of f.c){ pos.push(x+ox,y+oy,z+oz); nrm.push(nx,ny,nz);
+        // the two edge neighbours and the corner neighbour on the face's outer side darken this corner
+        const dd=[x+nx,y+ny,z+nz], ax=nx?[1,2]:ny?[0,2]:[0,1], off=[ox,oy,oz], s1=off[ax[0]]?1:-1, s2=off[ax[1]]?1:-1;
+        const p1=dd.slice(), p2=dd.slice(), p3=dd.slice(); p1[ax[0]]+=s1; p2[ax[1]]+=s2; p3[ax[0]]+=s1; p3[ax[1]]+=s2;
+        const a=has(p1[0],p1[1],p1[2]), b=has(p2[0],p2[1],p2[2]), cn=has(p3[0],p3[1],p3[2]);
+        const occ=a&&b?3:(a?1:0)+(b?1:0)+(cn?1:0), shade=1-occ*.17; ao.push(shade); col.push(c[0],c[1],c[2],shade); }
+      // flip the quad's diagonal when it makes the occlusion look smoother
+      if(ao[0]+ao[2]<ao[1]+ao[3]) idx.push(base+1,base+2,base+3,base+1,base+3,base); else idx.push(base,base+1,base+2,base,base+2,base+3); } });
+  return {pos:new Float32Array(pos), nrm:new Float32Array(nrm), col:new Float32Array(col), idx:pos.length/3>65535?new Uint32Array(idx):new Uint16Array(idx), n:idx.length};
+}
+
+/* --- the renderer --- */
+const VS={asset:null, m:null, part:0, tool:'add', color:1, cam:{yaw:.75, pitch:.6, dist:0, tx:0, ty:0, tz:0}, mode:'edit', frame:0, playing:false, meshes:new Map(), hover:null, drag:null, undo:[], redo:[], gl:null, prog:null, lineProg:null, dirty:false, boxA:null};
+let vxSaveT=0, vxRaf=0, vxPlayT=0;
+const VX_VS=`attribute vec3 p; attribute vec3 n; attribute vec4 c; uniform mat4 mvp; uniform mat4 model; varying vec4 vc; varying vec3 vn;
+void main(){ gl_Position=mvp*model*vec4(p,1.0); vc=c; vn=mat3(model[0].xyz,model[1].xyz,model[2].xyz)*n; }`;
+const VX_FS=`precision mediump float; varying vec4 vc; varying vec3 vn; uniform vec3 hl; uniform float flat;
+void main(){ vec3 L=normalize(vec3(.45,.85,.35)); float d=max(dot(normalize(vn),L),0.0); float fill=max(dot(normalize(vn),normalize(vec3(-.6,.2,-.5))),0.0);
+  float light=mix(.55+.4*d+.12*fill, 1.0, flat); gl_FragColor=vec4(vc.rgb*light*mix(vc.a,1.0,flat*.6)+hl,1.0); }`;
+const LN_VS=`attribute vec3 p; uniform mat4 mvp; void main(){ gl_Position=mvp*vec4(p,1.0); }`, LN_FS=`precision mediump float; uniform vec4 col; void main(){ gl_FragColor=col; }`;
+function glProgram(gl,vs,fs){ const mk=(t,src)=>{ const s=gl.createShader(t); gl.shaderSource(s,src); gl.compileShader(s); if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+  const p=gl.createProgram(); gl.attachShader(p,mk(gl.VERTEX_SHADER,vs)); gl.attachShader(p,mk(gl.FRAGMENT_SHADER,fs)); gl.linkProgram(p); if(!gl.getProgramParameter(p,gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); return p; }
+function vxInitGL(cv){ if(VS.gl) return VS.gl; let gl=null; try{ gl=cv.getContext('webgl2',{antialias:false,preserveDrawingBuffer:true})||cv.getContext('webgl',{antialias:false,preserveDrawingBuffer:true}); }catch(e){}
+  if(!gl) return null; if(!(typeof WebGL2RenderingContext!=='undefined' && gl instanceof WebGL2RenderingContext)) gl.getExtension('OES_element_index_uint');
+  try{ VS.prog=glProgram(gl,VX_VS,VX_FS); VS.lineProg=glProgram(gl,LN_VS,LN_FS); }catch(e){ return null; } VS.gl=gl; return gl; }
+function partMesh(p){ const gl=VS.gl, m=VS.meshes.get(p.id); const ver=p._ver||0; if(m && m.ver===ver && m.pal===VS.m.palette.join()) return m;
+  if(m) for(const b of ['pb','nb','cb','ib']) gl.deleteBuffer(m[b]);
+  const mesh=buildVoxMesh(p.map,VS.m.palette), mk=(t,d)=>{ const b=gl.createBuffer(); gl.bindBuffer(t,b); gl.bufferData(t,d,gl.STATIC_DRAW); return b; };
+  const o={ver, pal:VS.m.palette.join(), n:mesh.n, big:mesh.idx instanceof Uint32Array, pb:mk(gl.ARRAY_BUFFER,mesh.pos), nb:mk(gl.ARRAY_BUFFER,mesh.nrm), cb:mk(gl.ARRAY_BUFFER,mesh.col), ib:mk(gl.ELEMENT_ARRAY_BUFFER,mesh.idx)}; VS.meshes.set(p.id,o); return o; }
+function partMatrix(p, frame){ if(VS.mode==='edit' && !frame) return M4.id(); const f=frame||VS.m.frames[VS.frame%VS.m.frames.length]; const r=(f&&f.rot&&f.rot[p.id])||[0,0,0]; if(!r[0]&&!r[1]&&!r[2]) return M4.id();
+  const [px,py,pz]=p.pivot||[0,0,0], d=Math.PI/180; return M4.mul(M4.tr(px,py,pz),M4.mul(M4.ry(r[1]*d),M4.mul(M4.rx(r[0]*d),M4.mul(M4.rz(r[2]*d),M4.tr(-px,-py,-pz))))); }
+function vxCamera(W,H){ const m=VS.m, [X,Y,Z]=m.size, c=VS.cam, R=c.dist||Math.max(X,Y,Z)*1.9, tgt=[X/2+c.tx,Y*.4+c.ty,Z/2+c.tz];
+  const eye=[tgt[0]+R*Math.cos(c.pitch)*Math.sin(c.yaw), tgt[1]+R*Math.sin(c.pitch), tgt[2]+R*Math.cos(c.pitch)*Math.cos(c.yaw)];
+  return {vp:M4.mul(M4.persp(.8,W/H,.5,R*6),M4.look(eye,tgt,[0,1,0])), eye}; }
+function vxDraw(target){
+  const cv=target?target.cv:$('#vxCanvas'), gl=VS.gl; if(!gl||!VS.m) return;
+  let W, H, vp;
+  if(target){ W=target.w; H=target.h; vp=target.vp; gl.bindFramebuffer(gl.FRAMEBUFFER,target.fb); }
+  else { const r=cv.getBoundingClientRect(), d=window.devicePixelRatio||1; W=Math.max(1,Math.round(r.width*d)); H=Math.max(1,Math.round(r.height*d)); if(cv.width!==W||cv.height!==H){ cv.width=W; cv.height=H; } vp=vxCamera(W,H).vp; gl.bindFramebuffer(gl.FRAMEBUFFER,null); }
+  gl.viewport(0,0,W,H); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE);
+  gl.useProgram(VS.prog); const P=VS.prog, loc=n=>gl.getAttribLocation(P,n), uni=n=>gl.getUniformLocation(P,n);
+  gl.uniformMatrix4fv(uni('mvp'),false,new Float32Array(vp)); gl.uniform1f(uni('flat'),target&&target.flat?1:0);
+  VS.m.parts.forEach((p,i)=>{ if(!p.visible) return; const mesh=partMesh(p); if(!mesh.n) return;
+    gl.uniformMatrix4fv(uni('model'),false,new Float32Array(partMatrix(p,target&&target.frame)));
+    gl.uniform3fv(uni('hl'),!target&&VS.mode==='edit'&&VS.m.parts.length>1&&i!==VS.part?[-.12,-.12,-.12]:[0,0,0]);
+    for(const [name,buf,size] of [['p',mesh.pb,3],['n',mesh.nb,3],['c',mesh.cb,4]]){ const l=loc(name); gl.bindBuffer(gl.ARRAY_BUFFER,buf); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l,size,gl.FLOAT,false,0,0); }
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,mesh.ib); gl.drawElements(gl.TRIANGLES,mesh.n,mesh.big?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT,0); });
+  if(!target){ // ground grid and the hover box
+    const [X,,Z]=VS.m.size, lines=[]; for(let i=0;i<=X;i++) lines.push(i,0,0,i,0,Z); for(let j=0;j<=Z;j++) lines.push(0,0,j,X,0,j);
+    vxLines(lines,vp,[1,1,1,.14]);
+    if(VS.hover && VS.mode==='edit'){ const b=VS.tool==='add'||VS.tool==='box'||VS.tool==='line'?(VS.hover.place||VS.hover.cell):VS.hover.cell; if(b) vxLines(boxLines(b[0]-.0005,b[1]-.0005,b[2]-.0005,1.001),vp,[1,.84,.3,1]); }
+    if(VS.boxA){ const [a,b,c]=VS.boxA; vxLines(boxLines(a,b,c,1),vp,[.4,.9,1,1]); } }
+  if(target) gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+}
+function boxLines(x,y,z,s){ const p=[[0,0,0],[1,0,0],[1,0,1],[0,0,1],[0,1,0],[1,1,0],[1,1,1],[0,1,1]].map(([a,b,c])=>[x+a*s,y+b*s,z+c*s]), e=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]], o=[];
+  for(const [a,b] of e) o.push(...p[a],...p[b]); return o; }
+function vxLines(arr,vp,col){ const gl=VS.gl; gl.useProgram(VS.lineProg); const b=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,b); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(arr),gl.STREAM_DRAW);
+  const l=gl.getAttribLocation(VS.lineProg,'p'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l,3,gl.FLOAT,false,0,0); gl.uniformMatrix4fv(gl.getUniformLocation(VS.lineProg,'mvp'),false,new Float32Array(vp));
+  gl.uniform4fv(gl.getUniformLocation(VS.lineProg,'col'),col); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA); gl.drawArrays(gl.LINES,0,arr.length/3); gl.disable(gl.BLEND); gl.deleteBuffer(b);
+  for(let i=0;i<8;i++) if(i!==l) gl.disableVertexAttribArray(i); }
+function vxDrawSoon(){ if(!vxRaf) vxRaf=requestAnimationFrame(()=>{ vxRaf=0; vxDraw(); }); }
+
+/* --- picking: march the ray through the grid (DDA), or hit the ground --- */
+function vxAllHas(x,y,z){ for(const p of VS.m.parts) if(p.visible && p.map.has(vkey(x,y,z))) return true; return false; }
+function vxPick(sx,sy){
+  const cv=$('#vxCanvas'), r=cv.getBoundingClientRect(), W=cv.width, H=cv.height, {vp}=vxCamera(W,H), inv=M4.inv(vp);
+  const nx=(sx/r.width)*2-1, ny=1-(sy/r.height)*2, a=M4.xf(inv,[nx,ny,-1,1]), b=M4.xf(inv,[nx,ny,1,1]);
+  const o=[a[0]/a[3],a[1]/a[3],a[2]/a[3]], e=[b[0]/b[3],b[1]/b[3],b[2]/b[3]], d=[e[0]-o[0],e[1]-o[1],e[2]-o[2]], L=Math.hypot(...d); d[0]/=L; d[1]/=L; d[2]/=L;
+  const [X,Y,Z]=VS.m.size;
+  // DDA through cells
+  let t=0; const pos=o.slice(); let cx=Math.floor(pos[0]), cy=Math.floor(pos[1]), cz=Math.floor(pos[2]); const step=d.map(v=>v>0?1:-1), tD=d.map(v=>Math.abs(1/(v||1e-9)));
+  let tM=[0,1,2].map(i=>{ const c=[cx,cy,cz][i], p=pos[i]; return d[i]>0?(c+1-p)*tD[i]:(p-c)*tD[i]; }); let face=null;
+  for(let n=0;n<1024;n++){ if(cx>=0&&cy>=0&&cz>=0&&cx<X&&cy<Y&&cz<Z && vxAllHas(cx,cy,cz)) return {cell:[cx,cy,cz], place:face?[cx-face[0],cy-face[1],cz-face[2]]:null, normal:face};
+    const i=tM[0]<tM[1]?(tM[0]<tM[2]?0:2):(tM[1]<tM[2]?1:2); t=tM[i]; tM[i]+=tD[i]; if(i===0) cx+=step[0]; else if(i===1) cy+=step[1]; else cz+=step[2]; face=[0,0,0]; face[i]=step[i];
+    if(t>4000) break; }
+  // the ground plane y = 0
+  if(d[1]<0){ const tg=-o[1]/d[1], gx=Math.floor(o[0]+d[0]*tg), gz=Math.floor(o[2]+d[2]*tg); if(gx>=0&&gz>=0&&gx<X&&gz<Z) return {cell:null, place:[gx,0,gz], normal:[0,1,0]}; }
+  return null;
+}
+
+/* --- editing --- */
+function vxPart(){ return VS.m.parts[VS.part]; }
+function vxInside(x,y,z){ const [X,Y,Z]=VS.m.size; return x>=0&&y>=0&&z>=0&&x<X&&y<Y&&z<Z; }
+function vxSet(p,x,y,z,c,ch){ const cells=[[x,y,z]]; const [X,,Z]=VS.m.size; if(VS.m.mirror.x) cells.push([X-1-x,y,z]); if(VS.m.mirror.z) for(const q of cells.slice()) cells.push([q[0],q[1],Z-1-q[2]]);
+  for(const [a,b,cc] of cells){ if(!vxInside(a,b,cc)) continue; const k=vkey(a,b,cc), was=p.map.get(k)||0; if(was===c) continue; ch.push([p.id,k,was,c]); if(c) p.map.set(k,c); else p.map.delete(k); } }
+function vxCommit(ch){ if(!ch.length) return; VS.undo.push(ch); if(VS.undo.length>200) VS.undo.shift(); VS.redo=[]; vxChanged(ch); }
+function vxChanged(ch){ const ids=new Set(ch.map(c=>c[0])); VS.m.parts.forEach(p=>{ if(ids.has(p.id)) p._ver=(p._ver||0)+1; }); VS.dirty=true; vxDrawSoon(); clearTimeout(vxSaveT); vxSaveT=setTimeout(saveVox,500); $('#vxCount').textContent=vxCountText(); }
+function vxUndoStep(back){ const ch=(back?VS.undo:VS.redo).pop(); if(!ch) return; (back?VS.redo:VS.undo).push(ch); const list=back?ch.slice().reverse():ch;
+  for(const [pid,k,was,now] of list){ const p=VS.m.parts.find(q=>q.id===pid); if(!p) continue; const v=back?was:now; if(v) p.map.set(k,v); else p.map.delete(k); } vxChanged(ch); }
+function vxCountText(){ let n=0; VS.m.parts.forEach(p=>n+=p.map.size); return `${n.toLocaleString()} voxels · ${VS.m.size.join(' × ')}`; }
+function vxFloodPaint(p,start,c,ch){ const target=p.map.get(vkey(...start)); if(!target||target===c) return; const st=[start], seen=new Set();
+  while(st.length && seen.size<200000){ const [x,y,z]=st.pop(), k=vkey(x,y,z); if(seen.has(k)||p.map.get(k)!==target) continue; seen.add(k); vxSet(p,x,y,z,c,ch); st.push([x+1,y,z],[x-1,y,z],[x,y+1,z],[x,y-1,z],[x,y,z+1],[x,y,z-1]); } }
+function vxBox(p,a,b,c,ch){ for(let x=Math.min(a[0],b[0]);x<=Math.max(a[0],b[0]);x++) for(let y=Math.min(a[1],b[1]);y<=Math.max(a[1],b[1]);y++) for(let z=Math.min(a[2],b[2]);z<=Math.max(a[2],b[2]);z++) vxSet(p,x,y,z,c,ch); }
+function vxLine(p,a,b,c,ch){ const n=Math.max(Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1]),Math.abs(b[2]-a[2]))||1; for(let i=0;i<=n;i++){ const t=i/n; vxSet(p,Math.round(a[0]+(b[0]-a[0])*t),Math.round(a[1]+(b[1]-a[1])*t),Math.round(a[2]+(b[2]-a[2])*t),c,ch); } }
+function vxPointer(e){
+  const cv=$('#vxCanvas'), r=cv.getBoundingClientRect(), sx=e.clientX-r.left, sy=e.clientY-r.top;
+  if(e.type==='pointerdown'){ cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);
+    const orbit=e.button===2||e.button===1||VS.tool==='orbit'||VS.mode!=='edit'||vxSpace; if(orbit){ VS.drag={orbit:true, pan:e.shiftKey||e.button===1, sx, sy, cam:{...VS.cam}}; return; }
+    const h=vxPick(sx,sy); if(!h) { VS.drag={orbit:true, sx, sy, cam:{...VS.cam}}; return; } const p=vxPart(), ch=[];
+    if(VS.tool==='pick'){ if(h.cell){ for(const q of VS.m.parts){ const c=q.map.get(vkey(...h.cell)); if(c){ VS.color=c; renderVxPalette(); break; } } } return; }
+    if(VS.tool==='box'||VS.tool==='line'){ const at=e.altKey||VS.erase?h.cell:(h.place||h.cell); if(!at) return; if(!VS.boxA){ VS.boxA=at; vxDrawSoon(); return; } const a=VS.boxA; VS.boxA=null; (VS.tool==='box'?vxBox:vxLine)(p,a,at,e.altKey||VS.erase?0:VS.color,ch); vxCommit(ch); return; }
+    if(VS.tool==='fill'){ if(h.cell) vxFloodPaint(p,h.cell,VS.color,ch); vxCommit(ch); return; }
+    VS.drag={paint:true, ch, last:null}; vxPaintAt(h,e.altKey); return; }
+  if(e.type==='pointermove'){
+    if(VS.drag&&VS.drag.orbit){ const dx=sx-VS.drag.sx, dy=sy-VS.drag.sy, c=VS.drag.cam;
+      if(VS.drag.pan){ const k=(VS.cam.dist||Math.max(...VS.m.size)*1.9)/600; VS.cam.tx=c.tx-dx*k*Math.cos(VS.cam.yaw); VS.cam.tz=c.tz+dx*k*Math.sin(VS.cam.yaw); VS.cam.ty=c.ty+dy*k; }
+      else { VS.cam.yaw=c.yaw-dx*.01; VS.cam.pitch=clamp(c.pitch+dy*.01,-1.45,1.45); } vxDrawSoon(); return; }
+    const h=VS.mode==='edit'?vxPick(sx,sy):null; VS.hover=h; if(VS.drag&&VS.drag.paint&&h) vxPaintAt(h,e.altKey); vxDrawSoon(); return; }
+  if(e.type==='pointerup'||e.type==='pointercancel'){ const d=VS.drag; VS.drag=null; if(d&&d.paint) vxCommit(d.ch); }
+}
+function vxPaintAt(h,alt){ const p=vxPart(), ch=VS.drag.ch, erase=alt||VS.tool==='erase';
+  if(VS.tool==='add'&&!erase){ const at=h.place; if(at && (!VS.drag.last || VS.drag.last.join()!==at.join())){ VS.drag.last=at; vxSet(p,...at,VS.color,ch); vxChanged([[p.id]]); } }
+  else if(erase){ if(h.cell){ vxSet(p,...h.cell,0,ch); vxChanged([[p.id]]); } }
+  else if(VS.tool==='paint'){ if(h.cell && p.map.has(vkey(...h.cell))){ vxSet(p,...h.cell,VS.color,ch); vxChanged([[p.id]]); } } }
+let vxSpace=false;
+
+/* --- saving and the studio panels --- */
+function saveVox(){ if(!VS.asset) return; VS.asset.data=voxPack(VS.m); VS.asset.thumb=vxThumb(); touchAsset(VS.asset); autosave(); VS.dirty=false; }
+function vxThumb(){ try{ const fr=vxRenderSprites(48,'iso4',false,0,true); const c=pxToCanvas(fr[0],48); return c.toDataURL('image/png'); }catch(e){ return null; } }
+function renderVxPalette(){ const box=$('#vxPal'); box.innerHTML=''; VS.m.palette.forEach((h,i)=>{ const b=document.createElement('button'); b.className='vx-sw'+(VS.color===i+1?' on':''); b.style.background=h; b.setAttribute('aria-label','Colour '+h);
+    b.addEventListener('click',()=>{ VS.color=i+1; renderVxPalette(); }); b.addEventListener('dblclick',()=>{ const inp=document.createElement('input'); inp.type='color'; inp.value=h; inp.addEventListener('change',()=>{ VS.m.palette[i]=inp.value; VS.m.parts.forEach(p=>p._ver=(p._ver||0)+1); renderVxPalette(); vxChanged([]); saveVox(); }); inp.click(); }); box.appendChild(b); }); }
+function renderVxSide(){
+  const m=VS.m; $('#vxName').textContent=VS.asset.name; $('#vxCount').textContent=vxCountText();
+  document.querySelectorAll('#vxTools [data-vtool]').forEach(b=>b.classList.toggle('on',b.dataset.vtool===VS.tool));
+  setSwitch($('#vxMirX'),m.mirror.x); setSwitch($('#vxMirZ'),m.mirror.z);
+  const pl=$('#vxParts'); pl.innerHTML=''; m.parts.forEach((p,i)=>{ const r=document.createElement('div'); r.className='ml-row'+(i===VS.part?' on':''); r.innerHTML='<button class="ml-eye"></button><span class="ml-name"></span><span class="ml-kind"></span>';
+    r.querySelector('.ml-eye').textContent=p.visible?'👁':'–'; r.querySelector('.ml-name').textContent=p.name; r.querySelector('.ml-kind').textContent=p.map.size;
+    r.addEventListener('click',e=>{ if(e.target.closest('.ml-eye')){ p.visible=!p.visible; vxChanged([]); renderVxSide(); return; } VS.part=i; renderVxSide(); vxDrawSoon(); });
+    r.addEventListener('dblclick',async()=>{ const v=await askText('Part name',p.name); if(v){ p.name=v.slice(0,30); vxChanged([]); renderVxSide(); } }); pl.appendChild(r); });
+  const f=m.frames[VS.frame%m.frames.length], rot=(f.rot[vxPart().id]||[0,0,0]); ['vxRx','vxRy','vxRz'].forEach((id,i)=>{ $('#'+id).value=rot[i]; });
+  const pv=vxPart().pivot||[0,0,0]; $('#vxPivot').value=pv.map(v=>Math.round(v*10)/10).join(', ');
+  $('#vxFrameLbl').textContent=`Pose ${VS.frame%m.frames.length+1} of ${m.frames.length}`; $('#vxPose').hidden=VS.mode!=='pose'; $('#vxModeBtn').textContent=VS.mode==='pose'?'Back to building':'Pose and animate';
+  $('#vxStage').classList.toggle('posing',VS.mode==='pose');
+}
+function openVox(a){
+  if(VS.asset && VS.dirty) saveVox(); syncActive(); VS.asset=a; VS.m=voxOpen(a.data); VS.part=0; VS.undo=[]; VS.redo=[]; VS.mode='edit'; VS.frame=0; VS.cam={yaw:.75,pitch:.55,dist:0,tx:0,ty:0,tz:0}; VS.boxA=null; VS.meshes.clear();
+  closeStudios(); $('#vxStudio').classList.add('show');
+  const gl=vxInitGL($('#vxCanvas')); $('#vxNoGL').hidden=!!gl; if(gl) VS.meshes=new Map();
+  renderVxPalette(); renderVxSide(); requestAnimationFrame(()=>vxDraw());
+}
+async function newVox(){ const v=await askText('New voxel model','Model '+(LIB.assets.filter(a=>a.type==='voxel').length+1),'Starts as a 32 × 32 × 32 space with your current palette and a little figure to change.'); if(!v) return null;
+  const d=newVoxData(32,S.palette); starterFigure(d); const a=addAsset({type:'voxel', name:v.slice(0,80), folder:'Voxels', data:d}); openVox(a); return a; }
+// A little posable figure to start from: head, body, arms and legs as separate parts.
+function starterFigure(d){ const pal=d.palette; const ci=h=>{ let i=pal.findIndex(p=>p.toLowerCase()===h); if(i<0){ pal.push(h); i=pal.length-1; } return i+1; };
+  const skin=ci('#f6d3b3'), shirt=ci('#3f6fc0'), pants=ci('#2f3a52'), hair=ci('#5a3a26'), eye=ci('#2b2130'), boot=ci('#4a3424');
+  const [SX,SY,SZ]=d.size; const part=(name,pivot,fill)=>{ const v=[]; fill((x,y,z,c)=>{ if(x<SX&&y<SY&&z<SZ) v.push(x,y,z,c); }); return {id:newId('p'), name, visible:true, pivot, vox:v}; };
+  const box=(put,x0,y0,z0,x1,y1,z1,c)=>{ for(let x=x0;x<=x1;x++) for(let y=y0;y<=y1;y++) for(let z=z0;z<=z1;z++) put(x,y,z,typeof c==='function'?c(x,y,z):c); };
+  d.parts=[
+    part('Legs',[16,8,16],put=>{ box(put,13,0,14,15,7,17,(x,y)=>y<2?boot:pants); box(put,17,0,14,19,7,17,(x,y)=>y<2?boot:pants); }),
+    part('Body',[16,8,16],put=>box(put,12,8,13,20,15,18,shirt)),
+    part('Left arm',[11,15,16],put=>box(put,10,8,14,11,15,17,(x,y)=>y<10?skin:shirt)),
+    part('Right arm',[21,15,16],put=>box(put,21,8,14,22,15,17,(x,y)=>y<10?skin:shirt)),
+    part('Head',[16,16,16],put=>{ box(put,12,16,12,20,23,19,(x,y,z)=>y>=22||z<13||(y>=20&&(x===12||x===20))?hair:skin); put(14,19,20,eye); put(18,19,20,eye); box(put,13,16,19,19,23,19,(x,y)=>y>=22?hair:skin); put(14,19,20,eye); put(18,19,20,eye); })];
+  d.frames=[{dur:220,rot:{}},{dur:220,rot:{}}];
+  const [L,,LA,RA,H]=d.parts; d.frames[0].rot[LA.id]=[25,0,0]; d.frames[0].rot[RA.id]=[-25,0,0]; d.frames[0].rot[L.id]=[0,0,0]; d.frames[1].rot[LA.id]=[-25,0,0]; d.frames[1].rot[RA.id]=[25,0,0]; d.frames[1].rot[H.id]=[0,8,0];
+}
+
+/* --- posing and animation --- */
+function vxSetRot(i,v){ const f=VS.m.frames[VS.frame%VS.m.frames.length], id=vxPart().id; f.rot[id]=f.rot[id]||[0,0,0]; f.rot[id][i]=clamp(+v||0,-180,180); vxChanged([]); }
+function vxPlay(on){ VS.playing=on; clearTimeout(vxPlayT); $('#vxPlay').textContent=on?'Pause':'Play'; if(on){ const step=()=>{ if(!VS.playing||!$('#vxStudio').classList.contains('show')) return; VS.frame=(VS.frame+1)%VS.m.frames.length; renderVxSide(); vxDraw(); vxPlayT=setTimeout(step,VS.m.frames[VS.frame].dur||200); }; step(); } }
+
+/* --- render to pixel art: an orthographic camera, small target, read back the pixels --- */
+const VX_ANGLES={iso4:{yaws:[45,135,225,315],pitch:30,names:['front-right','back-right','back-left','front-left']},iso8:{yaws:[0,45,90,135,180,225,270,315],pitch:30,names:['s','se','e','ne','n','nw','w','sw']},
+  side4:{yaws:[0,90,180,270],pitch:0,names:['front','right','back','left']},top:{yaws:[0],pitch:89,names:['top']}};
+function vxBounds(){ let a=[1e9,1e9,1e9], b=[-1e9,-1e9,-1e9]; for(const p of VS.m.parts){ if(!p.visible) continue; p.map.forEach((c,k)=>{ const v=[vx(k),vy(k),vz(k)]; for(let i=0;i<3;i++){ if(v[i]<a[i]) a[i]=v[i]; if(v[i]+1>b[i]) b[i]=v[i]+1; } }); }
+  if(a[0]>b[0]) return {c:VS.m.size.map(s=>s/2), r:Math.max(...VS.m.size)/2}; return {c:[0,1,2].map(i=>(a[i]+b[i])/2), r:Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])/2}; }
+function vxRenderSprites(N, angles, outline, frameIdx, quick){
+  const gl=VS.gl; if(!gl) throw new Error('This browser has no WebGL, which the voxel studio needs.');
+  const A=VX_ANGLES[angles]||VX_ANGLES.iso4, {c,r}=vxBounds(), out=[], SS=2, W=N*SS;
+  const fb=gl.createFramebuffer(), tex=gl.createTexture(), rb=gl.createRenderbuffer(); gl.bindTexture(gl.TEXTURE_2D,tex); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,W,W,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+  gl.bindRenderbuffer(gl.RENDERBUFFER,rb); gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,W,W); gl.bindFramebuffer(gl.FRAMEBUFFER,fb); gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0); gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,rb);
+  const frames=frameIdx==null?VS.m.frames.map((_,i)=>i):[frameIdx], keepMode=VS.mode;
+  for(const fi of frames) for(const yaw of A.yaws){ const y=yaw*Math.PI/180, pt=A.pitch*Math.PI/180, R=r*3+10, eye=[c[0]+R*Math.cos(pt)*Math.sin(y), c[1]+R*Math.sin(pt), c[2]+R*Math.cos(pt)*Math.cos(y)];
+    const e=r*1.02, vp=M4.mul(M4.ortho(-e,e,-e,e,.1,R*3),M4.look(eye,c,Math.abs(A.pitch)>80?[0,0,-1]:[0,1,0]));
+    VS.mode='pose'; vxDraw({cv:null, w:W, h:W, vp, fb, frame:VS.m.frames[fi], flat:0}); VS.mode=keepMode;
+    gl.bindFramebuffer(gl.FRAMEBUFFER,fb); const buf=new Uint8Array(W*W*4); gl.readPixels(0,0,W,W,gl.RGBA,gl.UNSIGNED_BYTE,buf);
+    // 2x supersample down to N, keeping hard edges (majority alpha, average colour), flipped right way up
+    const px=new Uint32Array(N*N); for(let yy=0;yy<N;yy++) for(let xx=0;xx<N;xx++){ let rr=0,g=0,b=0,n=0; for(let sy=0;sy<SS;sy++) for(let sx=0;sx<SS;sx++){ const o=((W-1-(yy*SS+sy))*W+(xx*SS+sx))*4; if(buf[o+3]>127){ rr+=buf[o]; g+=buf[o+1]; b+=buf[o+2]; n++; } }
+      if(n>=2) px[yy*N+xx]=pack(rr/n|0,g/n|0,b/n|0,255); }
+    if(outline){ const oc=pack(34,28,40,255), o2=px.slice(); for(let i=0;i<N*N;i++){ if(px[i]) continue; const x=i%N, yv=(i/N)|0; if((x>0&&px[i-1])||(x<N-1&&px[i+1])||(yv>0&&px[i-N])||(yv<N-1&&px[i+N])) o2[i]=oc; } out.push(o2); } else out.push(px);
+    if(quick) break; }
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null); gl.deleteFramebuffer(fb); gl.deleteTexture(tex); gl.deleteRenderbuffer(rb);
+  if(!quick) vxDraw(); return out;
+}
+function vxToSprite(){ try{ const N=+$('#vxSprSize').value||32, ang=$('#vxAngles').value, all=$('#vxAllPoses').classList.contains('on'), A=VX_ANGLES[ang];
+  const poses=all?VS.m.frames.map((_,i)=>i):[VS.frame%VS.m.frames.length], cels=[], durs=[], tags=[];
+  A.yaws.forEach((_,ai)=>{ const from=cels.length; for(const fi of poses){ cels.push(vxRenderSprites(N,ang,$('#vxOutline').classList.contains('on'),fi)[ai]); durs.push(VS.m.frames[fi].dur||200); } tags.push({name:A.names[ai],from,to:cels.length-1,dir:'forward'}); });
+  const doc=importedProject({w:N,h:N,frames:durs,tags,layers:[{name:VS.asset.name,cels}]}); const a=addAsset({type:'sprite', name:VS.asset.name+' sprites', folder:VS.asset.folder||'Voxels', tags:['voxel-render'], meta:{fromVoxel:VS.asset.id}, data:doc});
+  toast(`Made ${a.name}: ${cels.length} frames`); return a; }catch(e){ toast(e.message||'Could not render', true, 5000); return null; } }
+
+/* --- exports: MagicaVoxel .vox, .obj + .mtl, .glb --- */
+function vxMerged(){ const all=new Map(); for(const p of VS.m.parts) if(p.visible) p.map.forEach((c,k)=>all.set(k,c)); return all; }
+function writeVox(){ const [X,Y,Z]=VS.m.size, all=vxMerged(), w=new ByteW(1<<16);
+  const size=new ByteW(12); size.u32(X); size.u32(Z); size.u32(Y);
+  const xyzi=new ByteW(4+all.size*4); xyzi.u32(all.size); all.forEach((c,k)=>{ xyzi.u8(vx(k)); xyzi.u8(vz(k)); xyzi.u8(vy(k)); xyzi.u8(Math.min(255,c)); });
+  const rgba=new ByteW(1024); for(let i=0;i<256;i++){ const h=VS.m.palette[i]; const c=h?hex2rgb(h):{r:0,g:0,b:0}; rgba.u8(c.r); rgba.u8(c.g); rgba.u8(c.b); rgba.u8(i<255?255:0); }
+  const kids=new ByteW(1<<16); const sub=(id,b)=>{ kids.str(id); kids.u32(b.length); kids.u32(0); kids.bytes(b); }; sub('SIZE',size.out()); sub('XYZI',xyzi.out()); sub('RGBA',rgba.out());
+  w.str('VOX '); w.u32(150); const kb=kids.out(); w.str('MAIN'); w.u32(0); w.u32(kb.length); w.bytes(kb); return w.out(); }
+function parseVox(bytes){ const b=u8(bytes), dv=new DataView(b.buffer,b.byteOffset,b.byteLength); if(String.fromCharCode(b[0],b[1],b[2],b[3])!=='VOX ') throw new Error('not a .vox file');
+  const p=8, models=[]; let size=null, pal=null;
+  const walk=(start,end)=>{ let q=start; while(q+12<=end){ const id=String.fromCharCode(b[q],b[q+1],b[q+2],b[q+3]), n=dv.getUint32(q+4,true), m=dv.getUint32(q+8,true), body=q+12;
+      if(id==='SIZE') size=[dv.getUint32(body,true),dv.getUint32(body+4,true),dv.getUint32(body+8,true)];
+      else if(id==='XYZI'){ const cnt=dv.getUint32(body,true), v=[]; for(let i=0;i<cnt;i++){ const o=body+4+i*4; v.push(b[o],b[o+2],b[o+1],b[o+3]); } models.push({size, v}); }
+      else if(id==='RGBA'){ pal=[]; for(let i=0;i<255;i++){ const o=body+i*4; pal.push(rgb2hex(b[o],b[o+1],b[o+2]).toLowerCase()); } }
+      if(m) walk(body+n, body+n+m); q=body+n+m; } };
+  walk(p, b.length);
+  if(!models.length) throw new Error('That .vox file has no models.');
+  const sx=Math.min(VX_MAX,Math.max(...models.map(mm=>mm.size[0]))), sy=Math.min(VX_MAX,Math.max(...models.map(mm=>mm.size[2]))), sz=Math.min(VX_MAX,Math.max(...models.map(mm=>mm.size[1])));
+  if(!pal){ pal=[]; for(let i=0;i<255;i++){ const h=(i*137.5)%360, l=30+((i*7)%50); const c=hsl2rgb(h,55,l); pal.push(rgb2hex(c.r,c.g,c.b).toLowerCase()); } }
+  return {size:[sx,sy,sz], palette:pal, parts:models.map((mm,i)=>({id:newId('p'), name:models.length>1?'Part '+(i+1):'Model', visible:true, pivot:[sx/2,0,sz/2], vox:mm.v})), frames:[{dur:200,rot:{}}], mirror:{x:false,z:false}}; }
+function vxMeshes(){ return VS.m.parts.filter(p=>p.visible&&p.map.size).map(p=>({p, mesh:buildVoxMesh(p.map,VS.m.palette), m:partMatrix(p,VS.m.frames[VS.frame%VS.m.frames.length])})); }
+function writeOBJ(name){ const used=new Set(); for(const p of VS.m.parts) if(p.visible) p.map.forEach(c=>used.add(c));
+  let obj=`# PixelForge voxel model\nmtllib ${name}.mtl\n`, mtl='# PixelForge materials\n', vi=1; [...used].sort((a,b)=>a-b).forEach(c=>{ const col=hex2rgb(VS.m.palette[c-1]||'#ff00ff'); mtl+=`newmtl c${c}\nKd ${(col.r/255).toFixed(4)} ${(col.g/255).toFixed(4)} ${(col.b/255).toFixed(4)}\nKa 0 0 0\nKs 0 0 0\nd 1\nillum 1\n\n`; });
+  for(const p of VS.m.parts){ if(!p.visible||!p.map.size) continue; obj+=`o ${p.name.replace(/\s+/g,'_')}\n`; const byC=new Map(); const has=(x,y,z)=>p.map.has(vkey(x,y,z)), M=partMatrix(p,VS.m.frames[VS.frame%VS.m.frames.length]);
+    p.map.forEach((c,k)=>{ const x=vx(k), y=vy(k), z=vz(k); for(const f of VX_FACES){ if(has(x+f.n[0],y+f.n[1],z+f.n[2])) continue; if(!byC.has(c)) byC.set(c,[]); byC.get(c).push(f.c.map(([a,b2,cc])=>M4.xf(M,[x+a,y+b2,z+cc,1]))); } });
+    byC.forEach((quads,c)=>{ obj+=`usemtl c${c}\n`; for(const q of quads){ for(const v of q) obj+=`v ${v[0]} ${v[1]} ${v[2]}\n`; obj+=`f ${vi} ${vi+1} ${vi+2} ${vi+3}\n`; vi+=4; } }); }
+  return {obj, mtl}; }
+function writeGLB(){ const parts=vxMeshes(); const bin=[], views=[], acc=[], meshes=[], nodes=[]; let off=0;
+  const push=(arr,target)=>{ const b=new Uint8Array(arr.buffer,arr.byteOffset,arr.byteLength); const pad=(4-(b.length%4))%4; bin.push(b); if(pad) bin.push(new Uint8Array(pad)); views.push({buffer:0, byteOffset:off, byteLength:b.length, target}); off+=b.length+pad; return views.length-1; };
+  for(const {p,mesh,m} of parts){ const n=mesh.pos.length/3, pos=new Float32Array(n*3), nrm=new Float32Array(n*3), col=new Float32Array(n*4);
+    for(let i=0;i<n;i++){ const v=M4.xf(m,[mesh.pos[i*3],mesh.pos[i*3+1],mesh.pos[i*3+2],1]); pos.set([v[0],v[1],v[2]],i*3); const nn=M4.xf(m,[mesh.nrm[i*3],mesh.nrm[i*3+1],mesh.nrm[i*3+2],0]); nrm.set([nn[0],nn[1],nn[2]],i*3);
+      const s=mesh.col[i*4+3]; col.set([mesh.col[i*4]*s,mesh.col[i*4+1]*s,mesh.col[i*4+2]*s,1],i*4); }
+    const mn=[1e9,1e9,1e9], mx=[-1e9,-1e9,-1e9]; for(let i=0;i<n;i++) for(let k=0;k<3;k++){ mn[k]=Math.min(mn[k],pos[i*3+k]); mx[k]=Math.max(mx[k],pos[i*3+k]); }
+    const idx=new Uint32Array(mesh.idx), a0=acc.length;
+    acc.push({bufferView:push(pos,34962), componentType:5126, count:n, type:'VEC3', min:mn, max:mx},{bufferView:push(nrm,34962), componentType:5126, count:n, type:'VEC3'},{bufferView:push(col,34962), componentType:5126, count:n, type:'VEC4'},{bufferView:push(idx,34963), componentType:5125, count:idx.length, type:'SCALAR'});
+    meshes.push({name:p.name, primitives:[{attributes:{POSITION:a0, NORMAL:a0+1, COLOR_0:a0+2}, indices:a0+3, material:0}]}); nodes.push({name:p.name, mesh:meshes.length-1}); }
+  const gltf={asset:{version:'2.0', generator:'PixelForge 2.0'}, scene:0, scenes:[{nodes:[nodes.length]}], nodes:nodes.concat([{name:VS.asset.name, children:nodes.map((_,i)=>i), scale:[.1,.1,.1]}]), meshes,
+    materials:[{name:'Voxels', pbrMetallicRoughness:{baseColorFactor:[1,1,1,1], metallicFactor:0, roughnessFactor:1}}], accessors:acc, bufferViews:views, buffers:[{byteLength:off}]};
+  let js=utf8(JSON.stringify(gltf)); const jp=(4-js.length%4)%4; if(jp){ const t=new Uint8Array(js.length+jp); t.set(js); t.fill(32,js.length); js=t; }
+  const w=new ByteW(28+js.length+off); w.u32(0x46546C67); w.u32(2); w.u32(12+8+js.length+8+off); w.u32(js.length); w.u32(0x4E4F534A); w.bytes(js); w.u32(off); w.u32(0x004E4942); for(const b of bin) w.bytes(b); return w.out(); }
+async function vxExport(kind){ try{ const name=(VS.asset.name||'model').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')||'model'; let blob, file, d;
+  if(kind==='vox'){ blob=new Blob([writeVox()],{type:'application/octet-stream'}); file=name+'.vox'; d=['MagicaVoxel model','application/octet-stream','.vox']; }
+  else if(kind==='obj'){ const r=writeOBJ(name); blob=new Blob([makeZip([{name:name+'.obj',data:utf8(r.obj)},{name:name+'.mtl',data:utf8(r.mtl)}])],{type:'application/zip'}); file=name+'-obj.zip'; d=['ZIP file','application/zip','.zip']; }
+  else if(kind==='glb'){ blob=new Blob([writeGLB()],{type:'model/gltf-binary'}); file=name+'.glb'; d=['glTF binary','model/gltf-binary','.glb']; }
+  else { const fr=vxRenderSprites(+$('#vxSprSize').value*4||128,'iso4',false,VS.frame%VS.m.frames.length); blob=new Blob([await encodePNG(+$('#vxSprSize').value*4||128,+$('#vxSprSize').value*4||128,[fr[0]],[100],'loop')],{type:'image/png'}); file=name+'.png'; d=['PNG image','image/png','.png']; }
+  const res=await saveBlobAs(blob,file,[{description:d[0],accept:{[d[1]]:[d[2]]}}]); if(res){ toast(`Saved ${file}`); celebrate(); } }catch(e){ toast(e.message||'Export failed',true,5000); } }
+
+const vxRenderCache=new Map();
+function voxRender(a){ const c=vxRenderCache.get(a.id); if(c&&c.ver===a.ver) return c.cv; if(!vxInitGL($('#vxCanvas'))) return null; const keep={asset:VS.asset,m:VS.m,mode:VS.mode,frame:VS.frame}; let cv=null;
+  try{ VS.asset=a; VS.m=voxOpen(a.data); VS.frame=0; cv=pxToCanvas(vxRenderSprites(48,'iso4',true,0,true)[0],48); }catch(e){ cv=null; } Object.assign(VS,keep); vxRenderCache.set(a.id,{ver:a.ver,cv}); return cv; }
+ASSET_TYPES.voxel={label:'Voxel model', open:openVox, render:voxRender, thumb:null};
+
+INIT_HOOKS.push(()=>{
+  const cv=$('#vxCanvas'); ['pointerdown','pointermove','pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,vxPointer)); cv.addEventListener('contextmenu',e=>e.preventDefault());
+  cv.addEventListener('pointerleave',()=>{ VS.hover=null; vxDrawSoon(); });
+  cv.addEventListener('wheel',e=>{ e.preventDefault(); const base=VS.cam.dist||Math.max(...VS.m.size)*1.9; VS.cam.dist=clamp(base*Math.exp(e.deltaY*.0012),4,600); vxDrawSoon(); },{passive:false});
+  const touches=new Map(); let pinch=null;
+  cv.addEventListener('pointerdown',e=>{ if(e.pointerType!=='touch') return; touches.set(e.pointerId,[e.clientX,e.clientY]); if(touches.size===2){ if(VS.drag&&VS.drag.paint){ const ch=VS.drag.ch; VS.drag=null; VS.undo.push(ch); vxUndoStep(true); } VS.drag=null; const [a,b]=[...touches.values()]; pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]), cx:(a[0]+b[0])/2, cy:(a[1]+b[1])/2, cam:{...VS.cam}, base:VS.cam.dist||Math.max(...VS.m.size)*1.9}; } },true);
+  cv.addEventListener('pointermove',e=>{ if(!touches.has(e.pointerId)) return; touches.set(e.pointerId,[e.clientX,e.clientY]); if(pinch&&touches.size===2){ e.stopImmediatePropagation(); const [a,b]=[...touches.values()], d=Math.hypot(a[0]-b[0],a[1]-b[1]), cx=(a[0]+b[0])/2, cy=(a[1]+b[1])/2;
+    VS.cam.dist=clamp(pinch.base*pinch.d/d,4,600); const k=VS.cam.dist/600; VS.cam.tx=pinch.cam.tx-(cx-pinch.cx)*k*Math.cos(VS.cam.yaw); VS.cam.tz=pinch.cam.tz+(cx-pinch.cx)*k*Math.sin(VS.cam.yaw); VS.cam.ty=pinch.cam.ty+(cy-pinch.cy)*k; vxDrawSoon(); } },true);
+  const tEnd=e=>{ touches.delete(e.pointerId); if(touches.size<2) pinch=null; }; cv.addEventListener('pointerup',tEnd,true); cv.addEventListener('pointercancel',tEnd,true);
+  document.querySelectorAll('#vxTools [data-vtool]').forEach(b=>b.addEventListener('click',()=>{ VS.tool=b.dataset.vtool; VS.boxA=null; renderVxSide(); }));
+  $('#vxBack').addEventListener('click',()=>{ vxPlay(false); if(VS.dirty) saveVox(); $('#vxStudio').classList.remove('show'); });
+  $('#vxUndo').addEventListener('click',()=>vxUndoStep(true)); $('#vxRedo').addEventListener('click',()=>vxUndoStep(false));
+  $('#vxMirX').addEventListener('click',()=>{ VS.m.mirror.x=!VS.m.mirror.x; renderVxSide(); vxChanged([]); }); $('#vxMirZ').addEventListener('click',()=>{ VS.m.mirror.z=!VS.m.mirror.z; renderVxSide(); vxChanged([]); });
+  $('#vxAddPart').addEventListener('click',async()=>{ const v=await askText('New part','Part '+(VS.m.parts.length+1)); if(!v) return; VS.m.parts.push({id:newId('p'), name:v.slice(0,30), visible:true, pivot:VS.m.size.map(s=>s/2), map:new Map()}); VS.part=VS.m.parts.length-1; vxChanged([]); renderVxSide(); });
+  $('#vxDelPart').addEventListener('click',()=>{ if(VS.m.parts.length<2){ toast('A model keeps at least one part', true); return; } const p=vxPart(); VS.m.parts.splice(VS.part,1); VS.meshes.delete(p.id); VS.part=Math.max(0,VS.part-1); VS.undo=[]; VS.redo=[]; vxChanged([]); renderVxSide(); });
+  $('#vxUsePal').addEventListener('click',()=>{ VS.m.palette=S.palette.slice(0,255).map(h=>h.slice(0,7)); VS.m.parts.forEach(p=>p._ver=(p._ver||0)+1); renderVxPalette(); vxChanged([]); toast('Using the current drawing palette'); });
+  $('#vxSize').addEventListener('click',async()=>{ const v=await askText('Space size',VS.m.size.join(' x '),`Width x height x depth, up to ${VX_MAX} each. Voxels outside the new size are removed.`); const mm=(v||'').match(/(\d+)\D+(\d+)\D+(\d+)/); if(!mm) return;
+    VS.m.size=[1,2,3].map(i=>clamp(+mm[i],1,VX_MAX)); for(const p of VS.m.parts) p.map.forEach((c,k)=>{ if(!vxInside(vx(k),vy(k),vz(k))) p.map.delete(k); }); VS.undo=[]; VS.redo=[]; VS.m.parts.forEach(p=>p._ver=(p._ver||0)+1); vxChanged([]); renderVxSide(); });
+  $('#vxModeBtn').addEventListener('click',()=>{ VS.mode=VS.mode==='pose'?'edit':'pose'; if(VS.mode==='edit') vxPlay(false); VS.hover=null; renderVxSide(); vxDraw(); });
+  ['vxRx','vxRy','vxRz'].forEach((id,i)=>$('#'+id).addEventListener('input',e=>vxSetRot(i,e.target.value)));
+  $('#vxPivot').addEventListener('change',e=>{ const n=e.target.value.split(/[^\d.\-]+/).filter(Boolean).map(Number); if(n.length===3){ vxPart().pivot=n; vxChanged([]); } });
+  $('#vxPrev').addEventListener('click',()=>{ VS.frame=(VS.frame-1+VS.m.frames.length)%VS.m.frames.length; renderVxSide(); vxDraw(); });
+  $('#vxNext').addEventListener('click',()=>{ VS.frame=(VS.frame+1)%VS.m.frames.length; renderVxSide(); vxDraw(); });
+  $('#vxAddFrame').addEventListener('click',()=>{ const f=VS.m.frames[VS.frame%VS.m.frames.length]; VS.m.frames.splice(VS.frame+1,0,JSON.parse(JSON.stringify(f))); VS.frame++; vxChanged([]); renderVxSide(); });
+  $('#vxDelFrame').addEventListener('click',()=>{ if(VS.m.frames.length<2) return; VS.m.frames.splice(VS.frame,1); VS.frame=Math.max(0,VS.frame-1); vxChanged([]); renderVxSide(); vxDraw(); });
+  $('#vxPlay').addEventListener('click',()=>vxPlay(!VS.playing));
+  ['vxOutline','vxAllPoses'].forEach(id=>$('#'+id).addEventListener('click',()=>setSwitch($('#'+id),!$('#'+id).classList.contains('on'))));
+  $('#vxToSprite').addEventListener('click',vxToSprite);
+  document.querySelectorAll('[data-vxexp]').forEach(b=>b.addEventListener('click',()=>vxExport(b.dataset.vxexp)));
+  $('#vxNewBtn').addEventListener('click',newVox);
+  window.addEventListener('resize',()=>{ if($('#vxStudio').classList.contains('show')) vxDrawSoon(); });
+});
+KEY_HOOKS.unshift((e,mod,typing)=>{ if(!$('#vxStudio').classList.contains('show')||typing) return false; const k=e.code;
+  if(k==='Space'){ vxSpace=true; return true; } if(mod&&k==='KeyZ'){ e.preventDefault(); vxUndoStep(!e.shiftKey); return true; } if(mod&&k==='KeyY'){ e.preventDefault(); vxUndoStep(false); return true; } if(mod&&k==='KeyS') return false;
+  const t={KeyB:'add',KeyE:'erase',KeyP:'paint',KeyG:'fill',KeyU:'box',KeyL:'line',KeyI:'pick',KeyO:'orbit'}[k]; if(t&&!mod){ VS.tool=t; VS.boxA=null; renderVxSide(); return true; }
+  if(k==='Escape'){ if(VS.boxA){ VS.boxA=null; vxDrawSoon(); } else $('#vxBack').click(); return true; } return !mod; });
+window.addEventListener('keyup',e=>{ if(e.code==='Space') vxSpace=false; });
+Object.assign(TEST_HOOK,{ newVox:(size,fig)=>{ const d=newVoxData(fig?32:(size||16),S.palette); if(fig) starterFigure(d); const a=addAsset({type:'voxel',name:'Model',folder:'Voxels',data:d}); openVox(a); return a.id; },
+  vox:()=>VS.m?{size:VS.m.size.slice(), parts:VS.m.parts.map(p=>({name:p.name,count:p.map.size})), frames:VS.m.frames.length, mode:VS.mode, gl:!!VS.gl, undo:VS.undo.length}:null,
+  voxSet:(x,y,z,c)=>{ const ch=[]; vxSet(vxPart(),x,y,z,c==null?VS.color:c,ch); vxCommit(ch); }, voxState:o=>{ Object.assign(VS,o); renderVxSide(); }, voxScreen:(x,y,z)=>{ const cv=$('#vxCanvas'), r=cv.getBoundingClientRect(), {vp}=vxCamera(cv.width,cv.height), v=M4.xf(vp,[x,y,z,1]); return {x:r.left+(v[0]/v[3]*.5+.5)*r.width, y:r.top+(.5-v[1]/v[3]*.5)*r.height}; },
+  voxPick:(sx,sy)=>{ const r=$('#vxCanvas').getBoundingClientRect(); return vxPick(sx-r.left,sy-r.top); }, voxUndo:()=>vxUndoStep(true),
+  voxVox:()=>Array.from(writeVox()), voxObj:()=>writeOBJ('m'), voxGlb:()=>Array.from(writeGLB()), voxParse:b=>{ const d=parseVox(new Uint8Array(b)); return {size:d.size, parts:d.parts.length, count:d.parts.reduce((n,p)=>n+p.vox.length/4,0)}; },
+  voxSprite:()=>{ const a=vxToSprite(); return a&&a.id; }, voxRenderCount:(N,ang)=>{ const fr=vxRenderSprites(N||32,ang||'iso4',true,0); return fr.map(f=>f.filter(v=>v>>>24).length); }, voxSave:()=>saveVox() });
+
 /* presets in new modal */
 function buildPresets(){
   const wrap=$('#presets'); const sizes=[16,32,64,256,1024,4096];
@@ -5804,6 +6171,7 @@ const SHORTCUTS=[
   ['Add to / take from selection','Shift / Alt'],
   ['Project'],
   ['Asset library','Mod+Shift+L'],
+  ['Voxel Studio'],['Add / remove / paint / fill','B / E / P / G'],['Box / line / pick / orbit','U / L / I / O'],['Orbit / pan / zoom','Right-drag / Shift+drag / wheel'],
   ['Map Studio'],['Tile brush / random / rectangle / fill','B / N / R / G'],['Eraser / pick a tile / objects / pan','E / I / O / H'],['Back to drawing','Esc'],
   ['Undo','Mod+Z'],['Redo','Mod+Shift+Z'],['Save project','Mod+S'],['Save as','Mod+Shift+S'],['Open project','Mod+O'],['Export image','Mod+E'],
   ['Zoom in / out','Mod+= / Mod+-'],['Fit zoom','0'],['Settings','Mod+,'],['Shortcuts','?'],
