@@ -1,6 +1,6 @@
 // Touch and pen gestures, driven with synthetic pointer events so they run in every engine.
 const { test } = require('@playwright/test');
-const { openApp, dismissStart, cellPoint, pointer, pixel, info, expect } = require('./helpers');
+const { openApp, dismissStart, cellPoint, pointer, pointers, pixel, info, expect } = require('./helpers');
 const T = (id, extra = {}) => Object.assign({ pointerType: 'touch', pointerId: id, isPrimary: id === 1 }, extra);
 const litCount = page => page.evaluate(() => { const i = window.PixelForge.info(); let n = 0;
   for (let y = 0; y < i.h; y++) for (let x = 0; x < i.w; x++) if (window.PixelForge.pixel(x, y)[3]) n++; return n; });
@@ -19,11 +19,9 @@ test('two-finger tap undoes and three-finger tap redoes', async ({ page }) => {
   const a = await cellPoint(page, 4, 4);
   await pointer(page, 'pointerdown', a.x, a.y); await pointer(page, 'pointerup', a.x, a.y);   // mouse dot
   expect(await litCount(page)).toBe(1);
-  await pointer(page, 'pointerdown', 100, 300, T(11)); await pointer(page, 'pointerdown', 160, 300, T(12));
-  await pointer(page, 'pointerup', 100, 300, T(11)); await pointer(page, 'pointerup', 160, 300, T(12));
+  await pointers(page, [['pointerdown', 100, 300, T(11)], ['pointerdown', 160, 300, T(12)], ['pointerup', 100, 300, T(11)], ['pointerup', 160, 300, T(12)]]);
   expect(await litCount(page)).toBe(0);                     // the first finger's stray dot was taken back too
-  for (const id of [21, 22, 23]) await pointer(page, 'pointerdown', 100 + id, 300, T(id));
-  for (const id of [21, 22, 23]) await pointer(page, 'pointerup', 100 + id, 300, T(id));
+  await pointers(page, [21, 22, 23].map(id => ['pointerdown', 100 + id, 300, T(id)]).concat([21, 22, 23].map(id => ['pointerup', 100 + id, 300, T(id)])));
   expect(await litCount(page)).toBe(1);
 });
 
