@@ -234,6 +234,24 @@ svg.pxi{shape-rendering:crispEdges}
 .lib-menu button{text-align:left; padding:8px 10px; border:0; background:none; color:var(--text); border-radius:8px; cursor:pointer; font-size:13px}.lib-menu button:hover{background:rgba(var(--accent-rgb),.18)}
 .boardchip .bc-name{margin-right:8px; font-weight:800; max-width:140px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; display:inline-block; vertical-align:bottom}
 @media (max-width:640px){ .lib-body{grid-template-columns:1fr; grid-template-rows:auto 1fr} .lib-folders{flex-direction:row; overflow-x:auto; border-right:0; border-bottom:1px solid var(--stroke); padding:0 0 6px} }
+.studio{position:fixed; inset:0; z-index:55; background:var(--bg); display:none; flex-direction:column}
+.studio.show{display:flex}
+.st-head{display:flex; align-items:center; gap:8px; padding:8px 12px; border-bottom:2px solid var(--stroke); background:var(--panel); flex-wrap:wrap}
+.st-head .spacer{flex:1}.st-title{font:800 12px var(--mono); letter-spacing:.08em; text-transform:uppercase; color:var(--faint)}.st-name{font-weight:800}
+.st-body{flex:1; min-height:0; display:grid; grid-template-columns:56px 1fr 300px}
+.st-tools{display:flex; flex-direction:column; gap:4px; padding:8px; border-right:2px solid var(--stroke); background:var(--panel); overflow:auto}
+.st-tools button{width:40px; height:40px; border-radius:10px; border:2px solid transparent; background:none; color:var(--text); cursor:pointer; display:grid; place-items:center}
+.st-tools button svg{width:22px; height:22px}.st-tools button.on{background:rgba(var(--accent-rgb),.22); border-color:var(--accent)}
+.st-stage{position:relative; min-width:0; min-height:0}
+.st-stage>canvas:first-child{position:absolute; inset:0; width:100%; height:100%; touch-action:none; cursor:crosshair}
+#mapMini{position:absolute; right:10px; bottom:10px; width:160px; height:120px; border-radius:10px; background:rgba(0,0,0,.45); border:2px solid var(--stroke); image-rendering:pixelated; cursor:pointer}
+.st-side{border-left:2px solid var(--stroke); background:var(--panel); overflow:auto; padding:12px; display:flex; flex-direction:column; gap:8px}
+.st-pal{max-height:240px; overflow:auto; border-radius:8px; background:#1d1a22}.st-pal canvas{display:block; image-rendering:pixelated; cursor:cell; touch-action:none}
+.mt-list{display:flex; flex-wrap:wrap; gap:6px}.mt-chip{padding:5px 10px; border-radius:999px; border:2px solid var(--stroke); background:var(--input); color:var(--text); cursor:pointer; font-size:12px}.mt-chip.on{border-color:var(--accent); background:rgba(var(--accent-rgb),.22)}
+.ml-list{display:flex; flex-direction:column; gap:3px}.ml-row{display:flex; align-items:center; gap:8px; padding:5px 8px; border-radius:8px; cursor:pointer; font-size:13px; border:2px solid transparent}
+.ml-row.on{border-color:var(--accent); background:rgba(var(--accent-rgb),.15)}.ml-eye{border:0; background:none; cursor:pointer; color:var(--text); width:22px}.ml-name{flex:1}.ml-kind{font-size:11px; color:var(--faint)}
+.mo-box{display:flex; flex-direction:column; gap:6px}.mo-box textarea{resize:vertical; font:12px var(--mono)}
+@media (max-width:760px){ .st-body{grid-template-columns:52px 1fr; grid-template-rows:1fr 42vh} .st-side{grid-column:1 / span 2; border-left:0; border-top:2px solid var(--stroke)} #mapMini{width:110px; height:82px} .st-head .faint{display:none} }
 .grp-tag{font:700 9px var(--mono); padding:2px 6px; border-radius:6px; background:rgba(var(--accent-rgb),.2); color:var(--text); white-space:nowrap; max-width:70px; overflow:hidden; text-overflow:ellipsis}
 .grp-tag.off{opacity:.45; text-decoration:line-through}
 .pop-menu{position:fixed; z-index:70; width:270px; display:none; flex-direction:column; gap:10px; padding:14px; border-radius:var(--r-lg); background:var(--panel); box-shadow:var(--card-shadow); color:var(--text)}
@@ -892,11 +910,49 @@ kbd{font:700 11px var(--mono); padding:4px 8px; border-radius:7px; color:var(--t
 </div>
 <input type="file" id="palInput" accept=".gpl,.hex,.pal,.txt,.ase,.aco,image/*" style="display:none">
 
+<!-- ============ MAP STUDIO ============ -->
+<section class="studio" id="mapStudio" aria-label="Map Studio">
+  <header class="st-head"><button class="tbtn ghost" id="mapBack" aria-label="Back to drawing"><svg><use href="#i-pencil"/></svg><span class="lbl">Draw</span></button>
+    <span class="st-title">Map</span><span class="st-name" id="mapName"></span><span class="faint" id="mapSizeLbl"></span><span class="spacer"></span>
+    <select class="sel" id="mapView" aria-label="View" style="flex:0 0 auto"><option value="top">Top-down</option><option value="side">Side view</option><option value="iso">Isometric</option></select>
+    <button class="tbtn sm" id="mapResize">Size…</button>
+    <button class="tbtn ghost icon" id="mapUndo" aria-label="Undo"><svg><use href="#i-undo"/></svg></button><button class="tbtn ghost icon" id="mapRedo" aria-label="Redo"><svg><use href="#i-redo"/></svg></button>
+    <button class="tbtn ghost icon" id="mapFitBtn" aria-label="Fit the map"><svg><use href="#i-crop"/></svg></button></header>
+  <div class="st-body">
+    <nav class="st-tools" id="mapTools" aria-label="Map tools">
+      <button data-mtool="brush" title="Tile brush (B)" aria-label="Tile brush"><svg><use href="#i-pencil"/></svg></button>
+      <button data-mtool="random" title="Random tiles (N): paints one of the picked tiles at random" aria-label="Random tiles"><svg><use href="#i-star"/></svg></button>
+      <button data-mtool="rect" title="Rectangle (R)" aria-label="Rectangle"><svg><use href="#i-rect"/></svg></button>
+      <button data-mtool="fill" title="Fill (G)" aria-label="Fill"><svg><use href="#i-fill"/></svg></button>
+      <button data-mtool="erase" title="Eraser (E)" aria-label="Eraser"><svg><use href="#i-eraser"/></svg></button>
+      <button data-mtool="pick" title="Pick a tile (I)" aria-label="Pick a tile"><svg><use href="#i-dropper"/></svg></button>
+      <button data-mtool="object" title="Objects (O)" aria-label="Objects"><svg><use href="#i-heart"/></svg></button>
+      <button data-mtool="pan" title="Pan (H, or hold Space)" aria-label="Pan"><svg><use href="#i-move"/></svg></button>
+    </nav>
+    <div class="st-stage"><canvas id="mapCanvas"></canvas><canvas id="mapMini" width="160" height="120" aria-label="Minimap"></canvas></div>
+    <aside class="st-side">
+      <div class="pm-lbl">Tileset</div><select class="sel" id="mapTsSel" aria-label="Tileset"></select>
+      <div class="st-pal"><canvas id="mapPalette"></canvas></div><div class="faint">Drag across tiles to paint a stamp of several tiles.</div>
+      <div class="pm-lbl">Auto-tile terrains</div><div class="mt-list" id="mapTerrains"></div>
+      <div class="row wrap" style="gap:6px"><button class="tbtn sm" id="mapNewTerrain">New terrain…</button><button class="tbtn sm" id="mapBake47">Make a 47-tile set</button><button class="tbtn sm" id="mapAnimTile">Animate this tile…</button></div>
+      <div class="pm-lbl">Layers</div><div class="ml-list" id="mapLayers"></div>
+      <div class="row wrap" style="gap:6px"><button class="tbtn sm" id="mapAddLayer">Add layer</button><button class="tbtn sm" id="mapDelLayer">Remove layer</button>
+        <label class="tl-f">Grid <button class="switch on" id="mapGridSw" role="switch" aria-checked="true" aria-label="Grid"></button></label><label class="tl-f">Dim others <button class="switch" id="mapFocus" role="switch" aria-checked="false" aria-label="Dim other layers"></button></label></div>
+      <div class="row wrap" id="mapBgRow" hidden style="gap:6px"><button class="tbtn sm" id="mapAddBg">Add parallax background…</button></div>
+      <div class="pm-lbl">Objects</div><select class="sel" id="mapObjAsset" aria-label="What the object tool places"></select>
+      <div id="mapObjProps" hidden class="mo-box"><input class="inp" id="moName" placeholder="Name" aria-label="Object name"><input class="inp" id="moType" placeholder="Type (spawn, door, chest…)" aria-label="Object type">
+        <textarea class="inp" id="moProps" rows="3" placeholder="key=value on each line" aria-label="Object properties"></textarea><button class="tbtn sm" id="moLore" hidden>Open its lore</button><button class="tbtn sm" id="mapObjDel">Delete object</button></div>
+      <div class="pm-lbl">Export</div><div class="row wrap" style="gap:6px"><select class="sel" id="mapExpScale" style="flex:0 0 70px" aria-label="Scale"><option>1</option><option selected>2</option><option>4</option></select>
+        <button class="tbtn sm" data-mapexp="png">PNG</button><button class="tbtn sm" data-mapexp="json">JSON</button><button class="tbtn primary sm" data-mapexp="tiled">Tiled (.tmj) ZIP</button></div>
+    </aside>
+  </div>
+</section>
+
 <!-- ============ ASSET LIBRARY ============ -->
 <aside class="lib-panel" id="libPanel" aria-label="Asset library">
   <div class="lib-head"><svg class="ic"><use href="#i-lib"/></svg><span class="lib-title">Library</span><span class="faint" id="libCount"></span><span class="spacer"></span>
     <button class="tbtn ghost icon" id="libClose" aria-label="Close the library"><svg><use href="#i-clear"/></svg></button></div>
-  <div class="lib-tools"><button class="tbtn primary sm" id="libNewSprite">New sprite</button><button class="tbtn sm" id="libNewFolder">New folder</button><button class="tbtn sm" id="libImport">Add files…</button><button class="tbtn sm" id="libExportAll">Save these as a pack</button></div>
+  <div class="lib-tools"><button class="tbtn primary sm" id="libNewSprite">New sprite</button><button class="tbtn sm" id="libNewFolder">New folder</button><button class="tbtn sm" id="mapNewBtn">New map</button><button class="tbtn sm" id="libImport">Add files…</button><button class="tbtn sm" id="libExportAll">Save these as a pack</button></div>
   <div class="lib-filter"><input class="inp" id="libSearch" placeholder="Search names, tags, folders" aria-label="Search the library">
     <select class="sel" id="libType" aria-label="Kind of asset"></select><select class="sel" id="libTag" aria-label="Tag"></select></div>
   <div class="lib-body"><nav class="lib-folders" id="libFolders" aria-label="Folders"></nav><div class="lib-grid" id="libGrid"></div></div>
@@ -4250,7 +4306,6 @@ async function readZip(bytes){
     out.push({name, data}); }
   return out;
 }
-function rgbaToPngBlob(data,w,h){ return encodePNG(w,h,[data],[100],'loop').then(b=>new Blob([b],{type:'image/png'})); }
 
 /* --- sprite sheets with Aseprite-style JSON --- */
 function sheetLayout(n,w,h,layout,cols,pad){
@@ -4726,6 +4781,489 @@ Object.assign(TEST_HOOK,{ library:()=>({activeId:LIB.activeId, folders:LIB.folde
   newSprite:(name,w,h)=>newSprite(name,w,h).id, openAsset:id=>openAsset(id), spritePixel:(id,x,y,f)=>{ const p=spritePixels(id); if(!p) return null; const v=p.frames[f||0][y*p.w+x]; return [v&255,(v>>>8)&255,(v>>>16)&255,v>>>24]; },
   packOf:ids=>packOf(ids), importPack:o=>importPack(o), deleteAsset:id=>deleteAsset(id), setAsset:(id,patch)=>{ const a=assetById(id); Object.assign(a,patch); if(a.folder && !LIB.folders.includes(a.folder)) LIB.folders.push(a.folder); touchAsset(a); } });
 
+/* ============================ STAGE H: MAP STUDIO ============================ */
+/* Maps are assets too. A map has tile layers (ground, decoration, walls, overhead), a collision layer and an
+   object layer. Tiles come from tileset sprites in the library, so editing a tileset sprite updates every map.
+   Auto-tiling builds each cell from five small source tiles (quarter-tile method), so a terrain needs only
+   five drawn tiles and covers all 47 blob shapes. */
+// tile refs: 0 = empty; ((tileset+1)<<16 | (tile+1)) for a tile; terrain cells set bit 30, keep the terrain in the low bits and the neighbour mask in bits 20-27
+const TERRAIN_BIT=0x40000000;
+const tref=(ts,ti)=>(((ts+1)&0x3fff)<<16)|((ti+1)&0xffff), refTs=r=>((r>>>16)&0x3fff)-1, refTi=r=>(r&0xffff)-1;
+const isTerr=r=>(r&TERRAIN_BIT)!==0, terrIdx=r=>(r&0xffff)-1;
+
+function newMapData(w,h,tile,view){
+  const n=w*h, L=(name,kind)=>({id:newId('l'), name, kind, visible:true, opacity:1, cells:kind==='objects'?null:new Array(n).fill(0)});
+  return {w, h, tile:tile||16, view:view||'top', tilesets:[], terrains:[], bg:[],
+    layers:[L('Ground','tiles'),L('Decoration','tiles'),L('Walls','tiles'),L('Overhead','tiles'),L('Collision','collision'),L('Objects','objects')], objects:[], props:{}};
+}
+// Stored maps keep their layers run-length encoded; open maps keep plain arrays.
+function packMap(m){ return Object.assign({},m,{layers:m.layers.map(L=>Object.assign({},L,{cells:L.cells?rleEncode(L.cells):null, rle:!!L.cells}))}); }
+function unpackMap(d){ const m=JSON.parse(JSON.stringify(d)); const n=m.w*m.h;
+  m.layers=m.layers.map(L=>{ if(L.rle){ const a=new Array(n).fill(0); let i=0; for(let k=0;k+1<L.cells.length&&i<n;k+=2){ const v=L.cells[k]>>>0, c=L.cells[k+1]|0; for(let j=0;j<c&&i<n;j++) a[i++]=v; } L.cells=a; } delete L.rle; return L; });
+  m.objects=m.objects||[]; m.terrains=m.terrains||[]; m.bg=m.bg||[]; m.tilesets=m.tilesets||[]; m.props=m.props||{}; return m; }
+
+/* --- tiles from a tileset sprite --- */
+function tilesetInfo(id){ const a=assetById(id); if(!a || a.type!=='sprite') return null; const p=spritePixels(id); if(!p) return null;
+  const T=a.meta.tile||16, cols=Math.max(1,Math.floor(p.w/T)), rows=Math.max(1,Math.floor(p.h/T)); return {a, p, T, cols, rows, count:cols*rows}; }
+// A tile can play a list of tiles in turn (like Tiled's tile animations), set per tileset.
+function animTile(info, ti){ const an=info.a.meta.anims&&info.a.meta.anims[ti]; if(!an||!an.length) return ti; const total=an.reduce((s,f)=>s+(f.dur||100),0); let t=performance.now()%total; for(const f of an){ t-=f.dur||100; if(t<0) return f.tile; } return ti; }
+function animFrame(id){ const p=spritePixels(id); if(!p || p.frames.length<2) return 0; const total=p.durs.reduce((s,d)=>s+d,0)||1; let t=performance.now()%total;
+  for(let i=0;i<p.durs.length;i++){ t-=p.durs[i]; if(t<0) return i; } return 0; }
+function drawTile(ctx, m, ref, dx, dy, size, fi){
+  if(!ref) return;
+  if(isTerr(ref)){ const cv=terrainTile(m, terrIdx(ref), ref>>>16&0x0f, (ref>>>20)&0xff); if(cv) ctx.drawImage(cv,dx,dy,size,size); return; }
+  const tsId=m.tilesets[refTs(ref)], info=tsId&&tilesetInfo(tsId); if(!info) return; const ti=animTile(info,refTi(ref)); if(ti<0||ti>=info.count) return;
+  const cv=spriteCanvas(tsId, fi==null?animFrame(tsId):fi); if(!cv) return;
+  ctx.drawImage(cv,(ti%info.cols)*info.T,Math.floor(ti/info.cols)*info.T,info.T,info.T,dx,dy,size,size);
+}
+const tileColorCache=new Map();
+function tileColor(m, ref){
+  if(!ref) return 0; const key=isTerr(ref)?'t'+terrIdx(ref)+':'+(m.terrains[terrIdx(ref)]||{}).tileset+':'+assetVerOf((m.terrains[terrIdx(ref)]||{}).tileset):m.tilesets[refTs(ref)]+':'+refTi(ref)+':'+assetVerOf(m.tilesets[refTs(ref)]);
+  let c=tileColorCache.get(key); if(c!=null) return c;
+  let tsId, ti; if(isTerr(ref)){ const t=m.terrains[terrIdx(ref)]; if(!t) return 0; tsId=t.tileset; ti=t.src[1]; } else { tsId=m.tilesets[refTs(ref)]; ti=refTi(ref); }
+  const info=tsId&&tilesetInfo(tsId); c=0;
+  if(info && ti>=0){ const f=info.p.frames[0]; let r=0,g=0,b=0,n=0; const x0=(ti%info.cols)*info.T, y0=Math.floor(ti/info.cols)*info.T;
+    for(let y=0;y<info.T;y++) for(let x=0;x<info.T;x++){ const v=f[(y0+y)*info.p.w+x0+x]; if(v>>>24>127){ r+=v&255; g+=(v>>>8)&255; b+=(v>>>16)&255; n++; } }
+    if(n) c=pack(r/n|0,g/n|0,b/n|0,255); }
+  tileColorCache.set(key,c); return c;
+}
+function assetVerOf(id){ const a=id&&assetById(id); return a?a.ver:0; }
+
+/* --- auto-tiling: five source tiles -> any of the 47 blob shapes, quarter by quarter --- */
+// Source order: 0 isolated (outer corners), 1 full, 2 vertical edges (left and right), 3 horizontal edges (top and bottom), 4 inner corners.
+// Cell refs for terrain also carry the 8-neighbour mask in bits 16..23 so drawing needs no neighbour lookups.
+const terrCache=new Map();
+function quarterSource(n1,n2,diag){ return n1&&n2 ? (diag?1:4) : n1&&!n2 ? 2 : !n1&&n2 ? 3 : 0; }
+function terrainTile(m, k, _unused, mask){
+  const t=m.terrains[k]; if(!t) return null; const info=tilesetInfo(t.tileset); if(!info) return null;
+  const fi=animFrame(t.tileset), key=t.tileset+':'+t.src.join(',')+':'+mask+':'+fi+':'+info.a.ver+':'+(info.p.live||0);
+  let cv=terrCache.get(key); if(cv) return cv;
+  const T=info.T, h=T>>1; cv=document.createElement('canvas'); cv.width=T; cv.height=T; const x=cv.getContext('2d'), src=spriteCanvas(t.tileset,fi); if(!src) return null;
+  const N=mask&1, NE=mask&2, E=mask&4, SE=mask&8, S_=mask&16, SW=mask&32, W=mask&64, NW=mask&128;
+  const quads=[[0,0,quarterSource(N,W,NW)],[h,0,quarterSource(N,E,NE)],[0,h,quarterSource(S_,W,SW)],[h,h,quarterSource(S_,E,SE)]];
+  for(const [qx,qy,s] of quads){ const ti=t.src[s]; if(ti==null||ti<0) continue; x.drawImage(src,(ti%info.cols)*T+qx,Math.floor(ti/info.cols)*T+qy,T-h,T-h,qx,qy,T-h,T-h); }
+  if(terrCache.size>4000) terrCache.clear(); terrCache.set(key,cv); return cv;
+}
+function terrainMaskAt(m, L, x, y, k){
+  const same=(dx,dy)=>{ const X=x+dx, Y=y+dy; if(X<0||Y<0||X>=m.w||Y>=m.h) return 1; const r=L.cells[Y*m.w+X]; return isTerr(r)&&terrIdx(r)===k ? 1 : 0; };
+  return same(0,-1)|(same(1,-1)<<1)|(same(1,0)<<2)|(same(1,1)<<3)|(same(0,1)<<4)|(same(-1,1)<<5)|(same(-1,0)<<6)|(same(-1,-1)<<7);
+}
+function retileAround(m, L, x, y){
+  for(let dy=-1;dy<=1;dy++) for(let dx=-1;dx<=1;dx++){ const X=x+dx, Y=y+dy; if(X<0||Y<0||X>=m.w||Y>=m.h) continue; const i=Y*m.w+X, r=L.cells[i];
+    if(isTerr(r)){ const k=terrIdx(r), nv=(TERRAIN_BIT|(terrainMaskAt(m,L,X,Y,k)<<20)|(k+1))>>>0; if(nv!==r){ mapChange(L,i,nv); } } }
+}
+// Build a full 47-tile set (as a new tileset sprite) from a terrain's five sources, for engines that want plain tiles.
+const BLOB47=(()=>{ const out=[], seen=new Set(); for(let m=0;m<256;m++){ let r=m; const has=b=>m&b;
+    if(!(has(1)&&has(4))) r&=~2; if(!(has(4)&&has(16))) r&=~8; if(!(has(16)&&has(64))) r&=~32; if(!(has(64)&&has(1))) r&=~128;
+    if(!seen.has(r)){ seen.add(r); out.push(r); } } return out; })();
+
+/* --- the starter tileset: original, drawn here with code (MIT, like the rest of PixelForge) --- */
+function makeStarterTileset(){
+  const T=16, cols=8, rows=5, W=cols*T, H=rows*T, frames=[new Uint32Array(W*H)];
+  const C=h=>{ const c=hex2rgb(h); return pack(c.r,c.g,c.b,255); };
+  const P={g1:C('#4f8a3c'),g2:C('#5f9e46'),g3:C('#3f7432'),g4:C('#7cb85a'),d1:C('#9a6b43'),d2:C('#b0815a'),d3:C('#7e5434'),s1:C('#e3cf91'),s2:C('#d1b878'),
+    w1:C('#3a78b8'),w2:C('#4f93d0'),w3:C('#7fc0ea'),w4:C('#2c5f98'),st1:C('#8d8f99'),st2:C('#a7a9b3'),st3:C('#6c6e78'),wd1:C('#b5814f'),wd2:C('#9c6a3c'),wd3:C('#7c522c'),
+    br1:C('#b85a4a'),br2:C('#9b4638'),mo:C('#d9d4c7'),lf1:C('#2f6b2f'),lf2:C('#3f8a3a'),lf3:C('#5aa84a'),tr:C('#6b4426'),fl1:C('#f2d24b'),fl2:C('#e86a8a'),fl3:C('#ffffff'),k:C('#2a2130'),rf1:C('#c0504d'),rf2:C('#9a3a3c')};
+  const put=(tx,ty,x,y,v)=>{ if(x<0||y<0||x>=T||y>=T) return; frames[0][(ty*T+y)*W+tx*T+x]=v; };
+  // both(tile, fn) draws frame 0; the few animated tiles draw their second frame into a spare tile (see anims below)
+  const both=(tx,ty,fn,f)=>{ for(let y=0;y<T;y++) for(let x=0;x<T;x++){ const v=fn(x,y,f||0); if(v) put(tx,ty,x,y,v); } };
+  const noise=(x,y,s)=>{ const n=Math.sin((x*12.9898+y*78.233+s*37.719))*43758.5453; return n-Math.floor(n); };
+  const grass=(x,y,s)=>{ const n=noise(x,y,s); return n<.12?P.g3:n<.24?P.g2:n>.95?P.g4:P.g1; };
+  const water=(x,y,f)=>{ const n=noise(x,y,5), wave=((x+y*2+f*3)%8===0)&&noise(x,y,9)<.5; return wave?P.w3:n<.15?P.w4:n>.85?P.w2:P.w1; };
+  // row 0: grass variants, flowers, tall grass, path, sand, stone floor, wood floor
+  for(let v=0;v<3;v++) both(v,0,(x,y)=>grass(x,y,v+1));
+  both(3,0,(x,y)=>{ const g=grass(x,y,4); const fl=[[3,4,P.fl1],[10,6,P.fl2],[6,11,P.fl3],[12,12,P.fl1]]; for(const [fx,fy,c] of fl){ if(x===fx&&y===fy) return c; if(Math.abs(x-fx)+Math.abs(y-fy)===1) return c===P.fl3?P.fl1:P.fl3; } return g; });
+  both(4,0,(x,y)=>{ const g=grass(x,y,5); return ((x%4===1)&&y>5&&y<14&&noise(x,0,3)<.8)?P.g4:(((x%4===2)&&y>8)?P.g3:g); });
+  both(5,0,(x,y)=>{ const n=noise(x,y,6); return n<.18?P.d3:n>.85?P.d2:P.d1; });
+  both(6,0,(x,y)=>{ const n=noise(x,y,7); return n<.15?P.s2:P.s1; });
+  both(7,0,(x,y)=>{ const edge=(x%8===0)||(y%8===0); return edge?P.st3:(noise(x,y,8)<.2?P.st2:P.st1); });
+  // row 1: terrain sources for water: isolated, full, vertical edges, horizontal edges, inner corners (grass shore around water)
+  const shore=(x,y,f,kind)=>{ const inX=x>=2&&x<=13, inY=y>=2&&y<=13;
+    let wet; if(kind===0) wet=inX&&inY&&!((x===2||x===13)&&(y===2||y===13)); else if(kind===1) wet=true; else if(kind===2) wet=inX; else if(kind===3) wet=inY; else wet=!((x<2||x>13)&&(y<2||y>13));
+    if(wet){ const nearEdge=(kind===0&&(!inX||!inY||x===2||x===13||y===2||y===13))||(kind===2&&(x===2||x===13))||(kind===3&&(y===2||y===13))||(kind===4&&((x<=2||x>=13)&&(y<=2||y>=13))); return nearEdge?P.w3:water(x,y,f); }
+    const n=noise(x,y,11); return n<.3?P.s2:P.s1; };
+  for(let k=0;k<5;k++) both(k,1,(x,y,f)=>shore(x,y,f,k));
+  both(5,1,(x,y,f)=>water(x,y,f));                                                     // open water (animated)
+  both(6,1,(x,y)=>{ const r=(x-8)*(x-8)+(y-9)*(y-9); return r<26?(r<10?P.st2:(noise(x,y,12)<.3?P.st3:P.st1)):(r<30&&y>9?P.g3:grass(x,y,13)); });   // rock
+  both(7,1,(x,y)=>{ const r=(x-8)*(x-8)+(y-8)*(y-8); return r<36?((x+y)%5===0?P.lf3:(r<14?P.lf2:P.lf1)):grass(x,y,14); });                      // bush
+  // row 2: dirt path terrain sources (same five shapes, path through grass)
+  const path=(x,y,kind)=>{ const inX=x>=3&&x<=12, inY=y>=3&&y<=12;
+    let on; if(kind===0) on=inX&&inY&&!((x===3||x===12)&&(y===3||y===12)); else if(kind===1) on=true; else if(kind===2) on=inX; else if(kind===3) on=inY; else on=!((x<3||x>12)&&(y<3||y>12));
+    if(on){ const n=noise(x,y,21); return n<.18?P.d3:n>.86?P.d2:P.d1; } return grass(x,y,22); };
+  for(let k=0;k<5;k++) both(k,2,(x,y)=>path(x,y,k));
+  both(5,2,(x,y)=>{ const row=(y>>2), off=row%2?4:0; const mortar=(y%4===3)||((x+off)%8===7); return mortar?P.mo:(noise(x,y,31)<.25?P.br2:P.br1); });   // brick wall
+  both(6,2,(x,y)=>{ const plank=(y%5===4); return plank?P.wd3:((x+((y/5|0)*7))%13===0?P.wd3:(noise(x,y,32)<.3?P.wd2:P.wd1)); });                         // wood floor
+  both(7,2,(x,y)=>{ const post=(x===2||x===13)&&y>=3; const rail=(y===5||y===10)&&x>=1&&x<=14; return post||rail?((x+y)%3===0?P.wd3:P.wd1):(y>=13?grass(x,y,33):0); });   // fence (transparent background)
+  // row 3: tree (2 tiles tall: top and trunk), flowers on grass, sign, chest, roof, torch (animated)
+  both(0,3,(x,y)=>{ const r=(x-8)*(x-8)+(y-9)*(y-9); return r<52?((x*3+y)%7===0?P.lf3:(r<20?P.lf2:P.lf1)):0; });
+  both(1,3,(x,y)=>{ const r=(x-8)*(x-8)/1.2+(y-10)*(y-10); return r<40?((x+y*2)%6===0?P.lf2:(r<12?P.lf1:C('#2a5a2c'))):0; });     // second tree top (darker pine)
+  // row 4: trunks under the two tree tops, a mushroom, stones, tall flowers, and plain grass to fill with
+  for(const tx of [0,1]) both(tx,4,(x,y)=>{ if(x>=6&&x<=9&&y<11) return (x===6?P.wd3:P.tr); if(y>=11&&y<=12&&x>=4&&x<=11) return P.g3; return 0; });
+  both(2,4,(x,y)=>{ const cap=(x-8)*(x-8)+(y-8)*(y-8)*2<30&&y<=8; if(cap) return ((x===6&&y===6)||(x===10&&y===7))?P.fl3:P.rf1; if(x>=7&&x<=9&&y>8&&y<=12) return P.mo; return 0; });
+  both(3,4,(x,y)=>{ const a=(x-5)*(x-5)+(y-11)*(y-11)<7, b=(x-11)*(x-11)+(y-12)*(y-12)<5; return a||b?(noise(x,y,61)<.3?P.st3:P.st2):0; });
+  both(4,4,(x,y)=>{ for(const [fx,c] of [[4,P.fl2],[8,P.fl1],[12,P.fl2]]){ if(x===fx&&y>=7&&y<=13) return P.g3; if(Math.abs(x-fx)+Math.abs(y-6)<=1) return c; } return 0; });
+  for(const tx of [5,6,7]) both(tx,4,(x,y)=>grass(x,y,70+tx));
+  both(2,3,(x,y)=>{ if(x>=2&&x<=13&&y>=3&&y<=8) return (y===3||y===8||x===2||x===13)?P.wd3:P.wd1; if(x>=7&&x<=8&&y>8) return P.wd3; return 0; });
+  both(3,3,(x,y)=>{ if(x>=2&&x<=13&&y>=5&&y<=13){ if(y===9) return P.k; if((x===7||x===8)&&(y===8||y===9)) return P.fl1; return (y===5||y===13||x===2||x===13)?P.wd3:(y<9?P.wd1:P.wd2); } return 0; });
+  both(4,3,(x,y)=>{ const ridge=y<=2; return ridge?P.rf2:((y%3===0)?P.rf2:((x+(y%6<3?0:2))%4===0?P.rf2:P.rf1)); });
+  both(5,3,(x,y,f)=>{ if(x>=7&&x<=8&&y>=7) return P.wd3; const fy=f?3:4, flame=(x-8)*(x-8)/(f?3:4)+(y-fy-2)*(y-fy-2)/6<1.6; return flame?(y<fy+2?P.fl1:C('#f08a3a')):0; });
+  both(6,3,(x,y,f)=>water(x,y,f),1);                                                  // open water, second frame
+  both(7,3,(x,y,f)=>{ if(x>=7&&x<=8&&y>=7) return P.wd3; const fy=f?3:4, flame=(x-8)*(x-8)/(f?3:4)+(y-fy-2)*(y-fy-2)/6<1.6; return flame?(y<fy+2?P.fl1:C('#f08a3a')):0; },1);   // torch, second frame
+  return {W,H,frames,T, anims:{13:[{tile:13,dur:400},{tile:30,dur:400}], 29:[{tile:29,dur:250},{tile:31,dur:250}]}};
+}
+function ensureStarterTileset(){
+  let a=LIB.assets.find(x=>x.type==='sprite' && x.meta && x.meta.starter==='tiles-v1'); if(a) return a;
+  const t=makeStarterTileset();
+  const doc=importedProject({w:t.W, h:t.H, frames:[100], layers:[{name:'Tiles', cels:t.frames}]});
+  a=addAsset({type:'sprite', name:'Starter tiles', folder:'Starter', tags:['tileset','starter'], meta:{tile:t.T, starter:'tiles-v1', anims:t.anims}, data:doc});
+  return a;
+}
+const STARTER_TERRAINS=[{name:'Water', src:[8,9,10,11,12]},{name:'Dirt path', src:[16,17,18,19,20]}];
+
+/* --- the open map, its view, tools and undo --- */
+const MS={asset:null, m:null, view:{x:40,y:40,z:2}, tool:'brush', layer:0, ts:0, sel:{x:0,y:0,w:1,h:1}, terrain:-1, obj:null, pend:null, undo:[], redo:[], drag:null, hover:null, playT:0, dirty:false};
+let mapCv=null, mapCx=null, miniCv=null, palCv=null, mapRaf=0, mapSaveT=0, miniT=0;
+function mapChange(L,i,v){ const old=L.cells[i]; if(old===v) return; if(MS.pend) MS.pend.push([L.id,i,old,v]); L.cells[i]=v; }
+function mapBegin(){ MS.pend=[]; }
+function mapEnd(label){ const p=MS.pend; MS.pend=null; if(p && p.length){ MS.undo.push({cells:p, label}); if(MS.undo.length>300) MS.undo.shift(); MS.redo=[]; mapDirty(); } }
+function mapObjUndo(before){ MS.undo.push({objects:before}); MS.redo=[]; mapDirty(); }
+function mapApply(e, back){ const m=MS.m;
+  if(e.cells){ const list=back?e.cells.slice().reverse():e.cells; for(const [lid,i,o,n] of list){ const L=m.layers.find(l=>l.id===lid); if(L) L.cells[i]=back?o:n; } }
+  if(e.objects){ const cur=JSON.parse(JSON.stringify(m.objects)); m.objects=e.objects; e.objects=cur; MS.obj=null; renderMapSide(); } }
+function mapUndo(){ const e=MS.undo.pop(); if(!e) return; mapApply(e,true); MS.redo.push(e); mapDirty(); }
+function mapRedo(){ const e=MS.redo.pop(); if(!e) return; mapApply(e,false); MS.undo.push(e); mapDirty(); }
+function mapDirty(){ MS.dirty=true; drawMapSoon(); clearTimeout(miniT); miniT=setTimeout(drawMini,250); clearTimeout(mapSaveT); mapSaveT=setTimeout(saveMap,500); }
+function saveMap(){ if(!MS.asset||!MS.m) return; MS.asset.data=packMap(MS.m); MS.asset.thumb=mapThumb(); touchAsset(MS.asset); autosave(); MS.dirty=false; }
+function curLayer(){ return MS.m.layers[MS.layer]; }
+
+/* --- view maths for the three views --- */
+function cellToScreen(x,y){ const m=MS.m, T=m.tile, z=MS.view.z;
+  if(m.view==='iso') return [MS.view.x+(x-y)*T/2*z, MS.view.y+(x+y)*T/4*z];
+  return [MS.view.x+x*T*z, MS.view.y+y*T*z]; }
+function screenToCell(sx,sy){ const m=MS.m, T=m.tile, z=MS.view.z, X=(sx-MS.view.x)/z, Y=(sy-MS.view.y)/z;
+  if(m.view==='iso'){ const a=X/(T/2), b=(Y-T/4)/(T/4); return [Math.floor((a+b)/2+.5), Math.floor((b-a)/2+.5)]; }
+  return [Math.floor(X/T), Math.floor(Y/T)]; }
+function mapFit(){ const m=MS.m, r=mapCv.getBoundingClientRect(), W=r.width, H=r.height, T=m.tile;
+  const mw=m.view==='iso'?(m.w+m.h)*T/2:m.w*T, mh=m.view==='iso'?(m.w+m.h)*T/4+T:m.h*T;
+  const z=Math.max(.25,Math.min(8,Math.min((W-40)/mw,(H-40)/mh))); MS.view.z=z;
+  MS.view.x=m.view==='iso'?W/2-(m.w-m.h)*T/4*z:(W-mw*z)/2; MS.view.y=(H-mh*z)/2; drawMapSoon(); }
+
+/* --- drawing the map --- */
+function drawMapSoon(){ if(!mapRaf) mapRaf=requestAnimationFrame(()=>{ mapRaf=0; drawMap(); }); }
+function drawMap(){
+  if(!MS.m || !mapCv) return; const m=MS.m, r=mapCv.getBoundingClientRect(), d=window.devicePixelRatio||1;
+  if(mapCv.width!==Math.round(r.width*d)||mapCv.height!==Math.round(r.height*d)){ mapCv.width=Math.round(r.width*d); mapCv.height=Math.round(r.height*d); }
+  const x=mapCx; x.setTransform(d,0,0,d,0,0); x.clearRect(0,0,r.width,r.height); x.imageSmoothingEnabled=false;
+  const T=m.tile, z=MS.view.z, s=T*z;
+  // parallax backgrounds (side view)
+  if(m.view==='side') for(const b of m.bg){ const cv=spriteCanvas(b.asset,animFrame(b.asset)); if(!cv) continue; const f=b.parallax==null?.5:b.parallax, bw=cv.width*z, bh=cv.height*z;
+    const ox=((MS.view.x*f)%bw+bw)%bw-bw, oy=MS.view.y+m.h*T*z-bh; for(let px=ox;px<r.width;px+=bw) x.drawImage(cv,px,oy,bw,bh); }
+  // board
+  x.fillStyle='rgba(0,0,0,.25)';
+  if(m.view==='iso'){ x.beginPath(); const p=[cellToScreen(0,0),cellToScreen(m.w,0),cellToScreen(m.w,m.h),cellToScreen(0,m.h)]; x.moveTo(p[0][0],p[0][1]); for(const q of p.slice(1)) x.lineTo(q[0],q[1]); x.closePath(); x.fill(); }
+  else x.fillRect(MS.view.x,MS.view.y,m.w*s,m.h*s);
+  // visible range
+  let x0=0,y0=0,x1=m.w-1,y1=m.h-1;
+  if(m.view!=='iso'){ x0=Math.max(0,Math.floor(-MS.view.x/s)); y0=Math.max(0,Math.floor(-MS.view.y/s)); x1=Math.min(m.w-1,Math.ceil((r.width-MS.view.x)/s)); y1=Math.min(m.h-1,Math.ceil((r.height-MS.view.y)/s)); }
+  const fiCache=new Map(), fi=id=>{ if(!fiCache.has(id)) fiCache.set(id,animFrame(id)); return fiCache.get(id); };
+  m.layers.forEach((L,li)=>{ if(!L.visible) return; x.globalAlpha=L.opacity*(MS.layer===li||!$('#mapFocus').classList.contains('on')?1:.35);
+    if(L.kind==='tiles'){
+      if(m.view==='iso'){ for(let sum=0; sum<=m.w+m.h-2; sum++) for(let cx=Math.max(0,sum-m.h+1); cx<=Math.min(m.w-1,sum); cx++){ const cy=sum-cx, ref=L.cells[cy*m.w+cx]; if(!ref) continue; const [sx,sy]=cellToScreen(cx,cy); if(sx<-s||sy<-s||sx>r.width+s||sy>r.height+s) continue;
+          drawTile(x,m,ref,sx-s/2,sy-s/2,s,isTerr(ref)?0:fi(m.tilesets[refTs(ref)])); } }
+      else for(let cy=y0;cy<=y1;cy++) for(let cx=x0;cx<=x1;cx++){ const ref=L.cells[cy*m.w+cx]; if(ref) drawTile(x,m,ref,MS.view.x+cx*s,MS.view.y+cy*s,s,isTerr(ref)?0:fi(m.tilesets[refTs(ref)])); }
+    } else if(L.kind==='collision'){ x.fillStyle='rgba(255,60,60,.38)';
+      for(let cy=y0;cy<=y1;cy++) for(let cx=x0;cx<=x1;cx++) if(L.cells[cy*m.w+cx]){ if(m.view==='iso'){ const [sx,sy]=cellToScreen(cx,cy); isoDiamond(x,sx,sy,s); x.fill(); } else x.fillRect(MS.view.x+cx*s,MS.view.y+cy*s,s,s); }
+    } else if(L.kind==='objects'){ for(const o of m.objects) drawMapObject(x,o,s); }
+  });
+  x.globalAlpha=1;
+  // grid
+  if($('#mapGridSw').classList.contains('on') && s>=8){ x.strokeStyle='rgba(255,255,255,.12)'; x.lineWidth=1; x.beginPath();
+    if(m.view==='iso'){ for(let i=0;i<=m.w;i++){ const a=cellToScreen(i,0), b=cellToScreen(i,m.h); x.moveTo(a[0],a[1]+s/4); x.lineTo(b[0],b[1]+s/4); } for(let j=0;j<=m.h;j++){ const a=cellToScreen(0,j), b=cellToScreen(m.w,j); x.moveTo(a[0],a[1]+s/4); x.lineTo(b[0],b[1]+s/4); } }
+    else { for(let i=x0;i<=x1+1;i++){ const X=Math.round(MS.view.x+i*s)+.5; x.moveTo(X,MS.view.y+y0*s); x.lineTo(X,MS.view.y+(y1+1)*s); } for(let j=y0;j<=y1+1;j++){ const Y=Math.round(MS.view.y+j*s)+.5; x.moveTo(MS.view.x+x0*s,Y); x.lineTo(MS.view.x+(x1+1)*s,Y); } }
+    x.stroke(); }
+  // hover box
+  if(MS.hover && MS.tool!=='object'){ const [hx,hy]=MS.hover, w=MS.tool==='brush'||MS.tool==='random'?MS.sel.w:1, h=MS.tool==='brush'||MS.tool==='random'?MS.sel.h:1;
+    x.strokeStyle='rgba(255,255,255,.9)'; x.lineWidth=2;
+    if(m.view==='iso'){ const [sx,sy]=cellToScreen(hx,hy); isoDiamond(x,sx,sy,s); x.stroke(); } else x.strokeRect(MS.view.x+hx*s,MS.view.y+hy*s,w*s,h*s); }
+  if(MS.drag && MS.drag.rect){ const {ax,ay,bx,by}=MS.drag.rect; x.strokeStyle='#ffd54a'; x.setLineDash([4,3]); x.strokeRect(MS.view.x+Math.min(ax,bx)*s,MS.view.y+Math.min(ay,by)*s,(Math.abs(bx-ax)+1)*s,(Math.abs(by-ay)+1)*s); x.setLineDash([]); }
+}
+function isoDiamond(x,sx,sy,s){ x.beginPath(); x.moveTo(sx,sy); x.lineTo(sx+s/2,sy+s/4); x.lineTo(sx,sy+s/2); x.lineTo(sx-s/2,sy+s/4); x.closePath(); }
+function drawMapObject(x,o,s){ const m=MS.m, z=MS.view.z, T=m.tile;
+  const [sx,sy]=m.view==='iso'?cellToScreen(o.x/T,o.y/T):[MS.view.x+o.x*z, MS.view.y+o.y*z];
+  const cv=o.asset?objectCanvas(o):null;
+  if(cv){ const w=cv.width*z, h=cv.height*z; x.drawImage(cv,sx-(m.view==='iso'?w/2:0),sy-(m.view==='iso'?h-s/4:0),w,h); }
+  else { x.fillStyle='#ffd54a'; x.beginPath(); x.arc(sx+s/2,sy+s/2,Math.max(4,s/3),0,Math.PI*2); x.fill(); x.fillStyle='#2a2130'; x.font=`700 ${Math.max(9,s/3)|0}px system-ui`; x.textAlign='center'; x.fillText((o.type||'?')[0].toUpperCase(),sx+s/2,sy+s/2+4); }
+  if(MS.obj===o.id){ x.strokeStyle='#ffd54a'; x.lineWidth=2; const w=(cv?cv.width:T)*z, h=(cv?cv.height:T)*z; x.strokeRect(sx-(m.view==='iso'&&cv?w/2:0)-2,sy-(m.view==='iso'&&cv?h-s/4:0)-2,w+4,h+4); }
+  if(o.name && z>=1){ x.fillStyle='rgba(0,0,0,.6)'; x.font='600 11px system-ui'; x.textAlign='left'; x.fillText(o.name,sx,sy-4); }
+}
+// An object shows the sprite (or a character / building, once those studios exist) it points to.
+function objectCanvas(o){ const a=assetById(o.asset); if(!a) return null; if(a.type==='sprite') return spriteCanvas(a.id,animFrame(a.id)); const t=ASSET_TYPES[a.type]; return t&&t.render?t.render(a):null; }
+function drawMini(){
+  if(!MS.m||!miniCv) return; const m=MS.m, c=document.createElement('canvas'); c.width=m.w; c.height=m.h; const cx=c.getContext('2d'), im=cx.createImageData(m.w,m.h), out=new Uint32Array(im.data.buffer);
+  for(const L of m.layers){ if(!L.visible||L.kind!=='tiles') continue; for(let i=0;i<L.cells.length;i++){ const r=L.cells[i]; if(r){ const c2=tileColor(m,r); if(c2) out[i]=c2; } } }
+  cx.putImageData(im,0,0); const x=miniCv.getContext('2d'); x.clearRect(0,0,miniCv.width,miniCv.height); x.imageSmoothingEnabled=false;
+  const k=Math.min(miniCv.width/m.w,miniCv.height/m.h); x.drawImage(c,0,0,m.w*k,m.h*k);
+  if(m.view!=='iso'){ const r=mapCv.getBoundingClientRect(), s=m.tile*MS.view.z; x.strokeStyle='#ffd54a'; x.lineWidth=1.5; x.strokeRect(-MS.view.x/s*k,-MS.view.y/s*k,r.width/s*k,r.height/s*k); }
+}
+function mapThumb(){ try{ const m=MS.m, c=document.createElement('canvas'), k=Math.max(1,Math.floor(64/Math.max(m.w,m.h))); c.width=Math.min(64,m.w*k); c.height=Math.min(64,m.h*k);
+  const t=document.createElement('canvas'); t.width=m.w; t.height=m.h; const tx=t.getContext('2d'), im=tx.createImageData(m.w,m.h), out=new Uint32Array(im.data.buffer);
+  for(const L of m.layers){ if(L.kind!=='tiles'||!L.visible) continue; for(let i=0;i<L.cells.length;i++){ const r=L.cells[i]; if(r){ const v=tileColor(m,r); if(v) out[i]=v; } } }
+  tx.putImageData(im,0,0); const x=c.getContext('2d'); x.imageSmoothingEnabled=false; x.drawImage(t,0,0,c.width,c.height); return c.toDataURL('image/png'); }catch(e){ return null; } }
+
+/* --- painting --- */
+function selectedRef(dx,dy){ const m=MS.m, ts=m.tilesets[MS.ts], info=ts&&tilesetInfo(ts); if(!info) return 0; const tx=MS.sel.x+dx, ty=MS.sel.y+dy; if(tx>=info.cols||ty>=info.rows) return 0; return tref(MS.ts, ty*info.cols+tx); }
+function paintAt(cx,cy){
+  const m=MS.m, L=curLayer(); if(!L||L.kind==='objects') return;
+  const inside=(x,y)=>x>=0&&y>=0&&x<m.w&&y<m.h;
+  if(L.kind==='collision'){ if(inside(cx,cy)) mapChange(L,cy*m.w+cx, MS.tool==='erase'?0:1); return; }
+  if(MS.tool==='erase'){ if(!inside(cx,cy)) return; const was=L.cells[cy*m.w+cx]; mapChange(L,cy*m.w+cx,0); if(isTerr(was)) retileAround(m,L,cx,cy); return; }
+  if(MS.terrain>=0){ if(!inside(cx,cy)) return; const k=MS.terrain; mapChange(L,cy*m.w+cx,(TERRAIN_BIT|(k+1))>>>0); retileAround(m,L,cx,cy); return; }
+  if(MS.tool==='random'){ if(!inside(cx,cy)) return; const dx=Math.floor(Math.random()*MS.sel.w), dy=Math.floor(Math.random()*MS.sel.h); mapChange(L,cy*m.w+cx,selectedRef(dx,dy)); return; }
+  for(let dy=0;dy<MS.sel.h;dy++) for(let dx=0;dx<MS.sel.w;dx++){ const x=cx+dx, y=cy+dy; if(inside(x,y)){ const r=selectedRef(dx,dy); const was=L.cells[y*m.w+x]; mapChange(L,y*m.w+x,r); if(isTerr(was)) retileAround(m,L,x,y); } }
+}
+function paintLine(a,b){ let [x0,y0]=a; const [x1,y1]=b, dx=Math.abs(x1-x0), dy=-Math.abs(y1-y0), sx=x0<x1?1:-1, sy=y0<y1?1:-1; let e=dx+dy;
+  for(let n=0;n<4096;n++){ paintAt(x0,y0); if(x0===x1&&y0===y1) break; const e2=2*e; if(e2>=dy){ e+=dy; x0+=sx; } if(e2<=dx){ e+=dx; y0+=sy; } } }
+function fillRect(a,b){ const m=MS.m; const x0=Math.max(0,Math.min(a[0],b[0])), x1=Math.min(m.w-1,Math.max(a[0],b[0])), y0=Math.max(0,Math.min(a[1],b[1])), y1=Math.min(m.h-1,Math.max(a[1],b[1]));
+  const keepSel=MS.sel; for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++){ if(MS.terrain<0 && MS.tool!=='erase' && curLayer().kind==='tiles'){ MS.sel={x:keepSel.x+((x-x0)%keepSel.w),y:keepSel.y+((y-y0)%keepSel.h),w:1,h:1}; } paintAt(x,y); } MS.sel=keepSel; }
+function floodMap(cx,cy){ const m=MS.m, L=curLayer(); if(!L||L.kind==='objects'||cx<0||cy<0||cx>=m.w||cy>=m.h) return; const target=L.cells[cy*m.w+cx];
+  const same=r=>isTerr(target)?(isTerr(r)&&terrIdx(r)===terrIdx(target)):r===target;
+  const stack=[[cx,cy]], seen=new Uint8Array(m.w*m.h), cells=[];
+  while(stack.length){ const [x,y]=stack.pop(); if(x<0||y<0||x>=m.w||y>=m.h) continue; const i=y*m.w+x; if(seen[i]||!same(L.cells[i])) continue; seen[i]=1; cells.push([x,y]); stack.push([x+1,y],[x-1,y],[x,y+1],[x,y-1]); }
+  const keepSel=MS.sel; for(const [x,y] of cells){ if(MS.terrain<0&&MS.tool!=='erase'&&L.kind==='tiles') MS.sel={x:keepSel.x+(x%keepSel.w),y:keepSel.y+(y%keepSel.h),w:1,h:1}; paintAt(x,y); } MS.sel=keepSel; }
+
+/* --- the side panels: tilesets, layers, terrains, object properties --- */
+function renderMapSide(){
+  if(!MS.m) return; const m=MS.m;
+  // tileset picker
+  const sel=$('#mapTsSel'); sel.innerHTML=''; m.tilesets.forEach((id,i)=>{ const a=assetById(id); const o=document.createElement('option'); o.value=i; o.textContent=a?a.name:'(missing)'; sel.appendChild(o); });
+  const add=document.createElement('option'); add.value='add'; add.textContent='+ Add a tileset…'; sel.appendChild(add); sel.value=m.tilesets.length?String(MS.ts):'add';
+  drawPalette();
+  // layers
+  const ll=$('#mapLayers'); ll.innerHTML='';
+  m.layers.forEach((L,i)=>{ const row=document.createElement('div'); row.className='ml-row'+(i===MS.layer?' on':''); row.innerHTML=`<button class="ml-eye" aria-label="Show or hide"></button><span class="ml-name"></span><span class="ml-kind"></span>`;
+    row.querySelector('.ml-eye').textContent=L.visible?'👁':'–'; row.querySelector('.ml-name').textContent=L.name; row.querySelector('.ml-kind').textContent=L.kind==='tiles'?'':L.kind;
+    row.addEventListener('click',e=>{ if(e.target.closest('.ml-eye')){ L.visible=!L.visible; mapDirty(); renderMapSide(); return; } MS.layer=i; if(L.kind==='objects') setMapTool('object'); else if(MS.tool==='object') setMapTool('brush'); renderMapSide(); drawMapSoon(); });
+    row.addEventListener('dblclick',async()=>{ const v=await askText('Layer name',L.name); if(v){ L.name=v.slice(0,40); mapDirty(); renderMapSide(); } });
+    ll.prepend(row); });
+  // terrains
+  const tl=$('#mapTerrains'); tl.innerHTML='';
+  m.terrains.forEach((t,k)=>{ const b=document.createElement('button'); b.className='mt-chip'+(MS.terrain===k?' on':''); b.textContent=t.name; b.addEventListener('click',()=>{ MS.terrain=MS.terrain===k?-1:k; if(MS.terrain>=0 && !['brush','rect','fill'].includes(MS.tool)) setMapTool('brush'); renderMapSide(); }); tl.appendChild(b); });
+  // object properties
+  const op=$('#mapObjProps'), o=m.objects.find(o=>o.id===MS.obj); op.hidden=!o;
+  if(o){ $('#moName').value=o.name||''; $('#moType').value=o.type||''; $('#moProps').value=Object.entries(o.props||{}).map(([k,v])=>`${k}=${v}`).join('\n'); $('#moLore').hidden=!o.lore; }
+  $('#mapView').value=m.view; $('#mapSizeLbl').textContent=`${m.w} × ${m.h} tiles of ${m.tile}px`;
+  document.querySelectorAll('#mapTools [data-mtool]').forEach(b=>b.classList.toggle('on',b.dataset.mtool===MS.tool));
+  $('#mapBgRow').hidden=m.view!=='side';
+}
+function drawPalette(){
+  const m=MS.m, id=m.tilesets[MS.ts], info=id&&tilesetInfo(id), x=palCv.getContext('2d');
+  if(!info){ palCv.width=200; palCv.height=40; x.clearRect(0,0,200,40); x.fillStyle='#888'; x.font='12px system-ui'; x.fillText('Add a tileset to paint with',10,24); return; }
+  const k=Math.max(1,Math.floor(Math.min(256/info.p.w, 3))); palCv.width=info.cols*info.T*k; palCv.height=info.rows*info.T*k; x.imageSmoothingEnabled=false;
+  x.clearRect(0,0,palCv.width,palCv.height); const cv=spriteCanvas(id,animFrame(id)); if(cv) x.drawImage(cv,0,0,info.cols*info.T,info.rows*info.T,0,0,palCv.width,palCv.height);
+  x.strokeStyle='rgba(255,255,255,.15)'; for(let i=0;i<=info.cols;i++){ x.beginPath(); x.moveTo(i*info.T*k+.5,0); x.lineTo(i*info.T*k+.5,palCv.height); x.stroke(); } for(let j=0;j<=info.rows;j++){ x.beginPath(); x.moveTo(0,j*info.T*k+.5); x.lineTo(palCv.width,j*info.T*k+.5); x.stroke(); }
+  if(MS.terrain<0){ x.strokeStyle='#ffd54a'; x.lineWidth=2; x.strokeRect(MS.sel.x*info.T*k+1,MS.sel.y*info.T*k+1,MS.sel.w*info.T*k-2,MS.sel.h*info.T*k-2); }
+  palCv.dataset.k=k;
+}
+function setMapTool(t){ MS.tool=t; if(t==='object' && curLayer().kind!=='objects'){ const i=MS.m.layers.findIndex(L=>L.kind==='objects'); if(i>=0) MS.layer=i; }
+  if(t!=='object' && curLayer().kind==='objects'){ const i=MS.m.layers.findIndex(L=>L.kind==='tiles'); if(i>=0) MS.layer=i; } renderMapSide(); drawMapSoon(); }
+
+/* --- pointer handling on the map --- */
+function mapPointer(e){
+  const r=mapCv.getBoundingClientRect(), sx=e.clientX-r.left, sy=e.clientY-r.top, [cx,cy]=screenToCell(sx,sy), m=MS.m;
+  if(e.type==='pointerdown'){
+    mapCv.setPointerCapture&&mapCv.setPointerCapture(e.pointerId);
+    if(e.button===1 || e.button===2 && MS.tool==='object' || mapSpace || MS.tool==='pan'){ MS.drag={pan:true, sx, sy, vx:MS.view.x, vy:MS.view.y}; return; }
+    if(MS.tool==='pick'){ const L=curLayer(); if(L.kind==='tiles' && cx>=0&&cy>=0&&cx<m.w&&cy<m.h){ const ref=L.cells[cy*m.w+cx]; if(ref && !isTerr(ref)){ MS.ts=refTs(ref); const info=tilesetInfo(m.tilesets[MS.ts]); const ti=refTi(ref); MS.sel={x:ti%info.cols,y:Math.floor(ti/info.cols),w:1,h:1}; MS.terrain=-1; } else if(isTerr(ref)) MS.terrain=terrIdx(ref); setMapTool('brush'); } return; }
+    if(MS.tool==='object'){ const hit=hitObject(sx,sy);
+      if(hit){ MS.obj=hit.id; MS.drag={obj:hit, ox:hit.x, oy:hit.y, sx, sy, before:JSON.parse(JSON.stringify(m.objects))}; renderMapSide(); drawMapSoon(); return; }
+      const before=JSON.parse(JSON.stringify(m.objects)), T=m.tile, pick=$('#mapObjAsset').value;
+      const o={id:newId('o'), x:Math.max(0,Math.min(m.w-1,cx))*T, y:Math.max(0,Math.min(m.h-1,cy))*T, name:'', type:pick?'':'spawn', asset:pick||null, props:{}};
+      m.objects.push(o); MS.obj=o.id; mapObjUndo(before); renderMapSide(); return; }
+    mapBegin();
+    if(MS.tool==='fill'){ floodMap(cx,cy); mapEnd('Fill'); return; }
+    if(MS.tool==='rect'){ MS.drag={rect:{ax:cx,ay:cy,bx:cx,by:cy}}; drawMapSoon(); return; }
+    paintAt(cx,cy); MS.drag={paint:true, last:[cx,cy]}; drawMapSoon(); return;
+  }
+  if(e.type==='pointermove'){
+    MS.hover=[cx,cy];
+    if(MS.drag && MS.drag.pan){ MS.view.x=MS.drag.vx+sx-MS.drag.sx; MS.view.y=MS.drag.vy+sy-MS.drag.sy; drawMapSoon(); drawMini(); return; }
+    if(MS.drag && MS.drag.obj){ const z=MS.view.z, T=m.tile, snap=!e.altKey; let nx=MS.drag.ox+(sx-MS.drag.sx)/z, ny=MS.drag.oy+(sy-MS.drag.sy)/z; if(snap){ nx=Math.round(nx/T)*T; ny=Math.round(ny/T)*T; } MS.drag.obj.x=Math.round(nx); MS.drag.obj.y=Math.round(ny); drawMapSoon(); return; }
+    if(MS.drag && MS.drag.rect){ MS.drag.rect.bx=cx; MS.drag.rect.by=cy; drawMapSoon(); return; }
+    if(MS.drag && MS.drag.paint){ paintLine(MS.drag.last,[cx,cy]); MS.drag.last=[cx,cy]; }
+    drawMapSoon(); return;
+  }
+  if(e.type==='pointerup' || e.type==='pointercancel'){
+    const d=MS.drag; MS.drag=null; if(!d) return;
+    if(d.obj){ if(d.obj.x!==d.ox||d.obj.y!==d.oy) mapObjUndo(d.before); else drawMapSoon(); return; }
+    if(d.rect){ fillRect([d.rect.ax,d.rect.ay],[d.rect.bx,d.rect.by]); mapEnd('Rectangle'); drawMapSoon(); return; }
+    if(d.paint){ mapEnd('Paint'); }
+  }
+}
+function hitObject(sx,sy){ const m=MS.m, z=MS.view.z, T=m.tile;
+  for(let i=m.objects.length-1;i>=0;i--){ const o=m.objects[i], cv=o.asset?objectCanvas(o):null, w=(cv?cv.width:T)*z, h=(cv?cv.height:T)*z;
+    let [ox,oy]=m.view==='iso'?cellToScreen(o.x/T,o.y/T):[MS.view.x+o.x*z,MS.view.y+o.y*z]; if(m.view==='iso'&&cv){ ox-=w/2; oy-=h-T*z/4; }
+    if(sx>=ox&&sy>=oy&&sx<=ox+w&&sy<=oy+h) return o; } return null; }
+let mapSpace=false;
+
+/* --- export: PNG, JSON, Tiled (.tmj + .tsj + tileset PNGs) --- */
+function renderMapImage(scale){
+  const m=MS.m, T=m.tile, iso=m.view==='iso', W=iso?(m.w+m.h)*T/2:m.w*T, H=iso?(m.w+m.h)*T/4+T:m.h*T;
+  if(W*scale>EXPORT_MAX_SIDE||H*scale>EXPORT_MAX_SIDE) throw new Error('That map would be bigger than browsers allow as one picture. Try a smaller scale.');
+  const c=document.createElement('canvas'); c.width=W*scale; c.height=H*scale; const x=c.getContext('2d'); x.imageSmoothingEnabled=false;
+  const keep={...MS.view}; MS.view={x:iso?(m.h*T/2)*scale:0, y:iso?T/2*scale:0, z:scale}; const s=T*scale;
+  for(const L of m.layers){ if(!L.visible) continue; x.globalAlpha=L.opacity;
+    if(L.kind==='tiles'){ if(iso){ for(let sum=0;sum<=m.w+m.h-2;sum++) for(let cx=Math.max(0,sum-m.h+1);cx<=Math.min(m.w-1,sum);cx++){ const cy=sum-cx, ref=L.cells[cy*m.w+cx]; if(ref){ const [sx,sy]=cellToScreen(cx,cy); drawTile(x,m,ref,sx-s/2,sy-s/2,s,0); } } }
+      else for(let cy=0;cy<m.h;cy++) for(let cx=0;cx<m.w;cx++){ const ref=L.cells[cy*m.w+cx]; if(ref) drawTile(x,m,ref,cx*s,cy*s,s,0); } }
+    else if(L.kind==='objects') for(const o of m.objects){ const cv=o.asset?objectCanvas(o):null; if(cv){ const [sx,sy]=iso?cellToScreen(o.x/T,o.y/T):[o.x*scale,o.y*scale]; x.drawImage(cv,sx-(iso?cv.width*scale/2:0),sy-(iso?cv.height*scale-s/4:0),cv.width*scale,cv.height*scale); } } }
+  MS.view=keep; return c;
+}
+function mapJSON(){ const m=MS.m; return {app:'PixelForge', format:'pixelforge-map', version:1, name:MS.asset.name, width:m.w, height:m.h, tileSize:m.tile, view:m.view,
+  tilesets:m.tilesets.map(id=>{ const a=assetById(id), info=tilesetInfo(id); return {id, name:a?a.name:'', columns:info?info.cols:0, tileCount:info?info.count:0}; }),
+  terrains:m.terrains.map(t=>({name:t.name, tileset:m.tilesets.indexOf(t.tileset), sources:t.src})),
+  layers:m.layers.filter(L=>L.kind!=='objects').map(L=>({name:L.name, kind:L.kind, visible:L.visible, opacity:L.opacity, data:L.kind==='collision'?L.cells.slice():L.cells.map(r=>isTerr(r)?{terrain:terrIdx(r), mask:(r>>>20)&0xff}:r?{tileset:refTs(r), tile:refTi(r)}:null)})),
+  objects:m.objects.map(o=>({name:o.name, type:o.type, x:o.x, y:o.y, asset:o.asset?(assetById(o.asset)||{}).name:null, properties:o.props})), properties:m.props}; }
+// Tiled: terrain cells are baked into an extra generated tileset, so any engine sees plain tiles.
+async function mapTiledZip(name){
+  const m=MS.m, T=m.tile, files=[], tsx=[]; let first=1;
+  for(const [i,id] of m.tilesets.entries()){ const info=tilesetInfo(id); if(!info) continue; const nm=(assetById(id).name||'tiles').replace(/[^\w\-]+/g,'_');
+    files.push({name:nm+'.png', data:await encodePNG(info.p.w,info.p.h,[info.p.frames[0]],[100],'loop')});
+    const tsj={columns:info.cols, image:nm+'.png', imageheight:info.p.h, imagewidth:info.p.w, margin:0, name:nm, spacing:0, tilecount:info.count, tiledversion:'1.10.2', tileheight:T, tilewidth:T, type:'tileset', version:'1.10'};
+    const an=info.a.meta.anims||{}; if(Object.keys(an).length) tsj.tiles=Object.entries(an).map(([t,list])=>({id:+t, animation:list.map(f=>({tileid:f.tile, duration:f.dur||100}))}));
+    files.push({name:nm+'.tsj', data:utf8(JSON.stringify(tsj,null,1))}); tsx.push({firstgid:first, source:nm+'.tsj', idx:i}); first+=info.count; }
+  // baked terrain tiles
+  const baked=new Map(), bakedList=[];
+  for(const L of m.layers) if(L.kind==='tiles') for(const r of L.cells) if(isTerr(r) && !baked.has(r>>>0)){ baked.set(r>>>0,bakedList.length); bakedList.push(r>>>0); }
+  if(bakedList.length){ const cols=Math.min(16,bakedList.length), rows=Math.ceil(bakedList.length/cols), c=document.createElement('canvas'); c.width=cols*T; c.height=rows*T; const x=c.getContext('2d');
+    bakedList.forEach((r,i)=>drawTile(x,m,r,(i%cols)*T,Math.floor(i/cols)*T,T,0)); const d=new Uint32Array(x.getImageData(0,0,c.width,c.height).data.buffer);
+    files.push({name:'terrain-baked.png', data:await encodePNG(c.width,c.height,[d],[100],'loop')});
+    files.push({name:'terrain-baked.tsj', data:utf8(JSON.stringify({columns:cols, image:'terrain-baked.png', imageheight:c.height, imagewidth:c.width, margin:0, name:'terrain-baked', spacing:0, tilecount:bakedList.length, tileheight:T, tilewidth:T, type:'tileset', version:'1.10'},null,1))});
+    tsx.push({firstgid:first, source:'terrain-baked.tsj', idx:-1}); }
+  const gidOf=r=>{ if(!r) return 0; if(isTerr(r)){ const t=tsx.find(t=>t.idx===-1); return t.firstgid+baked.get(r>>>0); } const t=tsx.find(t=>t.idx===refTs(r)); return t?t.firstgid+refTi(r):0; };
+  let lid=1; const layers=[];
+  for(const L of m.layers){ if(L.kind==='objects') layers.push({id:lid++, name:L.name, type:'objectgroup', visible:L.visible, opacity:L.opacity, x:0, y:0, draworder:'topdown',
+      objects:m.objects.map((o,i)=>({id:i+1, name:o.name||'', type:o.type||'', x:o.x, y:o.y, width:T, height:T, rotation:0, visible:true, properties:Object.entries(Object.assign({}, o.props, o.asset?{asset:(assetById(o.asset)||{}).name||''}:{})).map(([k,v])=>({name:k, type:'string', value:String(v)}))}))});
+    else layers.push({id:lid++, name:L.name, type:'tilelayer', width:m.w, height:m.h, x:0, y:0, visible:L.visible, opacity:L.opacity, data:L.kind==='collision'?L.cells.map(()=>0):L.cells.map(gidOf),
+      properties:L.kind==='collision'?[{name:'collision', type:'bool', value:true}]:undefined}); }
+  // collision as an object layer of rectangles too, which engines read easily
+  const col=m.layers.find(L=>L.kind==='collision');
+  if(col){ const rects=[]; for(let y=0;y<m.h;y++) for(let x=0;x<m.w;x++) if(col.cells[y*m.w+x]) rects.push({id:rects.length+1, name:'', type:'collision', x:x*T, y:y*T, width:T, height:T, rotation:0, visible:true});
+    layers.push({id:lid++, name:'Collision shapes', type:'objectgroup', visible:false, opacity:1, x:0, y:0, objects:rects}); }
+  const tmj={compressionlevel:-1, width:m.w, height:m.h, infinite:false, orientation:m.view==='iso'?'isometric':'orthogonal', renderorder:'right-down', tiledversion:'1.10.2', type:'map', version:'1.10',
+    tilewidth:T, tileheight:m.view==='iso'?T/2:T, nextlayerid:lid, nextobjectid:m.objects.length+1, layers, tilesets:tsx.map(t=>({firstgid:t.firstgid, source:t.source})),
+    properties:Object.entries(m.props||{}).map(([k,v])=>({name:k, type:'string', value:String(v)}))};
+  files.unshift({name:name+'.tmj', data:utf8(JSON.stringify(tmj,null,1))});
+  files.push({name:name+'.pixelforge-map.json', data:utf8(JSON.stringify(mapJSON(),null,1))});
+  files.push({name:'README.txt', data:utf8(`Made with PixelForge.\n\nTiled: open ${name}.tmj.\nGodot 4: install the "YATI" or "Tiled Map Importer" add-on, then drag ${name}.tmj into the FileSystem dock.\nUnity: install SuperTiled2Unity, then drop this folder into Assets.\nOther engines: ${name}.pixelforge-map.json has every layer, tile and object in plain JSON.\n`)});
+  return makeZip(files);
+}
+async function mapExport(kind){
+  try{ const name=(MS.asset.name||'map').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')||'map'; let blob, file, d;
+    if(kind==='png'){ const c=renderMapImage(+$('#mapExpScale').value||1); blob=await new Promise(r=>c.toBlob(r,'image/png')); file=name+'.png'; d=['PNG image','image/png','.png']; }
+    else if(kind==='json'){ blob=new Blob([JSON.stringify(mapJSON(),null,1)],{type:'application/json'}); file=name+'.json'; d=['JSON','application/json','.json']; }
+    else { blob=new Blob([await mapTiledZip(name)],{type:'application/zip'}); file=name+'-tiled.zip'; d=['ZIP file','application/zip','.zip']; }
+    const res=await saveBlobAs(blob,file,[{description:d[0],accept:{[d[1]]:[d[2]]}}]); if(res){ toast(`Saved ${file}`); celebrate(); }
+  }catch(e){ toast(e.message||'Export failed', true, 5000); }
+}
+
+/* --- opening, creating and closing maps --- */
+function openMap(a){
+  if(MS.asset && MS.asset!==a && MS.dirty) saveMap();
+  syncActive(); MS.asset=a; MS.m=unpackMap(a.data); MS.undo=[]; MS.redo=[]; MS.obj=null; MS.terrain=-1; MS.layer=Math.max(0,MS.m.layers.findIndex(L=>L.kind==='tiles')); MS.ts=0; MS.sel={x:0,y:0,w:1,h:1};
+  closeStudios(); $('#mapStudio').classList.add('show'); $('#mapName').textContent=a.name;
+  fillObjAssets(); requestAnimationFrame(()=>{ mapFit(); renderMapSide(); drawMini(); startMapTick(); });
+}
+function fillObjAssets(){ const s=$('#mapObjAsset'), keep=s.value; s.innerHTML='<option value="">Spawn point / marker</option>';
+  LIB.assets.filter(a=>a.type!=='map'&&a.type!=='palette'&&a.type!=='lore'&&a.type!=='story').forEach(a=>{ const o=document.createElement('option'); o.value=a.id; o.textContent=`${a.name} (${typeLabel(a)})`; s.appendChild(o); }); s.value=keep; }
+function startMapTick(){ cancelAnimationFrame(MS.playT); const tick=()=>{ if(!$('#mapStudio').classList.contains('show')) return; const anim=MS.m && MS.m.tilesets.some(id=>{ const a=assetById(id), p=spritePixels(id); return p&&(p.frames.length>1 || a&&a.meta.anims&&Object.keys(a.meta.anims).length); }); if(anim) drawMap(); MS.playT=setTimeout(()=>requestAnimationFrame(tick),100); }; tick(); }
+async function newMap(){
+  const v=await askText('New map','Map '+(LIB.assets.filter(a=>a.type==='map').length+1),'Starts 40 × 30 tiles of 16 pixels, with the starter tiles. Change the size in the map’s settings.'); if(!v) return null;
+  const st=ensureStarterTileset(), d=newMapData(40,30,16,'top'); d.tilesets=[st.id]; d.terrains=STARTER_TERRAINS.map(t=>({name:t.name, tileset:st.id, src:t.src.slice()}));
+  const ground=d.layers[0]; ground.cells.fill(tref(0,0));
+  const a=addAsset({type:'map', name:v.slice(0,80), folder:'Maps', data:packMap(d)}); openMap(a); return a;
+}
+async function resizeMap(){ const m=MS.m; const v=await askText('Map size',`${m.w} x ${m.h}`,'Width x height in tiles, up to 512 x 512. Tiles outside the new size are removed.'); if(!v) return;
+  const mm=v.match(/(\d+)\s*[x×*, ]\s*(\d+)/); if(!mm) return; const w=clamp(+mm[1],1,512), h=clamp(+mm[2],1,512); if(w===m.w&&h===m.h) return;
+  const before=JSON.stringify(packMap(m)); for(const L of m.layers){ if(!L.cells) continue; const n=new Array(w*h).fill(0); for(let y=0;y<Math.min(h,m.h);y++) for(let x=0;x<Math.min(w,m.w);x++) n[y*w+x]=L.cells[y*m.w+x]; L.cells=n; }
+  m.w=w; m.h=h; MS.undo=[]; MS.redo=[]; mapDirty(); mapFit(); renderMapSide(); void before; }
+ASSET_TYPES.map={label:'Map', open:openMap, thumb:null};
+LIB_LISTENERS.push(id=>{ if(MS.m && $('#mapStudio').classList.contains('show') && (id==null || MS.m.tilesets.includes(id) || MS.m.objects.some(o=>o.asset===id))){ tileColorCache.clear(); drawMapSoon(); clearTimeout(miniT); miniT=setTimeout(()=>{ drawMini(); drawPalette(); },200); } });
+
+INIT_HOOKS.push(()=>{
+  mapCv=$('#mapCanvas'); mapCx=mapCv.getContext('2d'); miniCv=$('#mapMini'); palCv=$('#mapPalette');
+  ['pointerdown','pointermove','pointerup','pointercancel'].forEach(t=>mapCv.addEventListener(t,mapPointer));
+  mapCv.addEventListener('pointerleave',()=>{ MS.hover=null; drawMapSoon(); });
+  mapCv.addEventListener('contextmenu',e=>e.preventDefault());
+  mapCv.addEventListener('wheel',e=>{ e.preventDefault(); const r=mapCv.getBoundingClientRect(), sx=e.clientX-r.left, sy=e.clientY-r.top;
+    if(e.ctrlKey||e.metaKey||!e.shiftKey&&Math.abs(e.deltaY)>Math.abs(e.deltaX)&&(e.ctrlKey||e.metaKey||e.deltaMode===1||true)){ const f=Math.exp(-e.deltaY*.0015), z=clamp(MS.view.z*f,.25,16), k=z/MS.view.z; MS.view.x=sx-(sx-MS.view.x)*k; MS.view.y=sy-(sy-MS.view.y)*k; MS.view.z=z; }
+    else { MS.view.x-=e.deltaX; MS.view.y-=e.deltaY; } drawMapSoon(); clearTimeout(miniT); miniT=setTimeout(drawMini,80); },{passive:false});
+  // two-finger pan and pinch on touch screens
+  const touches=new Map(); let pinch=null;
+  mapCv.addEventListener('pointerdown',e=>{ if(e.pointerType!=='touch') return; touches.set(e.pointerId,[e.clientX,e.clientY]); if(touches.size===2){ if(MS.drag&&MS.drag.paint&&MS.pend){ mapEnd('Paint'); mapUndo(); } MS.drag=null; const [a,b]=[...touches.values()]; pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]), cx:(a[0]+b[0])/2, cy:(a[1]+b[1])/2, v:{...MS.view}}; } },true);
+  mapCv.addEventListener('pointermove',e=>{ if(!touches.has(e.pointerId)) return; touches.set(e.pointerId,[e.clientX,e.clientY]); if(pinch&&touches.size===2){ e.stopImmediatePropagation(); const [a,b]=[...touches.values()], d=Math.hypot(a[0]-b[0],a[1]-b[1]), cx=(a[0]+b[0])/2, cy=(a[1]+b[1])/2, r=mapCv.getBoundingClientRect();
+    const z=clamp(pinch.v.z*d/pinch.d,.25,16), k=z/pinch.v.z, px=pinch.cx-r.left, py=pinch.cy-r.top; MS.view.z=z; MS.view.x=px-(px-pinch.v.x)*k+(cx-pinch.cx); MS.view.y=py-(py-pinch.v.y)*k+(cy-pinch.cy); drawMapSoon(); } },true);
+  const tEnd=e=>{ touches.delete(e.pointerId); if(touches.size<2) pinch=null; }; mapCv.addEventListener('pointerup',tEnd,true); mapCv.addEventListener('pointercancel',tEnd,true);
+  miniCv.addEventListener('pointerdown',e=>{ const m=MS.m; if(!m||m.view==='iso') return; const r=miniCv.getBoundingClientRect(), k=Math.min(miniCv.width/m.w,miniCv.height/m.h)*r.width/miniCv.width, mr=mapCv.getBoundingClientRect(), s=m.tile*MS.view.z;
+    const tx=(e.clientX-r.left)/k, ty=(e.clientY-r.top)/k; MS.view.x=mr.width/2-tx*s; MS.view.y=mr.height/2-ty*s; drawMapSoon(); drawMini(); });
+  palCv.addEventListener('pointerdown',e=>{ const id=MS.m&&MS.m.tilesets[MS.ts], info=id&&tilesetInfo(id); if(!info) return; const r=palCv.getBoundingClientRect(), sc=palCv.width/r.width, k=+palCv.dataset.k||1;
+    const tx=Math.floor((e.clientX-r.left)*sc/(info.T*k)), ty=Math.floor((e.clientY-r.top)*sc/(info.T*k)); MS.terrain=-1; MS.sel={x:tx,y:ty,w:1,h:1}; palCv.dataset.drag=tx+','+ty; palCv.setPointerCapture&&palCv.setPointerCapture(e.pointerId); if(MS.tool==='erase'||MS.tool==='pick'||MS.tool==='object') setMapTool('brush'); renderMapSide(); });
+  palCv.addEventListener('pointermove',e=>{ if(!palCv.dataset.drag) return; const id=MS.m.tilesets[MS.ts], info=tilesetInfo(id); if(!info) return; const r=palCv.getBoundingClientRect(), sc=palCv.width/r.width, k=+palCv.dataset.k||1;
+    const tx=clamp(Math.floor((e.clientX-r.left)*sc/(info.T*k)),0,info.cols-1), ty=clamp(Math.floor((e.clientY-r.top)*sc/(info.T*k)),0,info.rows-1), [ax,ay]=palCv.dataset.drag.split(',').map(Number);
+    MS.sel={x:Math.min(ax,tx),y:Math.min(ay,ty),w:Math.abs(tx-ax)+1,h:Math.abs(ty-ay)+1}; drawPalette(); });
+  palCv.addEventListener('pointerup',()=>{ delete palCv.dataset.drag; });
+  document.querySelectorAll('#mapTools [data-mtool]').forEach(b=>b.addEventListener('click',()=>setMapTool(b.dataset.mtool)));
+  $('#mapBack').addEventListener('click',()=>{ if(MS.dirty) saveMap(); $('#mapStudio').classList.remove('show'); });
+  $('#mapUndo').addEventListener('click',mapUndo); $('#mapRedo').addEventListener('click',mapRedo);
+  $('#mapFitBtn').addEventListener('click',mapFit);
+  $('#mapView').addEventListener('change',e=>{ MS.m.view=e.target.value; mapDirty(); mapFit(); renderMapSide(); });
+  $('#mapResize').addEventListener('click',resizeMap);
+  $('#mapGridSw').addEventListener('click',()=>{ setSwitch($('#mapGridSw'),!$('#mapGridSw').classList.contains('on')); drawMapSoon(); });
+  $('#mapFocus').addEventListener('click',()=>{ setSwitch($('#mapFocus'),!$('#mapFocus').classList.contains('on')); drawMapSoon(); });
+  $('#mapTsSel').addEventListener('change',async e=>{ if(e.target.value==='add'){ const list=LIB.assets.filter(a=>a.type==='sprite'&&a.meta.tile); 
+      const names=list.map((a,i)=>`${i+1}. ${a.name}`).join('   '); const v=list.length?await askText('Add a tileset',list.length===1?'1':'', `Type the number: ${names}. Sprites become tilesets from the library’s ⋯ menu.`):null;
+      const a=v&&list[(parseInt(v,10)||0)-1]; if(a && !MS.m.tilesets.includes(a.id)){ MS.m.tilesets.push(a.id); MS.ts=MS.m.tilesets.length-1; mapDirty(); } else if(!list.length) toast('Make a sprite into a tileset first: in the library, open its ⋯ menu', true, 5000); renderMapSide(); return; }
+    MS.ts=+e.target.value; MS.sel={x:0,y:0,w:1,h:1}; renderMapSide(); });
+  $('#mapAddLayer').addEventListener('click',async()=>{ const v=await askText('New tile layer','Layer '+(MS.m.layers.length+1)); if(!v) return; const n=MS.m.w*MS.m.h;
+    const i=Math.max(0,MS.m.layers.findIndex(L=>L.kind!=='tiles')); MS.m.layers.splice(i,0,{id:newId('l'), name:v.slice(0,40), kind:'tiles', visible:true, opacity:1, cells:new Array(n).fill(0)}); MS.layer=i; mapDirty(); renderMapSide(); });
+  $('#mapDelLayer').addEventListener('click',()=>{ const L=curLayer(); if(L.kind!=='tiles' || MS.m.layers.filter(l=>l.kind==='tiles').length<2){ toast('Keep at least one tile layer; collision and objects stay', true); return; }
+    MS.m.layers.splice(MS.layer,1); MS.layer=Math.max(0,MS.layer-1); MS.undo=[]; MS.redo=[]; mapDirty(); renderMapSide(); });
+  $('#mapNewTerrain').addEventListener('click',async()=>{ const id=MS.m.tilesets[MS.ts], info=id&&tilesetInfo(id); if(!info){ toast('Add a tileset first', true); return; }
+    const v=await askText('New auto-tile terrain', `${MS.sel.x+MS.sel.y*info.cols}, ${MS.sel.x+MS.sel.y*info.cols+1}, ${MS.sel.x+MS.sel.y*info.cols+2}, ${MS.sel.x+MS.sel.y*info.cols+3}, ${MS.sel.x+MS.sel.y*info.cols+4}`,
+      'Five tile numbers (counting from 0, left to right): a lone patch with rounded corners, a full tile, a tile with edges on the left and right, one with edges on the top and bottom, and one with the four inside corners. Draw those five and PixelForge makes all 47 shapes.');
+    const nums=(v||'').split(/[^\d]+/).filter(Boolean).map(Number); if(nums.length!==5) return; const name=await askText('Terrain name','Terrain '+(MS.m.terrains.length+1)); if(!name) return;
+    MS.m.terrains.push({name:name.slice(0,30), tileset:id, src:nums}); MS.terrain=MS.m.terrains.length-1; mapDirty(); renderMapSide(); });
+  $('#mapBake47').addEventListener('click',()=>{ const t=MS.m.terrains[MS.terrain]; if(!t){ toast('Pick a terrain first', true); return; } const info=tilesetInfo(t.tileset), T=info.T, cols=8, rows=Math.ceil(BLOB47.length/cols);
+    const c=document.createElement('canvas'); c.width=cols*T; c.height=rows*T; const x=c.getContext('2d'); BLOB47.forEach((mask,i)=>{ const cv=terrainTile(MS.m,MS.terrain,0,mask); if(cv) x.drawImage(cv,(i%cols)*T,Math.floor(i/cols)*T); });
+    const d=new Uint32Array(x.getImageData(0,0,c.width,c.height).data.buffer), doc=importedProject({w:c.width,h:c.height,frames:[100],layers:[{name:t.name,cels:[d]}]});
+    addAsset({type:'sprite', name:t.name+' (47 tiles)', folder:'Tilesets', tags:['autotile'], meta:{tile:T, blob47:BLOB47.slice()}, data:doc}); toast('Made a 47-tile set in the library'); });
+  $('#mapAnimTile').addEventListener('click',async()=>{ const id=MS.m.tilesets[MS.ts], info=id&&tilesetInfo(id); if(!info) return; const ti=MS.sel.y*info.cols+MS.sel.x, an=(info.a.meta.anims||{})[ti];
+    const v=await askText(`Animate tile ${ti}`, an?an.map(f=>f.tile).join(', '):`${ti}, ${ti+1}`, 'The tiles to show in turn (numbers counting from 0, left to right). Leave empty to stop animating this tile.'); if(v==null) return;
+    const ms=parseInt(await askText('Time per frame','200','Milliseconds for each tile.'),10)||200; const list=v.split(/[^\d]+/).filter(Boolean).map(Number).filter(n=>n<info.count);
+    info.a.meta.anims=info.a.meta.anims||{}; if(list.length>1) info.a.meta.anims[ti]=list.map(t=>({tile:t,dur:ms})); else delete info.a.meta.anims[ti]; touchAsset(info.a); autosave(); startMapTick(); });
+  $('#mapAddBg').addEventListener('click',async()=>{ const list=LIB.assets.filter(a=>a.type==='sprite'); const v=await askText('Parallax background',list.length?'1':'',`Type the number: ${list.map((a,i)=>`${i+1}. ${a.name}`).join('   ')}`); const a=v&&list[(parseInt(v,10)||0)-1]; if(!a) return;
+    const p=await askText('How far away','0.5','0 stays still, 1 moves with the map. Try 0.2 for far hills.'); MS.m.bg.push({asset:a.id, parallax:clamp(parseFloat(p)||.5,0,1)}); mapDirty(); });
+  $('#mapObjDel').addEventListener('click',()=>{ const i=MS.m.objects.findIndex(o=>o.id===MS.obj); if(i<0) return; const before=JSON.parse(JSON.stringify(MS.m.objects)); MS.m.objects.splice(i,1); MS.obj=null; mapObjUndo(before); renderMapSide(); });
+  const objField=()=>{ const o=MS.m.objects.find(o=>o.id===MS.obj); if(!o) return; o.name=$('#moName').value.slice(0,60); o.type=$('#moType').value.slice(0,30); const props={};
+    $('#moProps').value.split('\n').forEach(l=>{ const i=l.indexOf('='); if(i>0) props[l.slice(0,i).trim().slice(0,40)]=l.slice(i+1).trim().slice(0,200); }); o.props=props; mapDirty(); };
+  ['moName','moType','moProps'].forEach(id=>$('#'+id).addEventListener('change',objField));
+  document.querySelectorAll('[data-mapexp]').forEach(b=>b.addEventListener('click',()=>mapExport(b.dataset.mapexp)));
+  $('#mapNewBtn').addEventListener('click',newMap);
+  window.addEventListener('resize',()=>{ if($('#mapStudio').classList.contains('show')) drawMapSoon(); });
+});
+KEY_HOOKS.unshift((e,mod,typing)=>{ if(!$('#mapStudio').classList.contains('show')) return false; if(typing) return false;
+  const k=e.code; if(k==='Space'){ mapSpace=e.type!=='keyup'; return true; }
+  if(mod && k==='KeyZ'){ e.preventDefault(); e.shiftKey?mapRedo():mapUndo(); return true; } if(mod && k==='KeyY'){ e.preventDefault(); mapRedo(); return true; }
+  if(mod && k==='KeyS'){ return false; }
+  const tk={KeyB:'brush',KeyE:'erase',KeyG:'fill',KeyR:'rect',KeyN:'random',KeyI:'pick',KeyO:'object',KeyH:'pan'}[k]; if(tk&&!mod){ setMapTool(tk); return true; }
+  if(k==='Digit0'){ mapFit(); return true; } if(k==='Escape'){ $('#mapBack').click(); return true; }
+  if((k==='Delete'||k==='Backspace') && MS.obj){ $('#mapObjDel').click(); return true; }
+  return !mod; });
+window.addEventListener('keyup',e=>{ if(e.code==='Space') mapSpace=false; });
+Object.assign(TEST_HOOK,{ newMap:(name,w,h,view)=>{ const st=ensureStarterTileset(), d=newMapData(w||20,h||15,16,view||'top'); d.tilesets=[st.id]; d.terrains=STARTER_TERRAINS.map(t=>({name:t.name,tileset:st.id,src:t.src.slice()})); const a=addAsset({type:'map',name:name||'Map',data:packMap(d)}); openMap(a); return a.id; },
+  map:()=>MS.m?{w:MS.m.w,h:MS.m.h,view:MS.m.view,layers:MS.m.layers.map(L=>({name:L.name,kind:L.kind,filled:L.cells?L.cells.filter(Boolean).length:MS.m.objects.length})),objects:MS.m.objects.length,undo:MS.undo.length,tool:MS.tool,terrains:MS.m.terrains.length}:null,
+  mapCell:(li,x,y)=>{ const L=MS.m.layers[li], r=L.cells[y*MS.m.w+x]; return isTerr(r)?{terrain:terrIdx(r),mask:(r>>>20)&0xff}:r?{ts:refTs(r),tile:refTi(r)}:0; },
+  mapPaint:(x,y)=>{ mapBegin(); paintAt(x,y); mapEnd('Paint'); drawMap(); }, mapSet:o=>{ Object.assign(MS,o); renderMapSide(); }, mapScreen:(x,y)=>{ const [sx,sy]=cellToScreen(x+.5,y+.5); const r=mapCv.getBoundingClientRect(); return {x:r.left+sx+(MS.m.view==='iso'?0:0), y:r.top+sy}; },
+  mapJSON:()=>mapJSON(), mapTiled:async()=>Array.from(await mapTiledZip('map')), mapPng:s=>{ const c=renderMapImage(s||1); return [c.width,c.height]; }, mapUndo:()=>mapUndo(), mapSave:()=>saveMap(), blob47:()=>BLOB47.length });
+
 /* presets in new modal */
 function buildPresets(){
   const wrap=$('#presets'); const sizes=[16,32,64,256,1024,4096];
@@ -4791,6 +5329,7 @@ const SHORTCUTS=[
   ['Add to / take from selection','Shift / Alt'],
   ['Project'],
   ['Asset library','Mod+Shift+L'],
+  ['Map Studio'],['Tile brush / random / rectangle / fill','B / N / R / G'],['Eraser / pick a tile / objects / pan','E / I / O / H'],['Back to drawing','Esc'],
   ['Undo','Mod+Z'],['Redo','Mod+Shift+Z'],['Save project','Mod+S'],['Save as','Mod+Shift+S'],['Open project','Mod+O'],['Export image','Mod+E'],
   ['Zoom in / out','Mod+= / Mod+-'],['Fit zoom','0'],['Settings','Mod+,'],['Shortcuts','?'],
   ['While drawing'],

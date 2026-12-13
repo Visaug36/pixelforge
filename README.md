@@ -73,6 +73,18 @@ PixelForge is one self-contained `index.html`. Download it, double-click it, and
 - The studios in later stages (maps, characters, buildings, voxels, lore) all read from this library, so changing a sprite updates everything that uses it.
 - Projects are saved in format 5. Older projects open as one sprite in a new library.
 
+### Map Studio
+- **New map** in the library opens the Map Studio with a 40 × 30 map, the original **starter tiles** (grass, flowers, paths, water, sand, stone, brick, wood, fences, trees, rocks, bushes, a sign, a chest, a roof and an animated torch) and two ready auto-tile terrains, water and dirt path.
+- **Layers**: Ground, Decoration, Walls, Overhead, Collision and Objects to start with; add, rename (double-click), hide, dim the others, or remove tile layers.
+- **Tools**: tile brush (`B`), random tiles (`N`) for natural grass and stones, rectangle (`R`), fill (`G`), eraser (`E`), pick a tile (`I`), objects (`O`) and pan (`H` or hold `Space`). Drag across several tiles in the tileset to paint them as a **stamp**.
+- **Auto-tiling**: paint a terrain and its edges and corners fix themselves. A terrain needs only **five drawn tiles** (a lone patch, a full tile, left-right edges, top-bottom edges and inside corners); PixelForge builds all 47 shapes from their quarters. **Make a 47-tile set** saves those shapes as a normal tileset for other engines.
+- **Animated tiles**: a tile can play other tiles in turn (the starter water and torch do).
+- **Views**: top-down, side view (with parallax backgrounds from any sprite) and isometric.
+- **Objects**: place any sprite from the library, or a marker (spawn points, doors, chests), with a name, a type and your own `key=value` properties. Drag to move (snaps to the grid; hold `Alt` to place freely).
+- Smooth pan and zoom (mouse wheel, pinch and two-finger drag on touch) and a **minimap** you can click to jump around. Maps up to 512 × 512 tiles.
+- **Export**: the whole map as a PNG, the map as JSON, or a **Tiled ZIP** with `.tmj`, `.tsj`, tileset PNGs, baked terrain tiles, collision shapes, objects with properties, tile animations, and a README with Godot and Unity steps.
+- Tiles come from tileset sprites in the library, so drawing on a tileset updates every map that uses it.
+
 ### Touch and pen
 | Gesture | Does |
 |---|---|
