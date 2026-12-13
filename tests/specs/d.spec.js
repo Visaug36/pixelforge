@@ -59,7 +59,7 @@ test('replace a colour, add an outline and make a brush from a selection', async
   expect(await pixel(page, 10, 10)).toEqual([0, 255, 0, 255]);
   await click(page, 'fxBtn'); await click(page, 'fxOutline');
   expect(await count(page)).toBe(5);
-  await key(page, 'KeyM'); await path(page, [[9, 9], [11, 11]]);
+  await key(page, 'KeyM'); await path(page, [[8, 8], [12, 12]]);    // a box with room around the plus
   await click(page, 'cbMake');
   await dot(page, 25, 25);
   expect(await count(page)).toBe(10);                                 // the 5-pixel plus stamped again
