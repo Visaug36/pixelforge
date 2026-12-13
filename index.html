@@ -314,6 +314,7 @@ svg.pxi{shape-rendering:crispEdges}
 .modal .desc{color:var(--muted); font-size:13px; line-height:1.55; margin-bottom:16px}
 .modal.wide{width:min(660px,100%)}
 .presets{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px}
+.presets.off, .dims.off{opacity:.35; pointer-events:none}
 .preset{flex:1; min-width:60px; height:62px; border-radius:12px; background:var(--raise); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; box-shadow:inset 0 0 0 2px var(--stroke)}
 .preset:hover{box-shadow:inset 0 0 0 2px var(--stroke-2)}
 .preset.on{box-shadow:inset 0 0 0 2px var(--accent); background:rgba(var(--accent-rgb),.1)}
@@ -649,10 +650,11 @@ kbd{font:700 11px var(--mono); padding:4px 8px; border-radius:7px; color:var(--t
     <div class="desc">Choose a size. Pixel art shines small: you can always zoom in and export large.</div>
     <div class="presets" id="presets"></div>
     <div class="dims">
-      <div class="field2"><label for="nwW">Width</label><input id="nwW" type="number" min="3" max="900" value="32"></div>
+      <div class="field2"><label for="nwW">Width</label><input id="nwW" type="number" min="3" max="8192" value="32"></div>
       <div class="x">×</div>
-      <div class="field2"><label for="nwH">Height</label><input id="nwH" type="number" min="3" max="900" value="32"></div>
+      <div class="field2"><label for="nwH">Height</label><input id="nwH" type="number" min="3" max="8192" value="32"></div>
     </div>
+    <label class="check" id="nwInfWrap"><button class="switch" id="nwInf" role="switch" aria-checked="false" aria-label="Infinite canvas"></button> Infinite canvas: no edges, it grows wherever you draw (great for maps and sketches)</label>
     <div class="warn" id="nwWarn"><svg width="15" height="15" style="flex:none"><use href="#i-help"/></svg><span id="nwWarnTxt"></span></div>
     <label class="check" id="nwKeepWrap"><button class="switch" id="nwKeep" role="switch" aria-checked="false" aria-label="Keep current artwork"></button> Keep current artwork (resize the canvas instead)</label>
     <div class="modal-acts">
@@ -1786,10 +1788,14 @@ function remapLayer(L, fn){
 }
 function resizeBoard(w,h){
   structural(()=>{
-    S.layers.forEach(L=>remapLayer(L,(x,y)=> x<w&&y<h ? [x,y] : null));
+    // leaving an infinite canvas: move the drawing so its top-left corner lands at 0,0
+    const b=S.infinite ? (contentBounds(false)||{x:0,y:0}) : {x:0,y:0};
+    S.layers.forEach(L=>remapLayer(L,(x,y)=>{ x-=b.x; y-=b.y; return x>=0&&y>=0&&x<w&&y<h ? [x,y] : null; }));
     S.W=w; S.H=h; S.infinite=false; recomposeAll(); fitView(); updateBoardLabels(); renderLayers();
   });
 }
+// Turn the current board into an infinite canvas, keeping the artwork where it is.
+function makeInfinite(){ if(S.infinite) return; structural(()=>{ S.infinite=true; }); fitView(); updateBoardLabels(); recomposeAll(); }
 function updateBoardLabels(){
   if(S.infinite){ $('#boardSize').innerHTML='∞ <span style="opacity:.55">infinite</span>'; $('#stSize').textContent='Infinite canvas'; return; }
   $('#boardSize').innerHTML=`${S.W} <span style="opacity:.4">×</span> ${S.H}`;
@@ -2213,24 +2219,28 @@ function setBrush(n){ S.brush=n; $('#brushVal').textContent=n;
 
 /* presets in new modal */
 function buildPresets(){
-  const wrap=$('#presets'); const sizes=[16,32,64,128,256];
+  const wrap=$('#presets'); const sizes=[16,32,64,256,1024,4096];
   sizes.forEach(s=>{ const b=document.createElement('button'); b.className='preset'; b.dataset.size=s;
     b.innerHTML=`<b>${s}</b><span>${s}×${s}</span>`;
-    b.addEventListener('click',()=>{ $('#nwW').value=s; $('#nwH').value=s; markPreset(); checkNewWarn(); });
+    b.addEventListener('click',()=>{ $('#nwW').value=s; $('#nwH').value=s; setSwitch($('#nwInf'),false); syncNewInf(); markPreset(); checkNewWarn(); });
     wrap.appendChild(b); });
 }
 function markPreset(){ const w=+$('#nwW').value, h=+$('#nwH').value;
   document.querySelectorAll('.preset').forEach(p=>p.classList.toggle('on', +p.dataset.size===w && w===h)); }
 function checkNewWarn(){
-  const w=clamp(+$('#nwW').value||0,0,MAX_DIM), h=clamp(+$('#nwH').value||0,0,MAX_DIM), cells=w*h;
-  const warn=$('#nwWarn');
-  if(w<MIN_DIM||h<MIN_DIM){ warn.classList.add('show'); $('#nwWarnTxt').textContent=`Minimum size is ${MIN_DIM}×${MIN_DIM}.`; }
-  else if(cells>250000){ warn.classList.add('show'); $('#nwWarnTxt').textContent=`Large canvas (${cells.toLocaleString()} cells): still smooth, but the grid hides when zoomed out.`; }
+  const w=+$('#nwW').value||0, h=+$('#nwH').value||0;
+  const warn=$('#nwWarn'), say=t=>{ warn.classList.add('show'); $('#nwWarnTxt').textContent=t; };
+  if($('#nwInf').classList.contains('on')) say('Exports and code use just the area you drew on.');
+  else if(w<MIN_DIM||h<MIN_DIM) say(`Minimum size is ${MIN_DIM} × ${MIN_DIM}.`);
+  else if(w>MAX_DIM||h>MAX_DIM) say(`Maximum size is ${MAX_DIM} × ${MAX_DIM}. For more room, use an infinite canvas.`);
+  else if(w>BIG_DIM||h>BIG_DIM) say('Very large board: filling all of it needs a lot of memory. On phones and tablets, stay at 4096 × 4096 or less.');
+  else if(w*h>1048576) say('Big board: only the parts you draw on use memory. The grid hides when you zoom out.');
   else warn.classList.remove('show');
 }
+function syncNewInf(){ const on=$('#nwInf').classList.contains('on'); $('.dims').classList.toggle('off',on); $('#presets').classList.toggle('off',on); }
 function setSwitch(el,on){ el.classList.toggle('on',!!on); el.setAttribute('aria-checked', on?'true':'false'); }
 function openNewModal(){
-  $('#nwW').value=S.W; $('#nwH').value=S.H; setSwitch($('#nwKeep'),false);
+  $('#nwW').value=S.W; $('#nwH').value=S.H; setSwitch($('#nwKeep'),false); setSwitch($('#nwInf'),S.infinite); syncNewInf();
   setPx($('#newTitle'),'NEW CANVAS'); markPreset(); checkNewWarn();
   openModal('#newModal');
 }
@@ -2242,15 +2252,15 @@ const TEMPLATES=[
   {name:'Character', w:16, h:16, layer:'Character'},
   {name:'Item', w:32, h:32, layer:'Item'},
   {name:'Tile', w:16, h:16, layer:'Tile'},
-  {name:'Icon', w:32, h:32, layer:'Icon'},
-  {name:'Scene', w:64, h:64, layer:'Scene'},
-  {name:'Big map', w:256, h:256, layer:'Map'},
+  {name:'Scene', w:128, h:128, layer:'Scene'},
+  {name:'World map', w:4096, h:4096, layer:'Map'},
+  {name:'Infinite', infinite:true, layer:'Sketch'},
 ];
 function buildTemplates(){
   const wrap=$('#templates');
   TEMPLATES.forEach(t=>{ const b=document.createElement('button'); b.className='tpl';
-    b.innerHTML=`<b></b><span>${t.w} × ${t.h}</span>`; b.firstChild.textContent=t.name;
-    b.addEventListener('click',()=>{ newBoard(t.w,t.h); S.layers[0].name=t.layer; renderLayers(); dismissStart(); renderCode(); });
+    b.innerHTML=`<b></b><span>${t.infinite?'no edges':t.w+' × '+t.h}</span>`; b.firstChild.textContent=t.name;
+    b.addEventListener('click',()=>{ newBoard(t.w||64,t.h||64,!!t.infinite); S.layers[0].name=t.layer; renderLayers(); dismissStart(); renderCode(); });
     wrap.appendChild(b); });
 }
 let startDismissed=false;
@@ -2530,11 +2540,14 @@ function init(){
   $('#nwH').addEventListener('input',()=>{ markPreset(); checkNewWarn(); });
   $('#nwKeep').addEventListener('click',e=>{ e.preventDefault(); setSwitch($('#nwKeep'), !$('#nwKeep').classList.contains('on')); });
   $('#nwCancel').addEventListener('click',closeModals);
+  $('#nwInf').addEventListener('click',e=>{ e.preventDefault(); setSwitch($('#nwInf'), !$('#nwInf').classList.contains('on')); syncNewInf(); markPreset(); checkNewWarn(); });
   $('#nwCreate').addEventListener('click',()=>{
     const w=clamp(+$('#nwW').value||32,MIN_DIM,MAX_DIM), h=clamp(+$('#nwH').value||32,MIN_DIM,MAX_DIM);
-    const keep=$('#nwKeep').classList.contains('on');
+    const keep=$('#nwKeep').classList.contains('on'), inf=$('#nwInf').classList.contains('on');
     closeModals();
-    if(keep) resizeBoard(w,h); else { newBoard(w,h); if(startDismissed) hideWelcome(); }
+    if(keep && inf) makeInfinite();
+    else if(keep) resizeBoard(w,h);
+    else { newBoard(w,h,inf); if(startDismissed) hideWelcome(); }
     renderCode();
   });
   /* scrim click-to-close */
