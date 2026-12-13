@@ -252,6 +252,16 @@ svg.pxi{shape-rendering:crispEdges}
 .ml-row.on{border-color:var(--accent); background:rgba(var(--accent-rgb),.15)}.ml-eye{border:0; background:none; cursor:pointer; color:var(--text); width:22px}.ml-name{flex:1}.ml-kind{font-size:11px; color:var(--faint)}
 .mo-box{display:flex; flex-direction:column; gap:6px}.mo-box textarea{resize:vertical; font:12px var(--mono)}
 @media (max-width:760px){ .st-body{grid-template-columns:52px 1fr; grid-template-rows:1fr 42vh} .st-side{grid-column:1 / span 2; border-left:0; border-top:2px solid var(--stroke)} #mapMini{width:110px; height:82px} .st-head .faint{display:none} }
+.ch-body{grid-template-columns:1fr 320px}
+.ch-stage{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:16px; min-height:0}
+#charBig{width:min(60vh,100%); height:min(60vh,100%); max-width:520px; max-height:520px; aspect-ratio:1; image-rendering:pixelated; background:repeating-conic-gradient(rgba(255,255,255,.06) 0 25%,transparent 0 50%) 0 0/24px 24px; border-radius:16px}
+.ch-ctrl{display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:center}
+.ch-dirs{display:flex; gap:10px}.cd-cv{width:72px; height:72px; image-rendering:pixelated; border-radius:10px; border:2px solid var(--stroke); cursor:pointer; background:rgba(0,0,0,.2)}.cd-cv.on{border-color:var(--accent)}
+.ch-tabs{display:flex}.ch-pane{display:flex; flex-direction:column; gap:6px}.ch-pane textarea{resize:vertical}
+.cp-list{display:flex; flex-direction:column; gap:6px}.cp-row{display:grid; grid-template-columns:96px 1fr; align-items:center; gap:8px; font-size:13px}
+.cc-list{display:flex; flex-direction:column; gap:8px}.cc-row{display:grid; grid-template-columns:78px 40px 1fr; align-items:center; gap:8px; font-size:13px}
+.cc-sw{display:flex; flex-wrap:wrap; gap:3px}.cc-sw button{width:18px; height:18px; border-radius:5px; border:1px solid rgba(0,0,0,.4); cursor:pointer; padding:0}
+@media (max-width:760px){ .ch-body{grid-template-columns:1fr; grid-template-rows:auto 1fr} #charBig{width:min(48vw,260px); height:auto} .cd-cv{width:56px; height:56px} }
 .grp-tag{font:700 9px var(--mono); padding:2px 6px; border-radius:6px; background:rgba(var(--accent-rgb),.2); color:var(--text); white-space:nowrap; max-width:70px; overflow:hidden; text-overflow:ellipsis}
 .grp-tag.off{opacity:.45; text-decoration:line-through}
 .pop-menu{position:fixed; z-index:70; width:270px; display:none; flex-direction:column; gap:10px; padding:14px; border-radius:var(--r-lg); background:var(--panel); box-shadow:var(--card-shadow); color:var(--text)}
@@ -948,11 +958,38 @@ kbd{font:700 11px var(--mono); padding:4px 8px; border-radius:7px; color:var(--t
   </div>
 </section>
 
+<!-- ============ CHARACTER STUDIO ============ -->
+<section class="studio" id="charStudio" aria-label="Character Studio">
+  <header class="st-head"><button class="tbtn ghost" id="charBack" aria-label="Back to drawing"><svg><use href="#i-pencil"/></svg><span class="lbl">Draw</span></button>
+    <span class="st-title">Character</span><span class="st-name" id="charName"></span><span class="spacer"></span>
+    <select class="sel" id="charTpl" aria-label="Template" style="flex:0 0 auto"></select>
+    <select class="sel" id="charSize" aria-label="Size" style="flex:0 0 auto"><option value="16">16 × 16</option><option value="24">24 × 24</option><option value="32">32 × 32</option><option value="48">48 × 48</option><option value="64">64 × 64</option></select>
+    <select class="sel" id="charView" aria-label="View" style="flex:0 0 auto"><option value="side">Side view</option><option value="top4">Top-down, 4 directions</option><option value="iso">Isometric, 4 directions</option></select>
+    <button class="tbtn sm" id="charRandom">Randomize</button></header>
+  <div class="st-body ch-body">
+    <div class="ch-stage"><canvas id="charBig" aria-label="Character preview"></canvas>
+      <div class="ch-ctrl"><select class="sel" id="charAnim" aria-label="Animation" style="flex:0 0 auto"></select><button class="tbtn sm" id="charPlay">Pause</button><button class="tbtn sm" id="charStep">Next frame</button><span class="faint" id="charFrameLbl"></span></div>
+      <div class="ch-dirs" id="charDirs" aria-label="Directions"></div>
+      <div class="row wrap ch-ctrl" style="gap:6px"><label class="tl-f">Scale <select class="sel" id="charScale" style="flex:0 0 60px"><option>1</option><option selected>2</option><option>4</option></select></label>
+        <button class="tbtn primary sm" id="charExport">Sprite sheet + JSON</button><button class="tbtn sm" id="charBake">Make a sprite</button></div></div>
+    <aside class="st-side">
+      <div class="seg ch-tabs"><button data-chtab="chParts" class="on">Parts</button><button data-chtab="chColors">Colours</button><button data-chtab="chSheet">Sheet</button></div>
+      <div class="ch-pane" id="chParts"><div id="charParts" class="cp-list"></div><button class="tbtn sm" id="charEditPart" style="margin-top:8px">Draw your own part…</button></div>
+      <div class="ch-pane" id="chColors" hidden><div class="faint">Click a swatch for a quick swap, or pick any colour.</div><div id="charColors" class="cc-list"></div></div>
+      <div class="ch-pane" id="chSheet" hidden><div class="faint">The character sheet. The Lore studio shows it too.</div>
+        <input class="inp" data-sheet="name" placeholder="Full name" aria-label="Full name"><textarea class="inp" data-sheet="bio" rows="3" placeholder="Bio" aria-label="Bio"></textarea>
+        <textarea class="inp" data-sheet="personality" rows="2" placeholder="Personality" aria-label="Personality"></textarea><textarea class="inp" data-sheet="stats" rows="2" placeholder="Stats (like HP 12, STR 3)" aria-label="Stats"></textarea>
+        <textarea class="inp" data-sheet="abilities" rows="2" placeholder="Abilities" aria-label="Abilities"></textarea><textarea class="inp" data-sheet="inventory" rows="2" placeholder="Inventory" aria-label="Inventory"></textarea>
+        <textarea class="inp" data-sheet="relationships" rows="2" placeholder="Relationships" aria-label="Relationships"></textarea><textarea class="inp" data-sheet="notes" rows="3" placeholder="Notes" aria-label="Notes"></textarea></div>
+    </aside>
+  </div>
+</section>
+
 <!-- ============ ASSET LIBRARY ============ -->
 <aside class="lib-panel" id="libPanel" aria-label="Asset library">
   <div class="lib-head"><svg class="ic"><use href="#i-lib"/></svg><span class="lib-title">Library</span><span class="faint" id="libCount"></span><span class="spacer"></span>
     <button class="tbtn ghost icon" id="libClose" aria-label="Close the library"><svg><use href="#i-clear"/></svg></button></div>
-  <div class="lib-tools"><button class="tbtn primary sm" id="libNewSprite">New sprite</button><button class="tbtn sm" id="libNewFolder">New folder</button><button class="tbtn sm" id="mapNewBtn">New map</button><button class="tbtn sm" id="libImport">Add files…</button><button class="tbtn sm" id="libExportAll">Save these as a pack</button></div>
+  <div class="lib-tools"><button class="tbtn primary sm" id="libNewSprite">New sprite</button><button class="tbtn sm" id="libNewFolder">New folder</button><button class="tbtn sm" id="mapNewBtn">New map</button><button class="tbtn sm" id="charNewBtn">New character</button><button class="tbtn sm" id="libImport">Add files…</button><button class="tbtn sm" id="libExportAll">Save these as a pack</button></div>
   <div class="lib-filter"><input class="inp" id="libSearch" placeholder="Search names, tags, folders" aria-label="Search the library">
     <select class="sel" id="libType" aria-label="Kind of asset"></select><select class="sel" id="libTag" aria-label="Tag"></select></div>
   <div class="lib-body"><nav class="lib-folders" id="libFolders" aria-label="Folders"></nav><div class="lib-grid" id="libGrid"></div></div>
@@ -4759,7 +4796,7 @@ function deleteAsset(id){ const i=LIB.assets.findIndex(a=>a.id===id); if(i<0) re
   if(wasActive){ const next=LIB.assets.find(a=>a.type==='sprite'); LIB.activeId=null; if(next){ LIB.activeId=next.id; if(next.data) deserializeDoc(next.data); else newBoardRaw(32,32,false); } else { const a=addAsset({type:'sprite',name:'Sprite 1'}); LIB.activeId=a.id; newBoardRaw(32,32,false); } }
   libChanged(id); autosave(); toast('Asset deleted'); }
 function openLibrary(on){ libOpen=on==null?!libOpen:!!on; $('#libPanel').classList.toggle('show',libOpen); $('#libBtn').setAttribute('aria-expanded',libOpen?'true':'false'); if(libOpen){ syncActive(); renderLib(); $('#libSearch').focus(); } }
-function closeStudios(){ openLibrary(false); if(typeof MS!=='undefined' && MS.dirty){ clearTimeout(mapSaveT); saveMap(); } document.querySelectorAll('.studio.show').forEach(s=>s.classList.remove('show')); }
+function closeStudios(){ openLibrary(false); if(typeof MS!=='undefined' && MS.dirty){ clearTimeout(mapSaveT); saveMap(); } if(typeof charPending!=='undefined' && charPending) saveChar(); document.querySelectorAll('.studio.show').forEach(s=>s.classList.remove('show')); }
 
 INIT_HOOKS.push(()=>{
   if(!LIB.assets.length) loadLibrary(null,null);
@@ -5263,6 +5300,280 @@ Object.assign(TEST_HOOK,{ newMap:(name,w,h,view)=>{ const st=ensureStarterTilese
   mapCell:(li,x,y)=>{ const L=MS.m.layers[li], r=L.cells[y*MS.m.w+x]; return isTerr(r)?{terrain:terrIdx(r),mask:(r>>>20)&0xff}:r?{ts:refTs(r),tile:refTi(r)}:0; },
   mapPaint:(x,y)=>{ mapBegin(); paintAt(x,y); mapEnd('Paint'); drawMap(); }, mapSet:o=>{ Object.assign(MS,o); renderMapSide(); }, mapScreen:(x,y)=>{ const [sx,sy]=cellToScreen(x+.5,y+.5); const r=mapCv.getBoundingClientRect(); return {x:r.left+sx+(MS.m.view==='iso'?0:0), y:r.top+sy}; },
   mapJSON:()=>mapJSON(), mapTiled:async()=>Array.from(await mapTiledZip('map')), mapPng:s=>{ const c=renderMapImage(s||1); return [c.width,c.height]; }, mapUndo:()=>mapUndo(), mapSave:()=>saveMap(), blob47:()=>BLOB47.length });
+
+/* ============================ STAGE I: CHARACTER STUDIO ============================ */
+/* Characters are built from layered parts (paper-doll style). The built-in parts are drawn here by code from
+   simple shapes at the character's real size, then outlined, so 16, 32 and 48 pixel characters each get their
+   own detail. Parts can also be your own sprites from the library. The parts move together through shared
+   animation templates, so a new character reuses every animation. */
+const CH_SLOTS=['cape','legs','body','outfit','head','eyes','hair','accessory','weapon'];
+const CH_SLOT_NAMES={cape:'Cape',legs:'Legs',body:'Body',outfit:'Outfit',head:'Head',eyes:'Eyes',hair:'Hair or hat',accessory:'Accessory',weapon:'Held item'};
+const CH_BUILTIN={
+  body:{human:'Human',sturdy:'Sturdy',chibi:'Chibi',robot:'Robot',cat:'Cat folk',slime:'Slime'},
+  head:{round:'Round',square:'Square',ears:'Animal ears',horns:'Horns',none:'None'},
+  eyes:{dots:'Dots',big:'Big eyes',visor:'Visor',angry:'Fierce',sleepy:'Sleepy',none:'None'},
+  hair:{short:'Short',long:'Long',spiky:'Spiky',bun:'Bun',hood:'Hood',helmet:'Helmet',wizard:'Wizard hat',cap:'Cap',none:'Bald / none'},
+  outfit:{tunic:'Tunic',armor:'Armour',robe:'Robe',overalls:'Overalls',dress:'Dress',none:'None'},
+  legs:{boots:'Boots',plain:'Plain',none:'None'},
+  cape:{cape:'Cape',none:'None'},
+  accessory:{scarf:'Scarf',glasses:'Glasses',backpack:'Backpack',belt:'Belt pouch',none:'None'},
+  weapon:{sword:'Sword',staff:'Staff',bow:'Bow',wrench:'Wrench',shield:'Shield',lantern:'Lantern',none:'None'}};
+const CH_ROLES=['skin','hair','cloth','cloth2','metal','eye','accent','outline'];
+const CH_ROLE_NAMES={skin:'Skin',hair:'Hair',cloth:'Clothes',cloth2:'Clothes 2',metal:'Metal',eye:'Eyes',accent:'Accent',outline:'Outline'};
+const CH_SWATCH={skin:['#f6d3b3','#e8b48f','#c98b62','#9b6442','#6e432b','#9fd36b','#8fb7e6','#c7a7e8'],hair:['#2b2130','#5a3a26','#9a5b2e','#e7c15a','#e9e3d6','#c44a4a','#4a7bd0','#7e4bb5'],
+  cloth:['#3f6fc0','#c04848','#3f9a5a','#8a52b8','#e0a13a','#5b5f6b','#e8e2d0','#2f3a52'],cloth2:['#2f3a52','#7a2f3a','#2a5a3a','#4b2a6a','#9a6a2a','#3a3d47','#b8ad96','#1c2233']};
+const CH_TEMPLATES={
+  human:{name:'Human',body:'human',head:'round',eyes:'dots',hair:'short',outfit:'tunic',legs:'boots',cape:'none',accessory:'belt',weapon:'none',colors:{skin:'#e8b48f',hair:'#5a3a26',cloth:'#3f6fc0',cloth2:'#2f3a52',metal:'#b9c0cc',eye:'#2b2130',accent:'#e0a13a',outline:'#2a2130'}},
+  knight:{name:'Knight',body:'sturdy',head:'round',eyes:'dots',hair:'helmet',outfit:'armor',legs:'boots',cape:'cape',accessory:'none',weapon:'sword',colors:{skin:'#e8b48f',hair:'#5a3a26',cloth:'#c04848',cloth2:'#7a2f3a',metal:'#b9c0cc',eye:'#2b2130',accent:'#e7c15a',outline:'#2a2130'}},
+  mage:{name:'Mage',body:'human',head:'round',eyes:'big',hair:'wizard',outfit:'robe',legs:'plain',cape:'none',accessory:'none',weapon:'staff',colors:{skin:'#f6d3b3',hair:'#e9e3d6',cloth:'#8a52b8',cloth2:'#4b2a6a',metal:'#e7c15a',eye:'#3f6fc0',accent:'#6ee0f0',outline:'#2a2130'}},
+  robot:{name:'Robot',body:'robot',head:'square',eyes:'visor',hair:'none',outfit:'none',legs:'plain',cape:'none',accessory:'none',weapon:'wrench',colors:{skin:'#9aa4b4',hair:'#5b5f6b',cloth:'#e0a13a',cloth2:'#5b5f6b',metal:'#d7dde6',eye:'#6ee0f0',accent:'#e05a5a',outline:'#22252e'}},
+  cat:{name:'Cat folk',body:'cat',head:'ears',eyes:'big',hair:'none',outfit:'tunic',legs:'plain',cape:'none',accessory:'scarf',weapon:'none',colors:{skin:'#e0a13a',hair:'#9a5b2e',cloth:'#3f9a5a',cloth2:'#2a5a3a',metal:'#b9c0cc',eye:'#3f9a5a',accent:'#c04848',outline:'#2a2130'}},
+  chibi:{name:'Chibi',body:'chibi',head:'round',eyes:'big',hair:'bun',outfit:'dress',legs:'plain',cape:'none',accessory:'none',weapon:'none',colors:{skin:'#f6d3b3',hair:'#c44a4a',cloth:'#e8a0c0',cloth2:'#b05a86',metal:'#b9c0cc',eye:'#2b2130',accent:'#ffffff',outline:'#2a2130'}},
+  monster:{name:'Monster',body:'sturdy',head:'horns',eyes:'angry',hair:'none',outfit:'overalls',legs:'boots',cape:'none',accessory:'none',weapon:'shield',colors:{skin:'#7fb850',hair:'#3a5a2a',cloth:'#7a5a3a',cloth2:'#4a3424',metal:'#9aa4b4',eye:'#f0d040',accent:'#e05a5a',outline:'#1e2618'}},
+  slime:{name:'Slime',body:'slime',head:'none',eyes:'dots',hair:'none',outfit:'none',legs:'none',cape:'none',accessory:'none',weapon:'none',colors:{skin:'#5fc0e0',hair:'#3a8ab0',cloth:'#3f6fc0',cloth2:'#2f3a52',metal:'#b9c0cc',eye:'#1c2233',accent:'#ffffff',outline:'#1c3a52'}},
+  villager:{name:'Villager',body:'human',head:'round',eyes:'sleepy',hair:'cap',outfit:'overalls',legs:'boots',cape:'none',accessory:'backpack',weapon:'lantern',colors:{skin:'#c98b62',hair:'#2b2130',cloth:'#e8e2d0',cloth2:'#3f6fc0',metal:'#b9c0cc',eye:'#2b2130',accent:'#e0a13a',outline:'#2a2130'}}};
+// Animation templates. Each frame is a pose: bob (body up/down), stride (-1..1 leg swing), lift, arm swing, crouch.
+const CH_ANIMS={
+  idle:{name:'Idle', frames:[{bob:0,dur:420},{bob:1,dur:420}]},
+  walk:{name:'Walk', frames:[{stride:1,arm:-.6,dur:140},{stride:0,bob:1,arm:0,dur:140},{stride:-1,arm:.6,dur:140},{stride:0,bob:1,arm:0,dur:140}]},
+  run:{name:'Run', frames:[{stride:1.5,arm:-1.1,bob:-1,lean:1,dur:100},{stride:.4,bob:1,arm:-.2,lean:1,dur:100},{stride:-1.5,arm:1.1,bob:-1,lean:1,dur:100},{stride:-.4,bob:1,arm:.2,lean:1,dur:100}]},
+  attack:{name:'Attack', frames:[{arm:-1.9,arm2:.3,bob:1,dur:120},{arm:-2.9,arm2:.4,dur:90},{arm:1.5,arm2:-.3,lean:1,stride:.6,dur:160},{arm:.4,arm2:0,dur:160}]},
+  jump:{name:'Jump', frames:[{bob:2,crouch:1,dur:120},{bob:-4,tuck:1,arm:-1.2,dur:200},{bob:-2,arm:-.6,dur:160},{bob:1,crouch:1,dur:120}]}};
+const CH_DIRS={side:['right','left'], top4:['down','right','up','left'], iso:['down','right','up','left']};
+
+function newCharData(tpl, size, view){ const t=CH_TEMPLATES[tpl]||CH_TEMPLATES.human; const parts={};
+  for(const s of CH_SLOTS) parts[s]={kind:'builtin', id:t[s]||'none', asset:null};
+  return {template:tpl, size:size||32, view:view||'side', parts, colors:Object.assign({},t.colors), anims:Object.keys(CH_ANIMS), sheet:{name:'', bio:'', personality:'', stats:'', abilities:'', inventory:'', relationships:'', notes:''}, lore:null}; }
+
+/* --- the rasteriser: shapes in a size x size box, roles instead of colours --- */
+function charCanvas(size){ return {size, role:new Uint8Array(size*size), shade:new Uint8Array(size*size)}; }
+const ROLE_ID={}; CH_ROLES.forEach((r,i)=>ROLE_ID[r]=i+1); ROLE_ID.white=10; ROLE_ID.dark=11;
+function cfill(cv,x,y,role,shade){ x=Math.round(x); y=Math.round(y); if(x<0||y<0||x>=cv.size||y>=cv.size) return; const i=y*cv.size+x; cv.role[i]=ROLE_ID[role]; cv.shade[i]=shade?1:0; }
+function cell(cv,cx,cy,rx,ry,role,shadeFrom){ const s=cv.size; for(let y=Math.floor(cy-ry);y<=Math.ceil(cy+ry);y++) for(let x=Math.floor(cx-rx);x<=Math.ceil(cx+rx);x++){ const dx=(x+.5-cx)/rx, dy=(y+.5-cy)/ry; if(dx*dx+dy*dy<=1 && x>=0&&y>=0&&x<s&&y<s) cfill(cv,x,y,role, shadeFrom!=null && (y+.5-cy)/ry>shadeFrom); } }
+function crect(cv,x,y,w,h,role,shadeFrom){ for(let j=Math.floor(y);j<Math.ceil(y+h);j++) for(let i=Math.floor(x);i<Math.ceil(x+w);i++) cfill(cv,i,j,role, shadeFrom!=null && (j-y)/h>shadeFrom); }
+function cline(cv,x0,y0,x1,y1,th,role){ const n=Math.max(1,Math.ceil(Math.hypot(x1-x0,y1-y0)*2)); for(let k=0;k<=n;k++){ const t=k/n, x=x0+(x1-x0)*t, y=y0+(y1-y0)*t; if(th<=1.2) cfill(cv,x,y,role); else cell(cv,x,y,th/2,th/2,role); } }
+function ctri(cv,ax,ay,bx,by,cx2,cy2,role){ const minx=Math.floor(Math.min(ax,bx,cx2)), maxx=Math.ceil(Math.max(ax,bx,cx2)), miny=Math.floor(Math.min(ay,by,cy2)), maxy=Math.ceil(Math.max(ay,by,cy2));
+  const ar=(x1,y1,x2,y2,x3,y3)=>(x1-x3)*(y2-y3)-(x2-x3)*(y1-y3);
+  for(let y=miny;y<=maxy;y++) for(let x=minx;x<=maxx;x++){ const px=x+.5, py=y+.5, d1=ar(px,py,ax,ay,bx,by), d2=ar(px,py,bx,by,cx2,cy2), d3=ar(px,py,cx2,cy2,ax,ay); if(!((d1<0||d2<0||d3<0)&&(d1>0||d2>0||d3>0))) cfill(cv,x,y,role); } }
+function shadeOf(hex,f){ const c=hex2rgb(hex)||{r:0,g:0,b:0}; const m=v=>clamp(Math.round(f<0?v*(1+f):v+(255-v)*f),0,255); return [m(c.r),m(c.g),m(c.b)]; }
+
+/* --- one frame of a character: pose + direction -> pixels --- */
+function drawCharFrame(d, pose, dir){
+  const S=d.size, u=S/32, cv=charCanvas(S), P=id=>d.parts[id]&&d.parts[id].kind==='builtin'?d.parts[id].id:'none';
+  const view=dir==='up'?'back':dir==='down'?'front':'side', body=P('body'), bob=Math.round((pose.bob||0)*u*(S<=16?.5:1)), crouch=pose.crouch?2*u:0, lean=(pose.lean||0)*u;
+  const B={human:{hy:10,hr:6.2,t0:16.5,t1:24,tw:view==='side'?7.5:10,arm:8},sturdy:{hy:10.5,hr:6.2,t0:17,t1:24.5,tw:view==='side'?9:13,arm:8},chibi:{hy:12,hr:8.6,t0:21,t1:26.5,tw:view==='side'?7:9,arm:5.5},
+    robot:{hy:9.5,hr:6.5,t0:16.5,t1:25,tw:view==='side'?9:12,arm:8},cat:{hy:10.5,hr:6.2,t0:17,t1:24,tw:view==='side'?7.5:10,arm:7.5},slime:{hy:22,hr:9,t0:0,t1:0,tw:0,arm:0}}[body]||null;
+  const cx=16*u+lean, U=v=>v*u;
+  if(body==='slime'){ const sq=pose.crouch?1.15:pose.bob<0?.9:1; cell(cv,cx,U(23.5)+bob*.5,U(11*sq),U(8/sq),'skin',.35); cell(cv,cx-U(4),U(19.5)+bob*.5,U(2),U(1.4),'white');
+    drawEyes(cv,d,view,dir,cx+(view==='side'?U(3):0),U(22)+bob*.5,U(7),u); return finishChar(cv,d,dir); }
+  if(!B) return finishChar(cv,d,dir);
+  const hy=U(B.hy)+bob+crouch, hr=U(B.hr), t0=U(B.t0)+bob+crouch, t1=U(B.t1)+bob+crouch, tw=U(B.tw), foot=U(31), stride=pose.stride||0, armA=pose.arm||0;
+  const shoulderY=t0+U(1.2), hipY=t1, legW=Math.max(1,U(view==='side'?3:3.2));
+  // cape (behind, except from the back)
+  const capeOn=P('cape')==='cape' && view!=='back';
+  if(capeOn){ if(view==='side') ctri(cv,cx-tw*.2,shoulderY-U(1),cx-tw*.6-U(5)-Math.abs(stride)*U(2),foot-U(2),cx+tw*.1,foot-U(3),'cloth2'); else crect(cv,cx-tw*.6,shoulderY,tw*1.2,foot-U(3)-shoulderY,'cloth2',.6); }
+  // legs
+  const legKind=P('legs'), legRole='cloth2';
+  const leg=(lx,lift,back)=>{ if(legKind==='none') return; const top=hipY-U(1), len=foot-top-lift-(pose.tuck?U(3):0); crect(cv,lx-legW/2,top,legW,len,back?legRole:legRole,back?0:.85);
+    if(legKind==='boots'){ crect(cv,lx-legW/2-(view==='side'?0:U(.3)),top+len-U(2.6),legW+(view==='side'?U(1.6):U(.6)),U(2.6),'dark'); }
+    else crect(cv,lx-legW/2,top+len-U(1.2),legW+(view==='side'?U(1):0),U(1.2),'dark'); };
+  if(view==='side'){ leg(cx-stride*U(3),Math.max(0,-stride)*U(1.4),true); leg(cx+stride*U(3),Math.max(0,stride)*U(1.4),false); }
+  else { leg(cx-U(3),Math.max(0,stride)*U(2),false); leg(cx+U(3),Math.max(0,-stride)*U(2),false); }
+  // arms: the back one first
+  const armLen=U(B.arm), armTh=Math.max(1.6,U(3));
+  const hand=(sx,sy,a)=>[sx+Math.sin(a)*armLen, sy+Math.cos(a)*armLen];
+  const outfit=P('outfit'), sleeve=outfit==='armor'?'metal':outfit==='none'?(body==='robot'?'metal':'skin'):'cloth';
+  const drawArm=(sx,sy,a,front)=>{ const [hx,hy2]=hand(sx,sy,a), mx=(sx+hx)/2, my=(sy+hy2)/2; cline(cv,sx,sy,mx,my,armTh,sleeve); cline(cv,mx,my,hx,hy2,armTh,body==='robot'?'metal':'skin'); if(!front){ /* darker */ } return [hx,hy2]; };
+  let fh=null;
+  if(view==='side') drawArm(cx-U(.5),shoulderY,pose.arm2!=null?pose.arm2:-armA*.9,false);
+  // torso
+  if(body==='robot'){ crect(cv,cx-tw/2,t0,tw,t1-t0,'skin',.6); crect(cv,cx-tw/2+U(2),t0+U(2),tw-U(4),U(2.5),'accent'); }
+  else crect(cv,cx-tw/2,t0,tw,t1-t0+U(.5),outfit==='none'?'skin':'cloth',.55);
+  if(body==='cat' && view!=='front'){ const tx=view==='side'?cx-tw/2-U(1):cx, ty=t1-U(1); cline(cv,tx,ty,tx-U(view==='side'?5:0)-U(view==='back'?3:0),ty-U(5)+bob*.5,Math.max(1.4,U(2)),'skin'); }
+  // outfit details
+  if(outfit==='armor'){ crect(cv,cx-tw/2,t0,tw,t1-t0,'metal',.5); cell(cv,cx-tw/2+U(view==='side'?2:1),shoulderY,U(3),U(2.4),'metal',.3); if(view!=='side') cell(cv,cx+tw/2-U(1),shoulderY,U(3),U(2.4),'metal',.3); crect(cv,cx-tw/2,t1-U(1.5),tw,U(1.2),'cloth2'); }
+  else if(outfit==='tunic'){ crect(cv,cx-tw/2,t1-U(2),tw,U(1.2),'accent'); if(view==='front') cfill(cv,cx,t1-U(1.4),'metal'); }
+  else if(outfit==='robe'){ const w0=tw, w1=tw+U(view==='side'?5:7); for(let y=Math.floor(t0);y<foot-U(.5);y++){ const t=(y-t0)/(foot-t0), w=w0+(w1-w0)*t; crect(cv,cx-w/2-(view==='side'?stride*U(.6):0),y,w,1,'cloth',(y-t0)/(foot-t0)>.75?0:null); }
+    crect(cv,cx-U(.6),t0,U(1.2),foot-t0-U(1),'cloth2'); crect(cv,cx-tw/2,t1-U(2),tw,U(1.2),'accent'); }
+  else if(outfit==='overalls'){ crect(cv,cx-tw/2,t0+U(3.5),tw,t1-t0-U(3),'cloth2',.6); if(view!=='side'){ crect(cv,cx-tw/2+U(1.2),t0,U(1.4),U(4),'cloth2'); crect(cv,cx+tw/2-U(2.6),t0,U(1.4),U(4),'cloth2'); } else crect(cv,cx-U(.5),t0,U(1.4),U(4),'cloth2');
+    for(const lx of view==='side'?[cx-stride*U(3),cx+stride*U(3)]:[cx-U(3),cx+U(3)]) if(legKind!=='none') crect(cv,lx-legW/2,hipY-U(1),legW,U(4),'cloth2'); }
+  else if(outfit==='dress'){ const w0=tw, w1=tw+U(8); for(let y=Math.floor(t1-U(2));y<t1+U(5);y++){ const t=(y-t1+U(2))/U(7), w=w0+(w1-w0)*t; crect(cv,cx-w/2,y,w,1,'cloth',t>.6?0:null); } crect(cv,cx-tw/2,t1-U(2.5),tw,U(1),'cloth2'); }
+  // accessory behind or at the body
+  const acc=P('accessory');
+  if(acc==='backpack'){ if(view==='side') crect(cv,cx-tw/2-U(3.5),t0+U(1),U(4),U(6.5),'cloth2',.5); else if(view==='back') crect(cv,cx-U(4),t0+U(1),U(8),U(7),'cloth2',.5); else { crect(cv,cx-tw/2+U(1),t0,U(1.2),U(5),'cloth2'); crect(cv,cx+tw/2-U(2.2),t0,U(1.2),U(5),'cloth2'); } }
+  if(acc==='belt'){ crect(cv,cx-tw/2,t1-U(2),tw,U(1.2),'cloth2'); if(view!=='back') crect(cv,cx+(view==='side'?U(1):tw/2-U(3)),t1-U(2),U(2.5),U(2.5),'accent',.5); }
+  // front-view arms
+  if(view!=='side'){ const a1=view==='front'?.18+armA*.12:.18-armA*.12, a2=-(view==='front'?.18-armA*.12:.18+armA*.12);
+    drawArm(cx+tw/2+U(.5),shoulderY,a1,true); fh=drawArm(cx-tw/2-U(.5),shoulderY,a2,true); if(view==='back') fh=null; }
+  // head
+  const head=P('head');
+  if(head!=='none'){ const hx=cx+(view==='side'?U(.5):0);
+    if(body==='robot'||head==='square'){ crect(cv,hx-hr,hy-hr*.85,hr*2,hr*1.75,'skin',.55); if(body==='robot'){ cline(cv,hx,hy-hr*.85,hx,hy-hr*.85-U(3),Math.max(1,U(1)),'metal'); cell(cv,hx,hy-hr*.85-U(3.5),U(1.3),U(1.3),'accent'); } }
+    else cell(cv,hx,hy,hr,hr,'skin',.45);
+    if(head==='ears'){ for(const s of view==='side'?[-1]:[-1,1]){ const ex=hx+s*hr*.55+(view==='side'?-U(1):0); ctri(cv,ex-U(2.4),hy-hr*.55,ex+U(2.4),hy-hr*.55,ex,hy-hr*1.45,'skin'); ctri(cv,ex-U(1),hy-hr*.7,ex+U(1),hy-hr*.7,ex,hy-hr*1.15,'accent'); } }
+    if(head==='horns'){ for(const s of view==='side'?[1]:[-1,1]){ const ex=hx+s*hr*.55; ctri(cv,ex-U(1.6),hy-hr*.6,ex+U(1.6),hy-hr*.6,ex+s*U(1.5),hy-hr*1.4,'metal'); } }
+    if(body==='cat' && view!=='back'){ const mx=hx+(view==='side'?hr*.55:0); cell(cv,mx,hy+hr*.35,U(view==='side'?1.8:2.4),U(1.4),'white'); }
+    drawHair(cv,d,view,hx,hy,hr,u,t0);
+    if(view!=='back' && P('hair')!=='helmet') drawEyes(cv,d,view,dir,hx+(view==='side'?hr*.45:0),hy+hr*.05,hr,u);
+  }
+  if(acc==='scarf'){ crect(cv,cx-tw/2-U(.5),t0-U(.5),tw+U(1),U(2),'accent'); if(view==='side') cline(cv,cx-tw/2,t0+U(1),cx-tw/2-U(3)-Math.abs(stride)*U(1.5),t0+U(4),Math.max(1,U(1.6)),'accent'); }
+  if(acc==='glasses' && view!=='back'){ const gx=cx+(view==='side'?U(.5)+hr*.45:0), gy=hy+hr*.05; if(view==='side'){ crect(cv,gx-U(1.6),gy-U(1.2),U(3.2),U(.9),'metal'); } else { for(const s of [-1,1]){ crect(cv,gx+s*hr*.4-U(1.6),gy-U(1.6),U(3.2),U(.8),'metal'); crect(cv,gx+s*hr*.4-U(1.6),gy+U(1),U(3.2),U(.8),'metal'); } crect(cv,gx-U(.8),gy-U(1),U(1.6),U(.7),'metal'); } }
+  // cape from behind covers the back
+  if(P('cape')==='cape' && view==='back'){ crect(cv,cx-tw/2-U(1),shoulderY-U(1),tw+U(2),foot-U(3)-shoulderY,'cloth2',.6); crect(cv,cx-tw/2-U(1),shoulderY-U(1),tw+U(2),U(1.2),'accent'); }
+  // the front arm and the held item
+  if(view==='side') fh=drawArm(cx+U(.5),shoulderY,armA,true);
+  const wpn=P('weapon');
+  if(wpn!=='none' && fh){ const a=view==='side'?armA:0, th=a+Math.PI-.55, [hx,hy2]=fh, dx=Math.sin(th), dy=Math.cos(th);
+    if(wpn==='sword'){ cline(cv,hx,hy2,hx+dx*U(11),hy2+dy*U(11),Math.max(1,U(1.8)),'metal'); cline(cv,hx-dy*U(2.2),hy2+dx*U(2.2),hx+dy*U(2.2),hy2-dx*U(2.2),Math.max(1,U(1.4)),'accent'); }
+    else if(wpn==='staff'){ cline(cv,hx-dx*U(5),hy2-dy*U(5),hx+dx*U(10),hy2+dy*U(10),Math.max(1,U(1.6)),'dark'); cell(cv,hx+dx*U(11),hy2+dy*U(11),U(2.2),U(2.2),'accent'); }
+    else if(wpn==='wrench'){ cline(cv,hx,hy2,hx+dx*U(7),hy2+dy*U(7),Math.max(1,U(1.8)),'metal'); cell(cv,hx+dx*U(8),hy2+dy*U(8),U(2.2),U(2.2),'metal'); cell(cv,hx+dx*U(9),hy2+dy*U(9),U(1),U(1),'transparent'); }
+    else if(wpn==='bow'){ for(let k=-6;k<=6;k++){ const t=k/6; cfill(cv,hx+U(2.5)*Math.cos(t*1.2)+U(0),hy2+t*U(7),'dark'); } cline(cv,hx+U(1),hy2-U(7),hx+U(1),hy2+U(7),1,'white'); }
+    else if(wpn==='shield'){ cell(cv,hx+U(view==='side'?1.5:0),hy2-U(1),U(4),U(5),'metal',.5); cell(cv,hx+U(view==='side'?1.5:0),hy2-U(1),U(1.4),U(1.4),'accent'); }
+    else if(wpn==='lantern'){ cline(cv,hx,hy2,hx,hy2+U(2),1,'dark'); crect(cv,hx-U(2),hy2+U(2),U(4),U(4.5),'metal'); crect(cv,hx-U(1),hy2+U(3),U(2),U(2.5),'accent'); }
+  }
+  return finishChar(cv,d,dir);
+}
+function drawEyes(cv,d,view,dir,ex,ey,hr,u){ const kind=d.parts.eyes&&d.parts.eyes.kind==='builtin'?d.parts.eyes.id:'none'; if(kind==='none') return; const U=v=>v*u, sz=Math.max(1,Math.round(u*1.3));
+  const xs=view==='side'?[ex]:[ex-hr*.4,ex+hr*.4];
+  for(const x of xs){ if(kind==='dots'){ crect(cv,x-sz/2,ey-sz/2,sz,sz+ (u>=1?1:0),'eye'); }
+    else if(kind==='big'){ crect(cv,x-sz/2-U(.4),ey-U(1.6),sz+U(.8),U(3.4),'eye'); cfill(cv,x-sz/2,ey-U(1.4),'white'); }
+    else if(kind==='angry'){ crect(cv,x-sz/2,ey-sz/2+U(.4),sz,sz,'eye'); cline(cv,x-U(1.8),ey-U(2.4),x+U(1.6),ey-U(1.2),Math.max(1,U(.9)),'dark'); }
+    else if(kind==='sleepy'){ crect(cv,x-U(1.4),ey,U(2.8),Math.max(1,U(.8)),'dark'); }
+    else if(kind==='visor'){ /* drawn once below */ } }
+  if(kind==='visor'){ const w=view==='side'?hr*.9:hr*1.6, x0=view==='side'?ex-hr*.4:ex-w/2; crect(cv,x0,ey-U(1.3),w,U(2.6),'eye'); }
+}
+function drawHair(cv,d,view,hx,hy,hr,u,t0){ const kind=d.parts.hair&&d.parts.hair.kind==='builtin'?d.parts.hair.id:'none'; const U=v=>v*u, s=cv.size, back=view==='back', side=view==='side';
+  const cap=(role,cut)=>{ for(let y=Math.floor(hy-hr-1);y<=Math.ceil(hy+hr);y++) for(let x=Math.floor(hx-hr-1);x<=Math.ceil(hx+hr+1);x++){ const dx=(x+.5-hx)/(hr+U(.6)), dy=(y+.5-hy)/(hr+U(.6)); if(dx*dx+dy*dy>1||x<0||y<0||x>=s||y>=s) continue;
+      const rel=(y+.5-hy)/hr, relx=(x+.5-hx)/hr; if(back ? rel<.75 : side ? (rel<cut || relx<-.25 && rel<.6) : (rel<cut || Math.abs(relx)>.78 && rel<.35)) cfill(cv,x,y,role,rel>.2); } };
+  if(kind==='short') cap('hair',-.2);
+  else if(kind==='long'){ cap('hair',-.2); if(side) crect(cv,hx-hr-U(.5),hy-U(1),hr*.9,hr+U(5),'hair',.6); else if(back) crect(cv,hx-hr,hy,hr*2,hr+U(5),'hair',.5); else { crect(cv,hx-hr-U(.6),hy-U(1),U(2.4),hr+U(4.5),'hair',.6); crect(cv,hx+hr-U(1.8),hy-U(1),U(2.4),hr+U(4.5),'hair',.6); } }
+  else if(kind==='spiky'){ cap('hair',-.15); const n=side?3:4; for(let i=0;i<n;i++){ const x=hx-hr+U(1)+i*(hr*2-U(2))/(n-1); ctri(cv,x-U(2),hy-hr*.55,x+U(2),hy-hr*.55,x+(side?-U(1.5):0),hy-hr-U(3),'hair'); } }
+  else if(kind==='bun'){ cap('hair',-.25); cell(cv,hx+(side?-hr*.6:0),hy-hr-U(1.5),U(3),U(2.8),'hair',.3); }
+  else if(kind==='hood'){ for(let y=Math.floor(hy-hr-1);y<=Math.ceil(t0+U(2));y++) for(let x=Math.floor(hx-hr-2);x<=Math.ceil(hx+hr+2);x++){ const dx=(x+.5-hx)/(hr+U(1.2)), dy=(y+.5-hy)/(hr+U(1.2)); const inHead=dx*dx+dy*dy<=1, belowNeck=y>hy&&y<t0+U(2)&&Math.abs(x+.5-hx)<hr+U(1);
+      if(!(inHead||belowNeck)) continue; const face=back?false:side?((x+.5-hx)/hr>-.1&&(y+.5-hy)/hr>-.35&&(y+.5-hy)/hr<.75):(Math.abs(x+.5-hx)<hr*.72&&(y+.5-hy)/hr>-.45&&(y+.5-hy)/hr<.8); if(!face) cfill(cv,x,y,'cloth',(y+.5-hy)/hr>.3); } }
+  else if(kind==='helmet'){ for(let y=Math.floor(hy-hr-1);y<=Math.ceil(hy+hr*.55);y++) for(let x=Math.floor(hx-hr-1);x<=Math.ceil(hx+hr+1);x++){ const dx=(x+.5-hx)/(hr+U(.8)), dy=(y+.5-hy)/(hr+U(.8)); if(dx*dx+dy*dy<=1) cfill(cv,x,y,'metal',(y+.5-hy)/hr>0); }
+    if(!back) crect(cv,side?hx:hx-hr*.7,hy-U(.6),side?hr+U(.6):hr*1.4,Math.max(1,U(1.2)),'dark'); crect(cv,hx-U(.6),hy-hr-U(3),U(1.2),U(2.5),'accent'); }
+  else if(kind==='wizard'){ cap('hair',-.1); crect(cv,hx-hr-U(2.5),hy-hr*.55,hr*2+U(5),U(1.8),'cloth2'); ctri(cv,hx-hr+U(.5),hy-hr*.5,hx+hr-U(.5),hy-hr*.5,hx-(side?U(3):U(1)),hy-hr-U(8),'cloth2'); crect(cv,hx-hr+U(1),hy-hr*.75,hr*2-U(2),U(1.2),'accent'); }
+  else if(kind==='cap'){ cap('hair',-.2); for(let y=Math.floor(hy-hr-1);y<=Math.ceil(hy-hr*.25);y++) for(let x=Math.floor(hx-hr-1);x<=Math.ceil(hx+hr+1);x++){ const dx=(x+.5-hx)/(hr+U(.6)), dy=(y+.5-hy)/(hr+U(.6)); if(dx*dx+dy*dy<=1) cfill(cv,x,y,'cloth2'); }
+    if(side) crect(cv,hx+hr*.3,hy-hr*.35,hr*.95,U(1.2),'cloth2'); else if(!back) crect(cv,hx-hr*.8,hy-hr*.3,hr*1.6,U(1.1),'dark'); }
+}
+// Roles to colours, a little shading, then a one-pixel outline: the part that makes it read as pixel art.
+function finishChar(cv,d,dir){
+  const S=cv.size, out=new Uint32Array(S*S), col={}; CH_ROLES.forEach(r=>{ const c=hex2rgb(d.colors[r]||'#ff00ff')||{r:255,g:0,b:255}; col[ROLE_ID[r]]=[c.r,c.g,c.b]; }); col[10]=[255,255,255]; col[11]=shadeOf(d.colors.outline||'#2a2130',.25);
+  const sh={}; for(const k in col) sh[k]=col[k].map(v=>Math.round(v*.78));
+  for(let i=0;i<S*S;i++){ const r=cv.role[i]; if(!r) continue; const c=cv.shade[i]?sh[r]:col[r]; out[i]=pack(c[0],c[1],c[2],255); }
+  const oc=hex2rgb(d.colors.outline||'#2a2130')||{r:0,g:0,b:0}, ov=pack(oc.r,oc.g,oc.b,255), res=out.slice();
+  if(S>=12) for(let y=0;y<S;y++) for(let x=0;x<S;x++){ const i=y*S+x; if(out[i]) continue; if((x>0&&out[i-1])||(x<S-1&&out[i+1])||(y>0&&out[i-S])||(y<S-1&&out[i+S])) res[i]=ov; }
+  return dir==='left' ? mirrorX(res,S) : res;
+}
+function mirrorX(a,S){ const o=new Uint32Array(S*S); for(let y=0;y<S;y++) for(let x=0;x<S;x++) o[y*S+x]=a[y*S+S-1-x]; return o; }
+// Your own sprite parts go on top, in slot order, moving with the body's bob (a sprite with frames plays them in step).
+function charFrame(d, animId, fi, dir){
+  const an=CH_ANIMS[animId]||CH_ANIMS.idle, pose=an.frames[fi%an.frames.length]; let px=drawCharFrame(d,pose,dir);
+  const custom=CH_SLOTS.filter(s=>d.parts[s]&&d.parts[s].kind==='sprite'&&d.parts[s].asset);
+  if(custom.length){ const S=d.size, bob=Math.round((pose.bob||0)*S/32); px=px.slice();
+    for(const s of custom){ const sp=spritePixels(d.parts[s].asset); if(!sp) continue; let f=sp.frames[fi%sp.frames.length]; if(dir==='left') f=mirrorX2(f,sp.w,sp.h);
+      for(let y=0;y<Math.min(S,sp.h);y++) for(let x=0;x<Math.min(S,sp.w);x++){ const v=f[y*sp.w+x]; if(v>>>24>127){ const yy=y+(s==='legs'?0:bob); if(yy>=0&&yy<S) px[yy*S+x]=v; } } } }
+  return px;
+}
+function mirrorX2(a,w,h){ const o=new Uint32Array(w*h); for(let y=0;y<h;y++) for(let x=0;x<w;x++) o[y*w+x]=a[y*w+w-1-x]; return o; }
+
+/* --- the studio --- */
+const CS={asset:null, d:null, anim:'idle', dir:null, fi:0, t:0, playing:true};
+let charSaveT=0;
+function charDirs(d){ return CH_DIRS[d.view]||CH_DIRS.side; }
+let charPending=false;
+function charDirty(){ clearTimeout(charSaveT); charPending=true; charSaveT=setTimeout(saveChar,400); renderCharPreview(true); }
+function saveChar(){ charPending=false; clearTimeout(charSaveT); if(!CS.asset) return; CS.asset.data=JSON.parse(JSON.stringify(CS.d)); CS.asset.thumb=charThumb(CS.d); touchAsset(CS.asset); autosave(); }
+function pxToCanvas(px,S,cv){ cv=cv||document.createElement('canvas'); cv.width=S; cv.height=S; const x=cv.getContext('2d'), im=x.createImageData(S,S); new Uint32Array(im.data.buffer).set(px); x.putImageData(im,0,0); return cv; }
+function charThumb(d){ try{ return pxToCanvas(charFrame(d,'idle',0,charDirs(d)[0]),d.size).toDataURL('image/png'); }catch(e){ return null; } }
+const charRenderCache=new Map();
+function charRender(a){ const d=a.data; if(!d) return null; const k=a.id, c=charRenderCache.get(k); if(c&&c.ver===a.ver) return c.cv; const cv=pxToCanvas(charFrame(d,'idle',0,charDirs(d)[0]),d.size); charRenderCache.set(k,{ver:a.ver,cv}); return cv; }
+function renderCharPreview(force){
+  if(!CS.d) return; const d=CS.d, an=CH_ANIMS[CS.anim]||CH_ANIMS.idle, big=$('#charBig'), S=d.size, dir=CS.dir||charDirs(d)[0];
+  const px=charFrame(d,CS.anim,CS.fi,dir); const k=Math.max(1,Math.floor(Math.min(big.clientWidth||320,big.clientHeight||320)/S)); const cv=pxToCanvas(px,S);
+  big.width=S*k; big.height=S*k; const x=big.getContext('2d'); x.imageSmoothingEnabled=false; x.clearRect(0,0,big.width,big.height); x.drawImage(cv,0,0,S*k,S*k);
+  // every direction, small
+  const strip=$('#charDirs'); if(force || strip.children.length!==charDirs(d).length){ strip.innerHTML=''; charDirs(d).forEach(dr=>{ const c=document.createElement('canvas'); c.className='cd-cv'+(dr===dir?' on':''); c.dataset.dir=dr; c.title=dr; c.addEventListener('click',()=>{ CS.dir=dr; renderCharPreview(true); }); strip.appendChild(c); }); }
+  [...strip.children].forEach(c=>{ const p=charFrame(d,CS.anim,CS.fi,c.dataset.dir); const t=pxToCanvas(p,S), x2=c.getContext('2d'); c.width=S*2; c.height=S*2; x2.imageSmoothingEnabled=false; x2.drawImage(t,0,0,S*2,S*2); c.classList.toggle('on',c.dataset.dir===dir); });
+  $('#charFrameLbl').textContent=`${an.name} · frame ${CS.fi%an.frames.length+1} of ${an.frames.length}`;
+}
+function charTick(){ if(!$('#charStudio').classList.contains('show')) return; const an=CH_ANIMS[CS.anim]||CH_ANIMS.idle, f=an.frames[CS.fi%an.frames.length];
+  if(CS.playing){ CS.fi=(CS.fi+1)%an.frames.length; renderCharPreview(false); } CS.t=setTimeout(charTick,f.dur||150); }
+function renderCharSide(){
+  const d=CS.d; $('#charName').textContent=CS.asset.name; $('#charSize').value=String(d.size); $('#charView').value=d.view; $('#charTpl').value=d.template||'';
+  const box=$('#charParts'); box.innerHTML='';
+  for(const s of CH_SLOTS){ const row=document.createElement('label'); row.className='cp-row'; row.innerHTML=`<span></span><select class="sel"></select>`; row.firstChild.textContent=CH_SLOT_NAMES[s];
+    const sel=row.lastChild; for(const [id,name] of Object.entries(CH_BUILTIN[s])){ const o=document.createElement('option'); o.value='b:'+id; o.textContent=name; sel.appendChild(o); }
+    const sprites=LIB.assets.filter(a=>a.type==='sprite'&&!a.meta.tile); if(sprites.length){ const g=document.createElement('optgroup'); g.label='Your sprites'; sprites.forEach(a=>{ const o=document.createElement('option'); o.value='s:'+a.id; o.textContent=a.name; g.appendChild(o); }); sel.appendChild(g); }
+    const p=d.parts[s]; sel.value=p.kind==='sprite'?'s:'+p.asset:'b:'+p.id; if(!sel.value) sel.value='b:none';
+    sel.addEventListener('change',()=>{ const v=sel.value; d.parts[s]=v.startsWith('s:')?{kind:'sprite',id:'none',asset:v.slice(2)}:{kind:'builtin',id:v.slice(2),asset:null}; charDirty(); });
+    box.appendChild(row); }
+  const cb=$('#charColors'); cb.innerHTML='';
+  for(const r of CH_ROLES){ const row=document.createElement('div'); row.className='cc-row'; row.innerHTML=`<span></span><input type="color" class="color-in"><div class="cc-sw"></div>`; row.firstChild.textContent=CH_ROLE_NAMES[r];
+    const inp=row.children[1]; inp.value=(d.colors[r]||'#000000').slice(0,7); inp.setAttribute('aria-label',CH_ROLE_NAMES[r]); inp.addEventListener('input',()=>{ d.colors[r]=inp.value; charDirty(); });
+    (CH_SWATCH[r]||[]).forEach(h=>{ const b=document.createElement('button'); b.style.background=h; b.setAttribute('aria-label',CH_ROLE_NAMES[r]+' '+h); b.addEventListener('click',()=>{ d.colors[r]=h; inp.value=h; charDirty(); }); row.children[2].appendChild(b); });
+    cb.appendChild(row); }
+  const sh=d.sheet||{}; document.querySelectorAll('[data-sheet]').forEach(el=>{ el.value=sh[el.dataset.sheet]||''; });
+  $('#charAnim').value=CS.anim;
+}
+function openChar(a){
+  if(CS.asset && CS.asset!==a) saveChar(); syncActive(); CS.asset=a; CS.d=JSON.parse(JSON.stringify(a.data)); CS.d.sheet=CS.d.sheet||{}; CS.fi=0; CS.dir=null; CS.anim='idle';
+  closeStudios(); $('#charStudio').classList.add('show'); renderCharSide(); requestAnimationFrame(()=>renderCharPreview(true)); clearTimeout(CS.t); charTick();
+}
+async function newChar(tpl){ const t=CH_TEMPLATES[tpl||'human']; const v=await askText('New character', t.name+' '+(LIB.assets.filter(a=>a.type==='character').length+1), 'Pick a template, size and view in the studio. Every part and colour can change.'); if(!v) return null;
+  const a=addAsset({type:'character', name:v.slice(0,80), folder:'Characters', data:newCharData(tpl||'human',32,'side')}); a.thumb=charThumb(a.data); openChar(a); return a; }
+function randomizeChar(){ const d=CS.d, pick=o=>{ const k=Object.keys(o); return k[Math.floor(Math.random()*k.length)]; };
+  const keepBody=d.parts.body.kind==='builtin'?d.parts.body.id:'human';
+  for(const s of CH_SLOTS){ if(s==='body'||d.parts[s].kind==='sprite') continue; let id=pick(CH_BUILTIN[s]); if(s==='head'&&keepBody==='robot') id='square'; d.parts[s]={kind:'builtin',id,asset:null}; }
+  for(const r of ['skin','hair','cloth','cloth2']){ const sw=CH_SWATCH[r]; d.colors[r]=sw[Math.floor(Math.random()*sw.length)]; }
+  d.colors.accent=['#e0a13a','#e7c15a','#c04848','#6ee0f0','#ffffff','#3f9a5a'][Math.floor(Math.random()*6)];
+  renderCharSide(); charDirty(); }
+// Sprite sheet: one row per animation and direction, plus Aseprite-style JSON with a tag per row.
+function charSheet(scale){ const d=CS.d, S=d.size*scale, dirs=charDirs(d), rows=[]; for(const an of d.anims) for(const dir of dirs) rows.push({an,dir,n:CH_ANIMS[an].frames.length});
+  const cols=Math.max(...rows.map(r=>r.n)), W=cols*S, H=rows.length*S, sheet=new Uint32Array(W*H), frames={}, tags=[]; let idx=0;
+  rows.forEach((r,ri)=>{ const from=idx; for(let f=0;f<r.n;f++){ const px=scaleData(charFrame(d,r.an,f,r.dir),d.size,d.size,scale); for(let y=0;y<S;y++) sheet.set(px.subarray(y*S,(y+1)*S),(ri*S+y)*W+f*S);
+      frames[`${CS.asset.name} ${r.an}-${r.dir} ${f}.png`]={frame:{x:f*S,y:ri*S,w:S,h:S}, rotated:false, trimmed:false, spriteSourceSize:{x:0,y:0,w:S,h:S}, sourceSize:{w:S,h:S}, duration:CH_ANIMS[r.an].frames[f].dur}; idx++; }
+    tags.push({name:`${r.an}-${r.dir}`, from, to:idx-1, direction:'forward'}); });
+  return {W,H,sheet,json:{frames, meta:{app:'PixelForge', version:'2.0', image:'', format:'RGBA8888', size:{w:W,h:H}, scale:String(scale), frameTags:tags, layers:[], slices:[]}}}; }
+async function exportCharSheet(){ try{ const sc=+$('#charScale').value||1, r=charSheet(sc), name=(CS.asset.name||'character').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')||'character';
+  r.json.meta.image=name+'.png'; const zip=makeZip([{name:name+'.png', data:await encodePNG(r.W,r.H,[r.sheet],[100],'loop')},{name:name+'.json', data:utf8(JSON.stringify(r.json,null,1))}]);
+  const res=await saveBlobAs(new Blob([zip],{type:'application/zip'}),name+'-sheet.zip',[{description:'ZIP file',accept:{'application/zip':['.zip']}}]); if(res){ toast('Sprite sheet saved'); celebrate(); } }catch(e){ toast(e.message||'Export failed',true,5000); } }
+// Bake the character into a normal sprite (frames + tags), to draw on or place on maps.
+function bakeChar(){ const d=CS.d, dirs=charDirs(d), cels=[], durs=[], tags=[];
+  for(const an of d.anims) for(const dir of dirs){ const from=cels.length; CH_ANIMS[an].frames.forEach((f,i)=>{ cels.push(charFrame(d,an,i,dir)); durs.push(f.dur); }); tags.push({name:`${an}-${dir}`, from, to:cels.length-1, dir:'forward'}); }
+  const doc=importedProject({w:d.size,h:d.size,frames:durs,tags,layers:[{name:CS.asset.name,cels}]});
+  const a=addAsset({type:'sprite', name:CS.asset.name+' sprite', folder:CS.asset.folder||'Characters', tags:['character'], meta:{fromCharacter:CS.asset.id}, data:doc}); toast(`Made ${a.name} in the library`); return a; }
+ASSET_TYPES.character={label:'Character', open:openChar, render:charRender, thumb:null};
+
+INIT_HOOKS.push(()=>{
+  const tpl=$('#charTpl'); tpl.innerHTML='<option value="">Template…</option>'+Object.entries(CH_TEMPLATES).map(([k,t])=>`<option value="${k}">${t.name}</option>`).join('');
+  $('#charAnim').innerHTML=Object.entries(CH_ANIMS).map(([k,a])=>`<option value="${k}">${a.name}</option>`).join('');
+  $('#charNewBtn').addEventListener('click',()=>newChar('human'));
+  $('#charBack').addEventListener('click',()=>{ saveChar(); $('#charStudio').classList.remove('show'); clearTimeout(CS.t); });
+  tpl.addEventListener('change',()=>{ const k=tpl.value; if(!k) return; const sheet=CS.d.sheet, lore=CS.d.lore; CS.d=newCharData(k,CS.d.size,CS.d.view); CS.d.sheet=sheet; CS.d.lore=lore; renderCharSide(); charDirty(); });
+  $('#charSize').addEventListener('change',e=>{ CS.d.size=+e.target.value; charDirty(); });
+  $('#charView').addEventListener('change',e=>{ CS.d.view=e.target.value; CS.dir=null; charDirty(); });
+  $('#charAnim').addEventListener('change',e=>{ CS.anim=e.target.value; CS.fi=0; renderCharPreview(true); });
+  $('#charPlay').addEventListener('click',()=>{ CS.playing=!CS.playing; $('#charPlay').textContent=CS.playing?'Pause':'Play'; });
+  $('#charStep').addEventListener('click',()=>{ CS.playing=false; $('#charPlay').textContent='Play'; CS.fi++; renderCharPreview(false); });
+  $('#charRandom').addEventListener('click',randomizeChar);
+  $('#charExport').addEventListener('click',exportCharSheet);
+  $('#charBake').addEventListener('click',bakeChar);
+  $('#charEditPart').addEventListener('click',async()=>{ const v=await askText('Draw your own part','hair','Which part? '+CH_SLOTS.join(', ')+'. PixelForge copies the current one into a new sprite you can draw on, and the character uses it from then on.'); const s=(v||'').trim().toLowerCase(); if(!CH_SLOTS.includes(s)) return;
+    const d=CS.d, only=JSON.parse(JSON.stringify(d)); for(const k of CH_SLOTS) if(k!==s) only.parts[k]={kind:'builtin',id:'none',asset:null}; if(s!=='body'){ only.parts.body={kind:'builtin',id:d.parts.body.id,asset:null}; }
+    let px=drawCharFrame(only,{},charDirs(d)[0]); if(s!=='body'){ const bodyOnly=JSON.parse(JSON.stringify(only)); for(const k of CH_SLOTS) if(k!=='body') bodyOnly.parts[k]={kind:'builtin',id:'none',asset:null}; const bp=drawCharFrame(bodyOnly,{},charDirs(d)[0]); px=px.map((v,i)=>v===bp[i]?0:v); }
+    const doc=importedProject({w:d.size,h:d.size,frames:[100],layers:[{name:CH_SLOT_NAMES[s],cels:[px]}]}); const a=addAsset({type:'sprite', name:`${CS.asset.name} ${CH_SLOT_NAMES[s].toLowerCase()}`, folder:'Characters/Parts', tags:['part',s], data:doc});
+    d.parts[s]={kind:'sprite',id:'none',asset:a.id}; renderCharSide(); charDirty(); toast('Part copied to the library. Open it there to draw on it.'); });
+  document.querySelectorAll('[data-sheet]').forEach(el=>el.addEventListener('change',()=>{ CS.d.sheet[el.dataset.sheet]=el.value.slice(0,4000); charDirty(); }));
+  document.querySelectorAll('[data-chtab]').forEach(b=>b.addEventListener('click',()=>{ document.querySelectorAll('[data-chtab]').forEach(x=>x.classList.toggle('on',x===b)); document.querySelectorAll('.ch-pane').forEach(p=>p.hidden=p.id!==b.dataset.chtab); }));
+});
+LIB_LISTENERS.push(id=>{ if(CS.d && $('#charStudio').classList.contains('show') && (id==null || CH_SLOTS.some(s=>CS.d.parts[s].asset===id))) renderCharPreview(true); });
+KEY_HOOKS.unshift((e,mod,typing)=>{ if(!$('#charStudio').classList.contains('show') || typing) return false; if(e.code==='Escape'){ $('#charBack').click(); return true; } if(e.code==='Space'){ $('#charPlay').click(); return true; } if(e.code==='KeyR'&&!mod){ randomizeChar(); return true; } return !mod || e.code!=='KeyS'; });
+Object.assign(TEST_HOOK,{ newChar:(tpl,size,view)=>{ const a=addAsset({type:'character', name:'Hero', folder:'Characters', data:newCharData(tpl||'human',size||32,view||'side')}); openChar(a); return a.id; },
+  charFrame:(anim,fi,dir)=>{ const p=charFrame(CS.d,anim||'idle',fi||0,dir||charDirs(CS.d)[0]); let n=0; for(const v of p) if(v>>>24) n++; return {size:CS.d.size, filled:n, px:Array.from(p)}; },
+  charSet:patch=>{ Object.assign(CS.d,patch); renderCharSide(); charDirty(); }, charPart:(slot,id)=>{ CS.d.parts[slot]={kind:'builtin',id,asset:null}; charDirty(); },
+  charSheet:s=>{ const r=charSheet(s||1); return {w:r.W,h:r.H,tags:r.json.meta.frameTags.map(t=>t.name)}; }, charBake:()=>bakeChar().id, charSave:()=>saveChar(), charData:()=>JSON.parse(JSON.stringify(CS.d)) });
 
 /* presets in new modal */
 function buildPresets(){

@@ -85,6 +85,16 @@ PixelForge is one self-contained `index.html`. Download it, double-click it, and
 - **Export**: the whole map as a PNG, the map as JSON, or a **Tiled ZIP** with `.tmj`, `.tsj`, tileset PNGs, baked terrain tiles, collision shapes, objects with properties, tile animations, and a README with Godot and Unity steps.
 - Tiles come from tileset sprites in the library, so drawing on a tileset updates every map that uses it.
 
+### Character Studio
+- **New character** in the library opens the Character Studio. Pick a **template** (human, knight, mage, robot, cat folk, chibi, monster, slime, villager), a **size** (16, 24, 32, 48 or 64 pixels) and a **view** (side, top-down with 4 directions, or isometric with 4 directions).
+- Characters are **layered parts**: cape, legs, body, outfit, head, eyes, hair or hat, accessory and held item. Every built-in part is drawn by PixelForge at the real size and outlined, so each size has its own detail (16 pixels is chunky by nature).
+- **Colours** by role (skin, hair, clothes, metal, eyes, accent, outline) with one-click swatches for quick palette swaps, and a **Randomize** button (`R` in the studio).
+- **Your own parts**: any sprite in the library can be a part, and **Draw your own part** copies the current one into a sprite for you to draw on. A part sprite with frames plays them along with the animation.
+- **Animations** shared by every character: idle, walk, run, attack and jump, in every direction, with a live preview of all directions.
+- **Export** a sprite sheet + Aseprite-style JSON (a row and a tag per animation and direction), or **Make a sprite** to get a normal sprite with frames and tags in the library, ready for maps or touch-ups.
+- A **character sheet** (name, bio, personality, stats, abilities, inventory, relationships, notes) is saved with the character; the Lore studio shows it too.
+- Characters can be placed on maps as objects.
+
 ### Touch and pen
 | Gesture | Does |
 |---|---|
