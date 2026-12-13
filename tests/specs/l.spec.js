@@ -1,7 +1,7 @@
 // Stage L: Lore & Story Studio. Entries from templates, fields, links, @mentions, the relationship web,
 // the family tree, the timeline, map pins, stories with art, storyboard pages and saving.
 const { test } = require('@playwright/test');
-const { openApp, dismissStart, expect } = require('./helpers');
+const { openApp, reopen, dismissStart, expect } = require('./helpers');
 const PF = (page, fn, arg) => page.evaluate(fn, arg);
 
 test('an entry from a template, with fields and a link, shows in the web', async ({ page }) => {
@@ -111,7 +111,7 @@ test('stories: chapters, mentions, art, storyboard PNG, and saving everything', 
   // save and load the whole project
   await PF(page, () => window.PixelForge.loreFlush());
   const saved = await page.evaluate(() => JSON.stringify(window.PixelForge.serialize()));
-  await page.reload(); await dismissStart(page).catch(() => {});
+  page = await reopen(page); await dismissStart(page).catch(() => {});
   await page.evaluate(t => window.PixelForge.openBytes('p.json', Array.from(new TextEncoder().encode(t)), 'application/json'), saved);
   await expect.poll(async () => (await PF(page, () => window.PixelForge.library())).assets.filter(a => a.type === 'story' || a.type === 'lore').length).toBe(2);
   const back = await PF(page, id => window.PixelForge.storyData(id), sid);
