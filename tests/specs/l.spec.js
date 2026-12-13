@@ -71,7 +71,7 @@ test('pins on a map open their entry, and map objects can link lore', async ({ p
   await page.locator('[data-lview="map"]').click();
   await page.locator('#lmPin').click();
   const img = page.locator('#lmWrap img'); const box = await img.boundingBox();
-  await page.mouse.click(box.x + box.width * 0.3, box.y + box.height * 0.5);
+  await page.mouse.click(box.x + box.width * 0.33, box.y + box.height * 0.5);
   await expect(page.locator('#lmWrap .lo-pin')).toHaveCount(1);
   expect((await PF(page, id => window.PixelForge.pinsOf(id), town))[0]).toMatchObject({ map: 'World', x: 96, y: 112 });
   await page.locator('[data-lview="entry"]').click(); await page.locator('[data-lview="map"]').click();
