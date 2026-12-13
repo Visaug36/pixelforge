@@ -1,4 +1,4 @@
-// Older projects and autosaves (1.x and Stage A) still open, and are upgraded to the v3 chunked format.
+// Older projects and autosaves (1.x and Stage A) still open, and are upgraded to the v4 format (chunks, with frames).
 const path = require('path');
 const { test } = require('@playwright/test');
 const { openApp, dismissStart, pixel, info, expect } = require('./helpers');
@@ -6,15 +6,15 @@ const V1 = path.resolve(__dirname, '../fixtures/v1-project.json');
 const v1json = require('../fixtures/v1-project.json');
 const V2 = path.resolve(__dirname, '../fixtures/v2-project.json');
 
-test('a v1 project file opens and saves as v3', async ({ page }) => {
+test('a v1 project file opens and saves as v4', async ({ page }) => {
   await openApp(page); await dismissStart(page);
   await page.setInputFiles('#fileInput', V1);
   await expect.poll(async () => (await info(page)).w).toBe(8);
   expect(await pixel(page, 1, 1)).toEqual([255, 0, 77, 255]);
   const out = await page.evaluate(() => window.PixelForge.serialize());
-  expect(out.version).toBe(3);
+  expect(out.version).toBe(4);
   expect(out.chunkSize).toBe(64);
-  expect(out.layers[0].chunks.length).toBe(1);
+  expect(out.layers[0].cels[0].chunks.length).toBe(1);
   expect(out.layers.map(l => l.name)).toEqual(['Old sketch', 'Hidden notes']);
   expect(out.layers[1].visible).toBe(false);
 });
