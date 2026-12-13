@@ -95,6 +95,12 @@ PixelForge is one self-contained `index.html`. Download it, double-click it, and
 - A **character sheet** (name, bio, personality, stats, abilities, inventory, relationships, notes) is saved with the character; the Lore studio shows it too.
 - Characters can be placed on maps as objects.
 
+### Buildings and props
+- **New building** in the library starts from a **house** (side view), a **cottage** (top-down), a **tower** (isometric) or an empty plot, made from the original **building kit**: brick, wood and stone walls, windows, doors, a wall lamp, a sign, roof slopes and ridges, a chimney, an awning, stairs, floors, carpet, wall and roof tops, fences, a hedge, stepping stones, a crate, a barrel, a well and isometric blocks.
+- Buildings open in the same studio as maps (Floor, Walls, Details, Roof, Collision and Objects layers), so every map tool works and pieces snap to the grid.
+- Drop a finished building into a map as one **object**, or with **Place a building as tiles** as a multi-tile stamp (its tiles, collision and objects copy in, with undo).
+- **Props**: 18 original starter props (table, chair, bed, bookshelf, barrel, crate, chest, lamp post, signpost, well, two trees, rock, bush, flowers, mushroom, flower pot, fence) drawn by code from colour roles. **New prop** or click a prop to change its kind, size and colours, make a **colour variant** with one click, or **draw on it as a sprite**. Props can be placed on maps and in buildings.
+
 ### Touch and pen
 | Gesture | Does |
 |---|---|
